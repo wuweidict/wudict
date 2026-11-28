@@ -406,7 +406,9 @@ func (w *editWalk) step(c rune) int {
 	row, up := w.rows[base:], w.rows[base-(n+1):base]
 	lo, hi := max(1, j-w.max), min(n, j+w.max)
 	row[0] = j
-	if lo > 1 {
+	// Past the end of the band (a headword more than max longer than the
+	// word) lo-1 lies beyond the row, which is then out of reach throughout.
+	if lo > 1 && lo-1 <= n {
 		row[lo-1] = w.max + 1
 	}
 	if hi < n {

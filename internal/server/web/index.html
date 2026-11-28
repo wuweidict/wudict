@@ -653,7 +653,9 @@ body.styling{padding-bottom:var(--styler-h)}
 #stylerFiles .btn{flex:0 0 auto;font-size:12px;padding:.25em .55em}
 
 /* ── dictionaries panel ────────────────────────────────────────────── */
-#panel{position:fixed;inset:0;z-index:200;display:none;background:color-mix(in srgb,var(--fg) 24%,transparent)}
+/* The scrim: a plain dark tint first, for a WebView without color-mix()
+   (Chromium < 111, which drops the second declaration and keeps the first). */
+#panel{position:fixed;inset:0;z-index:200;display:none;background:rgba(0,0,0,.28);background:color-mix(in srgb,var(--fg) 24%,transparent)}
 #panel.show{display:block}
 /* A modal owns the wheel. Open, the page behind it is inert — its links are
    under a scrim, a click there closes the panel — so it must not keep its
@@ -909,7 +911,7 @@ html:has(#panel.show) .bar{padding-right:var(--wd-sbw,0px)}
 .setbtn{display:inline-flex;align-items:center;gap:.4em;font-size:12.5px;font-weight:500;
   padding:0 .7em;min-height:30px;white-space:nowrap}
 .setbtn .cog{width:14px;height:14px;flex:none;transition:transform var(--t-1)}
-.setbtn:hover .cog{transform:rotate(30deg)}
+@media (hover:hover){.setbtn:hover .cog{transform:rotate(30deg)}} /* a tap leaves :hover set */
 /* groups.ini has lines the app skipped (D162): on the button, which is always
    on screen, because a group that quietly matches nothing is otherwise
    invisible until someone opens the editor. */
@@ -927,7 +929,7 @@ html:has(#panel.show) .bar{padding-right:var(--wd-sbw,0px)}
 @media (prefers-reduced-motion:reduce){.setpage:not([hidden]){animation:none}}
 .sback{font:inherit;font-size:13px;font-weight:500;color:var(--link);background:none;border:0;
   padding:.3em .4em .3em 0;margin-right:var(--sp-2);cursor:pointer;white-space:nowrap}
-.sback:hover{color:var(--link-hover)}
+@media (hover:hover){.sback:hover{color:var(--link-hover)}}
 .sback:focus-visible{outline:2px solid var(--focus);outline-offset:1px;border-radius:6px}
 .setpage h2 .ttl{flex:1}
 /* A heading per group: about four rows each, the most a glance takes in. */
@@ -973,14 +975,30 @@ html:has(#panel.show) .bar{padding-right:var(--wd-sbw,0px)}
 .tseg button+button{border-left:1px solid var(--line)}
 .tseg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
 .tseg button:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
-/* Deletes, so it is red and says nothing else; Undo stays in place after it. */
-.sdel{font:inherit;font-size:13px;color:var(--danger);background:none;border:0;padding:.2em 0;cursor:pointer}
-.sdel:disabled{color:var(--fg-faint);cursor:default}
-/* Reset settings: an action, not a deletion, so the text colour */
-.sreset{margin-top:var(--sp-3)}
-.sact{font:inherit;font-size:13px;color:var(--fg);background:none;border:0;padding:.2em 0;cursor:pointer;text-align:left}
-.sact:disabled{color:var(--fg-faint);cursor:default}
-.sact:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
+/* The page's two actions on their own (Clear history, Reset settings): drawn
+   as buttons - a bounded box, an icon, a raised edge - because a bare word in
+   a row reads as a label or a heading. Undo stays in place after either.
+   Clear history deletes words, so it carries the danger colour in its border
+   and icon; the label keeps --fg, since --danger text on a light card is under
+   4.5:1 (TestTokenContrast). Reset settings only changes preferences and is
+   undone in place, so it carries none: red is for what deletes the reader's
+   data, and a red that also meant "changes settings" would mean neither.
+   .sdel and .sact name the two for setRows. */
+.sbtn{display:inline-flex;align-items:center;gap:.45em;font:inherit;font-size:13px;line-height:1.2;
+  padding:.45em .9em;margin:0;border:1px solid var(--line);border-radius:8px;
+  background:var(--bg);color:var(--fg);cursor:pointer;box-shadow:0 1px 0 var(--line)}
+.sbtn svg{width:14px;height:14px;flex:none;color:var(--fg-soft)}
+@media (hover:hover){.sbtn:hover:not(:disabled){border-color:var(--fg-faint)}}
+.sbtn:active:not(:disabled){box-shadow:none;transform:translateY(1px)}
+.sbtn:disabled{opacity:.45;cursor:default;box-shadow:none}
+.sbtn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.sbtn.danger{border-color:var(--danger-line)}
+.sbtn.danger svg{color:var(--danger)}
+@media (pointer:coarse){.sbtn{min-height:40px}}
+/* Reset settings stands apart from the groups, not as a group of its own */
+.sgrp.sreset{margin-top:var(--sp-3);border:0;background:none;overflow:visible}
+.sreset .srow{padding-inline:0;cursor:default}
+.sreset .sfoot{padding:0 0 .5em;margin-top:.2em}
 /* Settings the panel's find field matches (findSettings): the rows of
    Settings, with their group beside the label; a press goes to the row. */
 #setHits{margin:0 0 var(--sp-2)}
@@ -991,7 +1009,7 @@ html:has(#panel.show) .bar{padding-right:var(--wd-sbw,0px)}
 @media (prefers-reduced-motion:reduce){.srow.sflash{animation:none;background:var(--accent-soft)}}
 .sgone{flex:1;color:var(--fg-soft);font-size:12.5px}
 .sundo{font:inherit;font-size:13px;font-weight:600;color:var(--link);background:none;border:0;padding:.2em 0;cursor:pointer}
-.sdel:focus-visible,.sundo:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
+.sundo:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
 /* Opens a choice in place: the ▸/▾ every disclosure in this app uses, at the
    trailing edge where the other rows have their control. */
 /* Open, the label stays --fg (accent text on a light surface is under 3:1);
@@ -1493,7 +1511,7 @@ html:has(#panel.show) .bar{padding-right:var(--wd-sbw,0px)}
        it offers Undo in place (clearHistory); the deletion is sent when the
        offer goes. -->
   <label class="srow" for="histSw" title="Keep the words you look up and show them under the empty search box"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.2"/><path d="M8 4.6V8l2.3 1.6"/></svg><span class="sl">Keep history</span><input type="checkbox" class="en" role="switch" id="histSw" checked></label>
-  <div class="srow sub" id="histRow"><button type="button" class="sdel" id="histClear" title="Delete all the words in your history">Clear history</button>
+  <div class="srow sub" id="histRow"><button type="button" class="sdel sbtn danger" id="histClear" title="Delete all the words in your history"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.6 4.2h10.8M6.2 4.2V2.7h3.6v1.5M4.1 4.2l.7 9.1h6.4l.7-9.1"/></svg>Clear history</button>
     <span class="sgone" id="histGone" hidden></span><button type="button" class="sundo" id="histUndo" hidden>Undo</button></div>
 </div>
 <!-- "Setup", not "Library": the library is one of the paths listed under
@@ -1526,7 +1544,7 @@ html:has(#panel.show) .bar{padding-right:var(--wd-sbw,0px)}
      data or the words: those are the reader's data, not settings. Disabled
      while everything is at its default (D102). -->
 <div class="sgrp sreset">
-  <div class="srow" id="resetRow"><button type="button" class="sact" id="resetBtn">Reset settings</button>
+  <div class="srow" id="resetRow"><button type="button" class="sact sbtn" id="resetBtn"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.7 8a5.3 5.3 0 1 0 1.7-3.9"/><path d="M2.4 2v3h3"/></svg>Reset settings</button>
     <span class="sgone" id="resetGone" hidden>Settings reset</span><button type="button" class="sundo" id="resetUndo" hidden>Undo</button></div>
   <div class="sfoot flush">Every setting above goes back to its default. Your folders, dictionaries, styles and words stay as they are</div>
 </div>
@@ -3169,7 +3187,8 @@ function setRows(){
     const s=el.classList.contains("sreset")?"":sec;
     for(const r of el.querySelectorAll(":scope>.srow")){
       if(r.hidden)continue;
-      const lbl=(r.querySelector(".sl")||r.querySelector("button:not([hidden])"))?.textContent.trim();
+      // the action's own name, also while its Undo stands in for it
+      const lbl=r.querySelector(".sl,.sact,.sdel")?.textContent.trim();
       if(!lbl)continue;
       const kw=SET_WORDS[r.id]||[...r.querySelectorAll("[id]")].map(e=>SET_WORDS[e.id]).find(Boolean)||"";
       out.push({r,lbl,sec:s,key:findFold([lbl,s,kw].join("\n"))});
@@ -4028,7 +4047,7 @@ function dictSide(id){
     s.face="@font-face{font-family:"+fam+";src:url("+cssStr(d.font)+");font-display:swap}";
     s.rule=":host,:host *,:root>body,:root>body *{font-family:"+fam+","+ARTICLE_FONT_STACK+"!important}";
   }
-  for(const u of d.css||[])s.links+='<link rel="stylesheet" href="'+esc(u).replace(/"/g,"&quot;")+'">';
+  for(const u of d.css||[])s.links+='<link rel="stylesheet" href="'+escAttr(u)+'">';
   dictSides.set(d,s);
   return s;
 }
@@ -6230,7 +6249,7 @@ doSearch=function(ev){
 };
 
 /* Back closes what is open, one press each, in the order Escape spends itself
-   (D200): the A–Z prompt, the panel, the styler, read aloud where it is docked
+   (D200): the A–Z prompt, Settings, the panel, the styler, read aloud where it is docked
    (a touch screen; with a mouse it is a passing button by the selection, not
    a place), find in articles. An Android shell walks the WebView's history on
    Back, and so does a browser, so the page puts ONE entry of its own (LAYER)
@@ -6360,6 +6379,10 @@ $("frm").addEventListener("submit",e=>{
    copy, changes it at once, and sends the server one change at a time. */
 let favs=[],hist=[],favSet=new Set(),favPairs=new Set(),histOn=true,wordsSeq=0,histTimer=0;
 let histGone=null; // a Clear history on offer: {words: the history as it was, timer} (clearHistory)
+/* How long an Undo stays on offer in place - a removed favourite, a cleared
+   history, a reset of the settings: one length for all three, so a reader
+   learns one. */
+const UNDO_MS=8000;
 /* Words compare without case, as the search they open does and as the server
    does (words.go, sameWord): "CASA" is the entry "casa", in its new spelling.
    A favourite is its word without case and its dictionary exactly (favKey). */
@@ -6410,11 +6433,16 @@ function starButton(word,dict){
   paintStar(b);
   return b;
 }
+/* Written only when the state moves: syncStars repaints every star on the
+   page at each change of the list, and an attribute set to the value it has
+   still costs a mutation and a style check. */
 function paintStar(b){
-  const on=favPairs.has(favKey(b.dataset.w,b.dataset.d));
-  b.setAttribute("aria-pressed",on?"true":"false");
-  b.setAttribute("aria-label",on?"Remove from favourites":"Add to favourites");
-  b.title=on?"Remove from favourites":"Add to favourites";
+  const on=favPairs.has(favKey(b.dataset.w,b.dataset.d))?"true":"false";
+  if(b.getAttribute("aria-pressed")===on)return;
+  const t=on==="true"?"Remove from favourites":"Add to favourites";
+  b.setAttribute("aria-pressed",on);
+  b.setAttribute("aria-label",t);
+  b.title=t;
 }
 function syncStars(){
   for(const b of $("out").querySelectorAll(".astar"))paintStar(b);
@@ -6510,11 +6538,10 @@ $("histSw").addEventListener("change",e=>applyHist(e.target.checked,true));
 applyHist(true,false); // drawn on: a library with no stored ui record keeps history
 /* Clear history (D209): the words leave the screen at once and Undo is
    offered where the press was - in Settings, and at the foot of the list
-   under the box. The server is told when the offer goes: HIST_UNDO_MS later,
+   under the box. The server is told when the offer goes: UNDO_MS later,
    before any other change to the lists (wordsCall), or when the page is
    hidden. So Undo needs nothing back from the server, and nothing can
    interleave with the deletion: a word recorded meanwhile goes after it. */
-const HIST_UNDO_MS=8000;
 function histPaint(){
   const g=histGone,n=g?g.words.length:0;
   $("histClear").hidden=!!g;
@@ -6526,7 +6553,7 @@ function histPaint(){
 function clearHistory(){
   if(!hist.length||histGone)return;
   const had=$("histRow").contains(document.activeElement);
-  histGone={words:hist,timer:setTimeout(histCommit,HIST_UNDO_MS)};
+  histGone={words:hist,timer:setTimeout(histCommit,UNDO_MS)};
   hist=[];
   histPaint();
   if(had)$("histUndo").focus({preventScroll:true});
@@ -6564,7 +6591,7 @@ addEventListener("pagehide",()=>histCommit(true));
    default, each through its own apply function, as a press on its row would
    be - so each saves itself and nothing else needs to know. The folders, the
    dictionary list, the groups and styles files, the lemma data and the words
-   are not settings and are not touched. Undo in place for HIST_UNDO_MS puts
+   are not settings and are not touched. Undo in place for UNDO_MS puts
    back the settings as they were; a change to any other control of the page
    ends the offer, since Undo would then undo that too. */
 const PREF_DEF={fs:FS_DEF,theme:"auto",hl:true,speak:true,list:true,open:"1",groupsOff:[],rand:true,from:"",hist:true};
@@ -6601,7 +6628,7 @@ $("resetBtn").addEventListener("click",()=>{
   const p=prefsNow();
   if(prefsSame(p,PREF_DEF))return;
   prefsSet(PREF_DEF);
-  resetPrev={p,timer:setTimeout(resetEnd,HIST_UNDO_MS)};
+  resetPrev={p,timer:setTimeout(resetEnd,UNDO_MS)};
   resetSync();
   $("resetUndo").focus({preventScroll:true});
 });
@@ -6863,10 +6890,9 @@ function forgetHistory(w){
 /* A favourite row is the word: without a dictionary, the server takes out
    every favourite of it (putFavourite). A favourite was starred on purpose,
    perhaps in several dictionaries, and one hold too long takes it, so its row
-   becomes "Removed … · Undo" in place for FAV_UNDO_MS - where the finger and
+   becomes "Removed … · Undo" in place for UNDO_MS - where the finger and
    the eye already are; the status line is under the open list. Another
    removal replaces the offer; the one before it stands. */
-const FAV_UNDO_MS=5000;
 let favUndo=null; // {word, gone: its favourites as they were, at: its row, timer}
 function forgetRow(li){
   const w=li.dataset.w,k=wordKey(w);
@@ -6874,7 +6900,7 @@ function forgetRow(li){
   if(favUndo)clearTimeout(favUndo.timer);
   favUndo={word:w,gone:favs.filter(f=>wordKey(f.word)===k),
     at:favRows().findIndex(r=>wordKey(r[0])===k),
-    timer:setTimeout(()=>{favUndo=null;recall.querySelector("li.undo")?.remove()},FAV_UNDO_MS)};
+    timer:setTimeout(()=>{favUndo=null;recall.querySelector("li.undo")?.remove()},UNDO_MS)};
   favs=favs.filter(f=>wordKey(f.word)!==k);
   favsChanged();
   wordsCall("POST","/api/words",{list:"favourites",word:w,on:false});

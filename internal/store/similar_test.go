@@ -126,6 +126,21 @@ func bruteSimilar(words []string, word string, maxDist, limit int) []string {
 	return out
 }
 
+// A row past the band's end - a headword more than maxDist longer than the
+// word, read on past a dead prefix (jump's "read on" for a 0xFF byte) - must
+// stay out of reach, never index past its row.
+func TestStepPastBand(t *testing.T) {
+	w := newEditWalk(primary("abc"), 1, 5)
+	for j := 1; j <= 12; j++ {
+		if low := w.step('x'); j > 1 && low <= 1 {
+			t.Fatalf("row %d: smallest entry %d is within the budget", j, low)
+		}
+	}
+	if _, ok := w.last(12); ok {
+		t.Fatal("a headword 9 characters longer than the word is within one edit")
+	}
+}
+
 func TestSimilarKeys(t *testing.T) {
 	words := similarWords()
 	s := browseStore(t, words)
