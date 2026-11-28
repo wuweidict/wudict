@@ -3,6 +3,8 @@ v3.7.12
 🚀 Features
 (settings) ☰ → ⚙ Settings opens every setting on a page of its own, in four groups: Reading, Search, Empty search box and Setup. ‹ Dictionaries, Esc or Back returns to the list. Switches show on and off by their position, each row is easy to hit on a phone, and a short line under a row says what it changes
 (settings) Text size is under Reading, with a line of text at the chosen size, so it can be set on a phone without closing the panel; on a computer it is also at the top of ☰, beside Settings; Theme names its three states: Auto, Light, Dark
+(settings) The find field at the top of ☰ also finds settings: type a word such as dark, font or history, and pick the setting to open it
+(settings) Reset settings, at the foot of Settings, puts every setting back to its default, with Undo for a few seconds; folders, dictionaries, styles and your words stay as they are
 (history) Clear history is also at the foot of the history list under the empty search box, and it no longer asks first: Undo in its place brings the words back for a few seconds (also Ctrl+Z / ⌘+Z)
 (favourites) The star is now on each article's headword: a word is starred in the dictionary you read it in, and opens there again from the list, which names that dictionary. A word starred in several dictionaries opens in all of them; a favourite whose dictionary was removed is looked up like a word you type. Ctrl+D (⌘+D) stars the article you are reading
 (favourites) Shift+Delete or touch and hold removes a word from your favourites, with Undo in its place for a few seconds (also Ctrl+Z / ⌘+Z)

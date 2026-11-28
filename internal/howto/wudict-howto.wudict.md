@@ -64,7 +64,7 @@ Type `wudict help` in the search box for quick access, and [browse](/browse?dict
 At the top of the dictionary panel <kbd>☰</kbd>:
 
 - ![](cog.svg) <kbd>Settings</kbd>: [every setting](<entry://wudict settings>). <kbd>‹ Dictionaries</kbd>, <kbd>Esc</kbd> or 📱 Back returns to the list.
-- **Find a dictionary**: type part of its title or group. Only the matching dictionaries stay in the list, and the switch above the list changes only them. Closing the panel clears the field.
+- **Find a dictionary or a setting**: type part of its title or group, or a word such as *dark*, *history* or *font*. Matching settings show above the list; pick one to open it in <kbd>Settings</kbd>. Only the matching dictionaries stay in the list, and the switch above the list changes only them. Closing the panel clears the field.
 - <kbd>A–Z</kbd>, beside the field: unpin all dictionaries, so that the whole list is A–Z. It asks first. It shows while a dictionary is pinned and the field is empty.
 
 In <kbd>☰</kbd> → <kbd>Settings</kbd>:
@@ -163,7 +163,7 @@ When a single word finds nothing in any dictionary, its lemma included, the resu
 ## wudict settings
 ## wudict dictionary list
 
-<kbd>☰</kbd> **holds your dictionaries and every setting**. The top rows open ![](cog.svg) <kbd>Settings</kbd> and find a dictionary by title or group; the list below is your dictionaries, in the order results appear.
+<kbd>☰</kbd> **holds your dictionaries and every setting**. The top rows open ![](cog.svg) <kbd>Settings</kbd> and find a dictionary or a setting; the list below is your dictionaries, in the order results appear.
 
 ***
 
@@ -200,7 +200,8 @@ When a single word finds nothing in any dictionary, its lemma included, the resu
 - <kbd>Edit groups…</kbd>: the groups of the dictionary picker, as under **Group by**.
 - ![](rescan.svg) <kbd>Rescan folders</kbd>: find dictionaries added or removed since. If a dictionary's files are gone, it offers to delete its library folder.
 - <kbd>Full-text for every dictionary…</kbd>: build every full-text [index](<entry://wudict index>) at once.
-- Under them: the dictionary folders, the library and the config file in use.
+- <kbd>Reset settings</kbd>: every setting above back to its default; <kbd>Undo</kbd> in its place for a few seconds. Folders, dictionaries, styles and your words stay as they are.
+- Under it: the dictionary folders, the library and the config file in use.
 
 ***
 

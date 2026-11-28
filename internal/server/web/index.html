@@ -946,7 +946,9 @@ html:has(#panel.show) .bar{padding-right:var(--wd-sbw,0px)}
 .srow[hidden]{display:none}
 .srow>svg{width:15px;height:15px;flex:none;color:var(--fg-soft)}
 .srow .sl{flex:1;min-width:0}
-a.srow:hover,button.srow:hover,label.srow:hover{background:var(--line-soft)}
+/* pointers only: a touch leaves :hover set, and the tapped row would stay
+   tinted (seen on the Mi Pad's WebView) */
+@media (hover:hover){a.srow:hover,button.srow:hover,label.srow:hover{background:var(--line-soft)}}
 .srow:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 .srow .chev{color:var(--fg-faint);font-size:17px;line-height:1}
 .srow .smeta{color:var(--fg-faint);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:55%}
@@ -974,6 +976,19 @@ a.srow:hover,button.srow:hover,label.srow:hover{background:var(--line-soft)}
 /* Deletes, so it is red and says nothing else; Undo stays in place after it. */
 .sdel{font:inherit;font-size:13px;color:var(--danger);background:none;border:0;padding:.2em 0;cursor:pointer}
 .sdel:disabled{color:var(--fg-faint);cursor:default}
+/* Reset settings: an action, not a deletion, so the text colour */
+.sreset{margin-top:var(--sp-3)}
+.sact{font:inherit;font-size:13px;color:var(--fg);background:none;border:0;padding:.2em 0;cursor:pointer;text-align:left}
+.sact:disabled{color:var(--fg-faint);cursor:default}
+.sact:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
+/* Settings the panel's find field matches (findSettings): the rows of
+   Settings, with their group beside the label; a press goes to the row. */
+#setHits{margin:0 0 var(--sp-2)}
+#setHits .shd{margin-top:0}
+/* the row a found setting lands on, for a moment */
+.srow.sflash{animation:sflash 1.6s ease-out}
+@keyframes sflash{0%,40%{background:var(--accent-soft)}100%{background:transparent}}
+@media (prefers-reduced-motion:reduce){.srow.sflash{animation:none;background:var(--accent-soft)}}
 .sgone{flex:1;color:var(--fg-soft);font-size:12.5px}
 .sundo{font:inherit;font-size:13px;font-weight:600;color:var(--link);background:none;border:0;padding:.2em 0;cursor:pointer}
 .sdel:focus-visible,.sundo:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
@@ -1369,10 +1384,14 @@ a.srow:hover,button.srow:hover,label.srow:hover{background:var(--line-soft)}
      the search. It acts on the list the field narrows, so it shows only while
      the field is empty and something is pinned (D166). -->
 <div class="pfrow"><label class="pfind"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M7.1 2.4a4.7 4.7 0 1 0 0 9.4 4.7 4.7 0 0 0 0-9.4zm3.6 8.3l3 3"/></svg>
-<input type="search" id="panelFind" autocomplete="off" placeholder="→ title or group" enterkeyhint="done" aria-label="Find a dictionary by title or group"></label>
+<input type="search" id="panelFind" autocomplete="off" placeholder="→ dictionary or setting" enterkeyhint="done" aria-label="Find a dictionary or a setting" aria-controls="setHits panelList"></label>
 <button type="button" id="azBtn" aria-expanded="false" aria-controls="azAsk" title="Unpin all dictionaries and list them A–Z" hidden>A–Z</button></div>
 <div class="azq" id="azAsk" hidden></div></div>
 <div class="panel-scroll">
+<!-- The settings the find field matches, above the dictionaries it matches
+     (findSettings, D209 Am. 2): a reader who types "dark" or "history" here
+     is looking for a setting, and the field is the one already in hand. -->
+<div id="setHits" hidden></div>
 <div id="reindexLine" class="bulkbox" hidden aria-live="polite"></div>
 <div class="allrow"><label for="enAll" id="enAllLabel">Enable all</label>
 <input type="checkbox" class="en" id="enAll" aria-label="Enable all dictionaries"></div>
@@ -1501,6 +1520,16 @@ a.srow:hover,button.srow:hover,label.srow:hover{background:var(--line-soft)}
 </div>
 <div id="orphanBox" class="bulkbox orphbox" hidden></div>
 <div id="ftsAllBox" class="bulkbox" hidden></div>
+<!-- One Reset for every setting on this page (D209 Am. 2): what the rows
+     above set, back to its default, with Undo in place. Not the folders, the
+     dictionary list (pins, switches), the groups and styles files, the lemma
+     data or the words: those are the reader's data, not settings. Disabled
+     while everything is at its default (D102). -->
+<div class="sgrp sreset">
+  <div class="srow" id="resetRow"><button type="button" class="sact" id="resetBtn">Reset settings</button>
+    <span class="sgone" id="resetGone" hidden>Settings reset</span><button type="button" class="sundo" id="resetUndo" hidden>Undo</button></div>
+  <div class="sfoot flush">Every setting above goes back to its default. Your folders, dictionaries, styles and words stay as they are</div>
+</div>
 <!-- The paths the Setup rows act on (D48: the path is the content), after
      the actions: this page is opened to do something more often than to read
      a path. -->
@@ -3118,8 +3147,63 @@ function scopeDicts(){
   const words=findWords();if(!words.length)return dicts;
   return dicts.filter(d=>{const k=findKey(d);return words.every(w=>k.includes(w))});
 }
+/* Settings found from the same field (D209 Am. 2). The rows are the Settings
+   page's own, read on each pass - about twenty, and a label can change
+   ("Edit groups… (2)") - so no copy of them can fall out of step. A setting
+   matches as a dictionary does: every typed word, case and accents ignored,
+   in its label, its group's heading, or the words a reader may type for it
+   (SET_WORDS, keyed by the row or the control in it). Two characters at
+   least: one letter is in every label. At most six, above the dictionaries. */
+const SET_WORDS={fsCtl:"font zoom bigger smaller larger",themeSeg:"dark light night colour color mode",
+  hlSw:"mark marks full-text",speakSw:"speak speech voice tts pronounce audio",stylerLink:"css font style look",
+  browseLink:"a-z alphabet page",typeSel:"live typing suggestions list headwords",openSel:"expand results sections",
+  groupSeg:"groups picker language publisher",randSw:"dice random",randSel:"random pinned enabled",
+  histSw:"history recent",histClear:"delete history erase",editFolders:"folders folder add import path setup",
+  lemmaLink:"lemma inflection word forms",groupsLink:"groups.ini picker",rescanBtn:"refresh reload scan folders",
+  ftsAllBtn:"index fts search inside",resetBtn:"defaults restore"};
+function setRows(){
+  const out=[];let sec="";
+  for(const el of $("setScroll").children){
+    if(el.classList.contains("shd")){sec=el.textContent;continue}
+    if(!el.classList.contains("sgrp"))continue;
+    const s=el.classList.contains("sreset")?"":sec;
+    for(const r of el.querySelectorAll(":scope>.srow")){
+      if(r.hidden)continue;
+      const lbl=(r.querySelector(".sl")||r.querySelector("button:not([hidden])"))?.textContent.trim();
+      if(!lbl)continue;
+      const kw=SET_WORDS[r.id]||[...r.querySelectorAll("[id]")].map(e=>SET_WORDS[e.id]).find(Boolean)||"";
+      out.push({r,lbl,sec:s,key:findFold([lbl,s,kw].join("\n"))});
+    }
+  }
+  return out;
+}
+let setHitRows=[],setHitKey="";
+function findSettings(words){
+  const hits=words.join("").length<2?[]:setRows().filter(h=>words.every(w=>h.key.includes(w))).slice(0,6);
+  const key=hits.map(h=>h.lbl+"\t"+h.sec).join("\n");
+  setHitRows=hits.map(h=>h.r);
+  if(key===setHitKey)return; // findDicts runs on every list render; rebuild only on a change
+  setHitKey=key;
+  const box=$("setHits");
+  box.hidden=!hits.length;
+  box.innerHTML=hits.length?'<h3 class="shd">Settings</h3><div class="sgrp">'+hits.map((h,i)=>
+    `<button type="button" class="srow" data-i="${i}"><span class="sl">${esc(h.lbl)}</span>`+
+    (h.sec?`<span class="smeta">${esc(h.sec)}</span>`:"")+'<span class="chev" aria-hidden="true">›</span></button>').join("")+"</div>":"";
+}
+/* A found setting opens Settings at its row, marks the row for a moment and
+   puts the focus on its control, so the next key or tap changes it. */
+$("setHits").addEventListener("click",e=>{
+  const b=e.target.closest("[data-i]"),r=b&&setHitRows[+b.dataset.i];
+  if(!r||!r.isConnected)return;
+  setOpen();
+  r.scrollIntoView({block:"center"});
+  r.classList.remove("sflash");void r.offsetWidth;r.classList.add("sflash");
+  const c=r.matches("a,button")?r:r.querySelector("input,select,button");
+  (c||r).focus({preventScroll:true});
+});
 function findDicts(){
   const el=$("panelList"),words=findWords();
+  findSettings(words);
   let shown=0,line=null,above=false,below=false;
   for(const n of el.querySelectorAll(".pd,.pdiv")){
     if(n.classList.contains("pdiv")){line=n;continue}
@@ -3205,6 +3289,7 @@ function setOpen(){
   $("panel").querySelector(".panel-card").classList.add("set");
   $("panel").setAttribute("aria-label","Settings");
   $("setScroll").scrollTop=0;
+  resetSync(); // a setting may have changed outside this page (◐, the head's text size)
   layersChanged();
   $("setBack").focus({preventScroll:true});
 }
@@ -6475,6 +6560,64 @@ $("histClear").addEventListener("click",clearHistory);
 $("histUndo").addEventListener("click",histUndo);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)histCommit(true)});
 addEventListener("pagehide",()=>histCommit(true));
+/* Reset settings (D209 Am. 2): every setting of the Settings page back to its
+   default, each through its own apply function, as a press on its row would
+   be - so each saves itself and nothing else needs to know. The folders, the
+   dictionary list, the groups and styles files, the lemma data and the words
+   are not settings and are not touched. Undo in place for HIST_UNDO_MS puts
+   back the settings as they were; a change to any other control of the page
+   ends the offer, since Undo would then undo that too. */
+const PREF_DEF={fs:FS_DEF,theme:"auto",hl:true,speak:true,list:true,open:"1",groupsOff:[],rand:true,from:"",hist:true};
+function prefsNow(){
+  let theme=null;try{theme=localStorage.getItem("wudict_theme")}catch(_){}
+  return{fs:articleFS,theme:THEMES.includes(theme)?theme:"auto",hl:hlOn,speak:speakOn,list:listWords,
+    open:openValue(),groupsOff:[...groupsOff].sort(),rand:randOn,from:randFrom,hist:histOn};
+}
+const prefsSame=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+function prefsSet(p){
+  const was=prefsNow();
+  applyFS(p.fs,true);
+  lsSet("wudict_theme",p.theme);applyTheme(p.theme);
+  applyHL(p.hl,true);applySpeak(p.speak,true);applyType(p.list,true);applyOpen(p.open,true);
+  applyGroupsOff(p.groupsOff,true);applyRand(p.rand,p.from,true);applyHist(p.hist,true);
+  // the two that shape an answer on screen, as their own controls do
+  if((was.open!==p.open||was.hl!==p.hl&&$("mode").value==="fts")&&$("q").value.trim())doSearch();
+}
+let resetPrev=null; // a Reset on offer: {p: the settings before it, timer}
+function resetSync(){
+  const on=!!resetPrev;
+  $("resetBtn").hidden=on;
+  $("resetGone").hidden=$("resetUndo").hidden=!on;
+  $("resetBtn").disabled=prefsSame(prefsNow(),PREF_DEF);
+}
+function resetEnd(){
+  if(!resetPrev)return;
+  clearTimeout(resetPrev.timer);resetPrev=null;
+  const had=$("resetRow").contains(document.activeElement);
+  resetSync();
+  if(had)($("resetBtn").disabled?$("setBack"):$("resetBtn")).focus({preventScroll:true});
+}
+$("resetBtn").addEventListener("click",()=>{
+  const p=prefsNow();
+  if(prefsSame(p,PREF_DEF))return;
+  prefsSet(PREF_DEF);
+  resetPrev={p,timer:setTimeout(resetEnd,HIST_UNDO_MS)};
+  resetSync();
+  $("resetUndo").focus({preventScroll:true});
+});
+$("resetUndo").addEventListener("click",()=>{
+  const r=resetPrev;if(!r)return;
+  clearTimeout(r.timer);resetPrev=null;
+  prefsSet(r.p);resetSync();
+  $("resetBtn").focus({preventScroll:true});
+});
+// after each control's own handler (bubbling): the button's state follows
+// the settings, and any other change ends an offer
+for(const t of ["change","click"])$("setPage").addEventListener(t,e=>{
+  if($("resetRow").contains(e.target))return;
+  if(t==="click"&&!e.target.closest("button,a"))return;
+  if(resetPrev)resetEnd();else resetSync();
+});
 
 /* The list under the box. Built when it opens - at most 2×RECALL_MAX rows -
    and thrown away when it closes; nothing about it runs while it is shut.

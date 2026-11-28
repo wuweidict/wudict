@@ -254,6 +254,7 @@ title. With the button off, a result opens as the dictionary has it.
 |-----------------------------------------------------------------------| --- |
 | <kbd>−</kbd> <kbd>15px</kbd> <kbd>+</kbd> (wider than 600 px)        | article text size; click the size to reset. Also in Settings |
 | <kbd>⚙ Settings</kbd>                                                 | the settings below; <kbd>‹ Dictionaries</kbd>, <kbd>Esc</kbd> or Back returns to the list |
+| the find field                                                        | narrows the list to the matching dictionaries, and lists the matching settings above it |
 | <kbd>A–Z</kbd> (beside the find field)                                | unpin all dictionaries; it asks first. Shown while a dictionary is pinned |
 
 In <kbd>☰</kbd> → <kbd>Settings</kbd>:
@@ -271,6 +272,7 @@ In <kbd>☰</kbd> → <kbd>Settings</kbd>:
 | <kbd>Show random word</kbd>, **Random word from**                     | the random word under the empty search box |
 | <kbd>Keep history</kbd>, <kbd>Clear history</kbd>                     | the history under the empty search box; Clear history offers <kbd>Undo</kbd> |
 | **Setup**                                                             | <kbd>Edit folders…</kbd>, <kbd>Lemmatization…</kbd>, <kbd>Edit groups…</kbd>, <kbd>Rescan folders</kbd>, <kbd>Full-text for every dictionary…</kbd>; under them the folders, library and config file in effect |
+| <kbd>Reset settings</kbd>                                             | every setting above back to its default, with <kbd>Undo</kbd>; folders, dictionaries, styles and words stay |
 
 Each dictionary row:
 
