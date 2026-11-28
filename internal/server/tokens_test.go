@@ -34,6 +34,7 @@ var enforcedPairs = []tokenPair{
 	{"--fg", "--accent-soft", 4.5, "both", ""},
 	{"--fg-soft", "--bg", 4.5, "both", ""},
 	{"--fg-soft", "--bg-card", 4.5, "both", ""},
+	{"--fg-soft", "--danger-soft", 4.5, "both", ""}, // the removal confirmation (.pd .rmq)
 	{"--hl-fg", "--hl", 4.5, "both", ""},
 	{"--safe", "--bg-card", 4.5, "both", ""},
 	{"--safe", "--safe-soft", 4.5, "both", ""},

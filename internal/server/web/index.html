@@ -841,12 +841,16 @@ html:has(#panel.show) .bar{padding-right:var(--wd-sbw,0px)}
 /* The confirmation is a hazard panel, not a sentence: diagonal stripes in the
    danger colour at low alpha, so it reads as cordoned-off area at a glance and
    still passes contrast for the text on top of it. */
+/* The hazard stripes run down the left edge only, as a band of tape: behind
+   the text they cost it a third of its contrast (fg-soft 4.7 → 4.3:1) and
+   add pattern noise to every letter. */
 .pd .rmq{display:block;font-size:11.5px;color:var(--fg-soft);line-height:1.7;
-  border:1px solid var(--danger);border-radius:8px;padding:.5em .6em;
-  margin-top:.2em;background:var(--danger-soft);
+  border:1px solid var(--danger);border-radius:8px;padding:.5em .6em .5em calc(.6em + 7px);
+  margin-top:.2em;background-color:var(--danger-soft);
   background-image:repeating-linear-gradient(-45deg,
-    color-mix(in srgb,var(--danger) 9%,transparent) 0 6px,
-    transparent 6px 14px)}
+    color-mix(in srgb,var(--danger) 55%,transparent) 0 3px,
+    transparent 3px 7px);
+  background-size:7px 100%;background-repeat:no-repeat}
 .pd .rmq b{color:var(--fg)}
 .pd .rmq .rmwarn{display:block;color:var(--danger);font-weight:700;
   font-size:12px;letter-spacing:.01em;margin-bottom:.15em}
@@ -975,8 +979,10 @@ a.srow:hover,button.srow:hover,label.srow:hover{background:var(--line-soft)}
 .sdel:focus-visible,.sundo:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
 /* Opens a choice in place: the ▸/▾ every disclosure in this app uses, at the
    trailing edge where the other rows have their control. */
+/* Open, the label stays --fg (accent text on a light surface is under 3:1);
+   the ▾ in the accent ties the row to the box under it. */
 .srow.disc::after{content:"▸";color:var(--fg-faint);font-size:11px}
-.srow.disc[aria-expanded="true"]{color:var(--accent)}
+.srow.disc[aria-expanded="true"]{font-weight:600}
 .srow.disc[aria-expanded="true"]::after{content:"▾";color:var(--accent)}
 #groupsLink.warn{color:var(--danger)}
 /* The picker's sections: independent switches, a box empty or ticked. */
@@ -1043,17 +1049,23 @@ a.srow:hover,button.srow:hover,label.srow:hover{background:var(--line-soft)}
    and time and can be undone one dictionary at a time, which is what the panel
    says in words — so it borrows the accent, the colour this design already
    uses for "on". Loud enough to find under its row, never loud enough to
-   read as a warning. */
-.bulkbox{margin-top:.6em;padding:.6em .7em;border:1px solid var(--accent);
-  border-radius:8px;background:var(--accent-soft);
+   read as a warning. The stripes are the left-edge band of .rmq, for the
+   same reason. The text is --fg: it is the price and the choice, read
+   before pressing, and --fg-soft on --accent-soft is 4.4:1 in dark. The
+   button that acts is filled; Cancel is not. */
+.bulkbox{margin-top:.6em;padding:.6em .7em .6em calc(.7em + 7px);border:1px solid var(--accent);
+  border-radius:8px;background-color:var(--accent-soft);
   background-image:repeating-linear-gradient(-45deg,
-    color-mix(in srgb,var(--accent) 8%,transparent) 0 6px,
-    transparent 6px 14px);
-  font-size:11.5px;color:var(--fg-soft);line-height:1.5}
+    color-mix(in srgb,var(--accent) 55%,transparent) 0 3px,
+    transparent 3px 7px);
+  background-size:7px 100%;background-repeat:no-repeat;
+  font-size:12.5px;color:var(--fg);line-height:1.5}
 .bulkbox p{margin:0 0 .5em}
 .bulkbox p:last-child{margin-bottom:0}
-.bulkbox .cost{color:var(--fg-faint)}
-.bulkbox .btn{font-size:11.5px;padding:.25em .6em;margin-right:.4em}
+.bulkbox .btn{font-size:12.5px;padding:.3em .7em;margin-right:.4em}
+.bulkbox .btn.go{color:#1f1a12;background:var(--accent);border-color:var(--accent);font-weight:600}
+.bulkbox .btn.go:hover{filter:brightness(1.08)}
+@media (pointer:coarse){.bulkbox .btn{min-height:40px}}
 #setPage .warn{color:#c0564f;font-size:11.5px;margin:.3em 0}
 /* The orphan review (D156) is a bulkbox like the full-text one: a situation to
    decide on, not an alarm. Only the delete button wears the danger colour,
@@ -1063,7 +1075,7 @@ a.srow:hover,button.srow:hover,label.srow:hover{background:var(--line-soft)}
 .orphbox li label,.orphbox .oall{display:flex;gap:.5em;align-items:flex-start;padding:.2em 0;cursor:pointer}
 .orphbox .oall{display:inline-flex;align-items:center}
 .orphbox input{margin:.2em 0 0;flex:none}
-.orphbox .was{color:var(--fg-faint);overflow-wrap:anywhere}
+.orphbox .was{color:var(--fg-soft);overflow-wrap:anywhere}
 .bulkbox .btn.danger{color:#fff;background:var(--danger);border-color:var(--danger)}
 /* About: quiet by construction — one accent word, everything else the muted
    text colour, separated from the controls above by a hairline rather than a
@@ -2706,7 +2718,7 @@ function renderReindex(){
   if(!n&&!failed.length){box.hidden=true;box.innerHTML="";return}
   box.innerHTML=(n?`<p>${n} ${n===1?"dictionary has":"dictionaries have"} outdated indexes `+
       '<button type="button" class="btn" id="reindexGo">Rebuild</button></p>':"")+
-    (failed.length?'<p class="cost">Could not rebuild: '+failed.map(esc).join("; ")+"</p>":"");
+    (failed.length?'<p>Could not rebuild: '+failed.map(esc).join("; ")+"</p>":"");
   box.hidden=false;
 }
 function pollReindex(){
@@ -3354,12 +3366,12 @@ function openFtsAll(){
     const entries=todo.reduce((n,d)=>n+(d.entries||0),0);
     const now=dicts.reduce((n,d)=>n+(d.dbSize||0)+(d.ftsSize||0),0),added=ftsAddedBytes(todo);
     box.innerHTML=
-      `<p class="cost">Add full-text index, for searching in article text, to <b>${todo.length}</b> ${plural(todo.length)}`+
+      `<p>Add full-text index, for searching in article text, to <b>${todo.length}</b> ${plural(todo.length)}`+
         (entries?` (${entries.toLocaleString()} entries)`:"")+
         ", one at a time; a large collection can take hours."+
         (now?` The library uses ${mb(now)}`+(added?`; expect about ${mb(added)} more`:"")+".":"")+
         " An index can be removed afterwards.</p>"+
-      `<p><button type="button" class="btn" id="ftsAllGo">Index ${todo.length} ${plural(todo.length)}</button>`+
+      `<p><button type="button" class="btn go" id="ftsAllGo">Index ${todo.length} ${plural(todo.length)}</button>`+
       '<button type="button" class="btn" id="ftsAllNo">Cancel</button></p>';
   }
   box.hidden=false;
