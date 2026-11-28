@@ -92,7 +92,7 @@ The full-text index is added per dictionary in the dictionary panel
 
 With lemma data, a search for an inflected form finds the lemma: *understood*
 finds **understand**, *estuviera* finds **estar**. English is built in; other
-languages are installed from <kbd>☰</kbd> → folder summary →
+languages are installed from <kbd>☰</kbd> → <kbd>Settings</kbd> →
 <kbd>Lemmatization…</kbd>.
 
 [Search](start/search.md){ .md-button }

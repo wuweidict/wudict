@@ -14,11 +14,11 @@ on the setup page.
    ([`DICT_DIR`](../reference/configuration.md#dict_dir)), e.g. `Oxford.mdx`
    and `Oxford.mdd`. Subfolders are read. [Formats](formats.md) lists the
    files of each format.
-2. Click <kbd>☰</kbd> → folder summary → <kbd>Rescan folders</kbd>.
+2. Click <kbd>☰</kbd> → <kbd>Settings</kbd> → <kbd>Rescan folders</kbd>.
 
 ## Import a file or a link
 
-1. Open the setup page: <kbd>☰</kbd> → folder summary → <kbd>Edit folders…</kbd>.
+1. Open the setup page: <kbd>☰</kbd> → <kbd>Settings</kbd> → <kbd>Edit folders…</kbd>.
 2. Under **Add dictionaries**, do one of these:
     - Click <kbd>Choose a file…</kbd>, or drop a file: a dictionary file, or a
       `.zip` or `.7z` archive.

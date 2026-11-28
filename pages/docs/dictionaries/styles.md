@@ -18,7 +18,7 @@ or `~/.config/wudict/style/` on Linux.
 
 ## Editor
 
-<kbd>☰</kbd> → folder summary → <kbd>Custom styles…</kbd> opens the editor,
+<kbd>☰</kbd> → <kbd>Settings</kbd> → <kbd>Custom styles…</kbd> opens the editor,
 docked at the bottom; the page above previews the CSS as you type.
 
 -   **App** and **Article** edit the two files. A dot on a tab marks unsaved

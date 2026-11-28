@@ -297,8 +297,8 @@ For problems, see [Troubleshooting](troubleshooting.md).
     Yes.
 
     -   Theme: <kbd>◐</kbd> chooses auto, light or dark.
-    -   Text size: <kbd>☰</kbd> → <kbd>−</kbd> <kbd>15px</kbd> <kbd>+</kbd>.
-    -   Your own CSS: <kbd>☰</kbd> → folder summary → <kbd>Custom styles…</kbd>.
+    -   Text size: <kbd>☰</kbd> → <kbd>Settings</kbd> → <kbd>−</kbd> <kbd>15px</kbd> <kbd>+</kbd>.
+    -   Your own CSS: <kbd>☰</kbd> → <kbd>Settings</kbd> → <kbd>Custom styles…</kbd>.
         **App** changes the wudict page, **Article** every dictionary article.
         <kbd>Examples…</kbd> inserts ready styles, such as sepia, true black, a
         serif font and a compact layout for phones. **Files** adds fonts and
@@ -313,7 +313,7 @@ For problems, see [Troubleshooting](troubleshooting.md).
     Spanish lemma data is not installed, or wudict cannot tell that the
     dictionary is Spanish.
 
-    1.  Install the lemma data: <kbd>☰</kbd> → folder summary →
+    1.  Install the lemma data: <kbd>☰</kbd> → <kbd>Settings</kbd> →
         <kbd>Lemmatization…</kbd> → tick Spanish. It applies from the next
         search. In a terminal: `wudict lemmas download es`.
     2.  If the dictionary does not declare its language, as most `.mdx` and
@@ -360,7 +360,7 @@ For problems, see [Troubleshooting](troubleshooting.md).
     1.  Rename the file, language pair first, headword language first:
         `de-en-collins.mdx`. For a dictionary in one language, use one code:
         `de-duden.mdx`. Or put the file in a folder named by the code: `de/`.
-    2.  <kbd>☰</kbd> → folder summary → <kbd>Rescan folders</kbd>.
+    2.  <kbd>☰</kbd> → <kbd>Settings</kbd> → <kbd>Rescan folders</kbd>.
 
 ??? question "Which build, -cgo or -purego?"
 

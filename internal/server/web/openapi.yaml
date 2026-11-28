@@ -1435,7 +1435,7 @@ paths:
           source: |
             curl -s -X POST 'http://127.0.0.1:6888/api/words' \
               -H 'content-type: application/json' \
-              -d '{"list":"favourites","word":"serendipity","dict":"3f2a9c01b7e4","on":true}'
+              -d '{"list":"favourites","word":"juniper","dict":"3f2a9c01b7e4","on":true}'
       responses:
         '200':
           description: Both lists as they now stand.

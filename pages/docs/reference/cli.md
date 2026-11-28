@@ -369,7 +369,7 @@ catalogue is [`LEMMA_URL`](configuration.md#lemma_url), which may be a local
 be read.
 
 A running server reads languages installed this way after a restart. The
-Lemmatization page (<kbd>☰</kbd> → folder summary → <kbd>Lemmatization…</kbd>)
+Lemmatization page (<kbd>☰</kbd> → <kbd>Settings</kbd> → <kbd>Lemmatization…</kbd>)
 installs from the same catalogue without a restart, and is the only way on
 Android.
 
@@ -431,9 +431,9 @@ into it.
 
 ``` sh
 wudict --dict-dir ~/Books/Dicts --port 9090 --no-browser   # serve another folder on port 9090
-wudict lookup ~/Dictionaries/Oxford.mdx serendipity        # one word, one dictionary
+wudict lookup ~/Dictionaries/Oxford.mdx juniper            # one word, one dictionary
 wudict ingest -full ~/Dictionaries/Oxford.mdx              # all indexes and the media pack
-wudict searchall -mode prefix -n 3 serendip                # flags before the word
+wudict searchall -mode prefix -n 3 junip                   # flags before the word
 wudict info "$HOME/My Dicts/Oxford.mdx"                    # a path with spaces
 SERVER_PORT=9000 wudict                                    # a setting for one run
 ```

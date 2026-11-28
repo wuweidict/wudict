@@ -10,10 +10,10 @@ async (page) => {
   const FREEZE = '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}';
   const STATES = [
     {id: 'empty', path: '/'},
-    {id: 'results', path: '/?q=serendipity&mode=prefix&dict=all', wait: '#out details[open] .article'},
+    {id: 'results', path: '/?q=juniper&mode=prefix&dict=all', wait: '#out details[open] .article'},
     {id: 'panel', path: '/', act: async p => { await p.click('#panelBtn'); }},
-    {id: 'settings', path: '/', act: async p => { await p.click('#panelBtn'); await p.click('#folders > summary'); }},
-    {id: 'styler', path: '/', act: async p => { await p.click('#panelBtn'); await p.click('#folders > summary'); await p.click('#stylerLink'); }},
+    {id: 'settings', path: '/', act: async p => { await p.click('#panelBtn'); await p.click('#setBtn'); }},
+    {id: 'styler', path: '/', act: async p => { await p.click('#panelBtn'); await p.click('#setBtn'); await p.click('#stylerLink'); }},
     {id: 'recall', path: '/', act: async p => { await p.click('#q'); await p.keyboard.press('ArrowDown'); }},
     {id: 'setup', path: '/setup'},
     {id: 'lemmas', path: '/lemmas'},
@@ -29,7 +29,7 @@ async (page) => {
     await ctx.route('**/*', r => {
       const q = r.request();
       if (q.method() !== 'GET') return r.fulfill({status: 204, body: ''}); // a write that 'succeeds': no error banner, nothing stored
-      if (q.url().includes('/api/random')) return r.fulfill({contentType: 'application/json', body: '{"word":"serendipity","dict":"fixed","name":"Sample dictionary"}'});
+      if (q.url().includes('/api/random')) return r.fulfill({contentType: 'application/json', body: '{"word":"juniper","dict":"fixed","name":"Sample dictionary"}'});
       return r.continue();
     });
     const p = await ctx.newPage();

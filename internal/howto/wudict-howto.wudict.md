@@ -26,15 +26,15 @@ Type `wudict help` in the search box for quick access, and [browse](/browse?dict
 
 - Formats: MDict (`.mdx/.mdd`), StarDict (`.ifo/.idx/.dict/.dz`), Aard 2 (`.slob`), Lingvo DSL (`.dsl/.dsl.dz`), Babylon (`.bgl`), ZIM (`.zim`, or split: `.zimaa`, `.zimab`, …), and wudict markdown (`.wudict.md`)
 - One search across all dictionaries, in four [search modes](<entry://wudict search>): prefix, exact, [wildcard](<entry://wudict wildcard>) and full-text
-- Groups by language, language pair, content and publisher; add your own in <kbd>☰</kbd> → ![](cog.svg) → [Edit groups](/groups)
+- Groups by language, language pair, content and publisher; add your own in <kbd>☰</kbd> → <kbd>Settings</kbd> → [Edit groups](/groups)
 - Double-click a word in an article (📱 double-tap) to look it up
 - [The headword list](<entry://wudict headword list>): the headwords that match what you type
 - [Find a word](<entry://wudict find>) in the open articles: ![](find.svg) in the header of the dictionary
 - A [random word](<entry://wudict random word>) under the empty search box: tap it to read it, ![](die.svg) for another
-- Text size: <kbd>☰</kbd> → <kbd>−</kbd> <kbd>+</kbd>
-- [Lemmatization](<entry://wudict lemmatization>) for 24 languages: <kbd>☰</kbd> → ![](cog.svg) → <kbd>Lemmatization…</kbd>; English is built in
-- Every headword of a dictionary: <kbd>☰</kbd> → ![](cog.svg) → <kbd>Browse A–Z…</kbd>
-- Your own CSS and fonts: <kbd>☰</kbd> → ![](cog.svg) → <kbd>Custom styles…</kbd>
+- Text size: <kbd>☰</kbd> → <kbd>Settings</kbd> → <kbd>−</kbd> <kbd>+</kbd>
+- [Lemmatization](<entry://wudict lemmatization>) for 24 languages: <kbd>☰</kbd> → <kbd>Settings</kbd> → <kbd>Lemmatization…</kbd>; English is built in
+- Every headword of a dictionary: <kbd>☰</kbd> → <kbd>Settings</kbd> → <kbd>Browse A–Z…</kbd>
+- Your own CSS and fonts: <kbd>☰</kbd> → <kbd>Settings</kbd> → <kbd>Custom styles…</kbd>
 - 📱 Full screen, edge to edge and into the camera cutout: long-tap the wuDict icon → **Settings** → **Screen**
 - 📱 Select text in any app, then choose <kbd>**wuDict**</kbd> in the text selection menu
 - 📱 Import from the file manager: tap a `.mdx/.dsl/.bgl/.zim/.slob/.zip/.7z/.wudict.md` file → <kbd>Share</kbd> → <kbd>**wuDict**</kbd>
@@ -63,13 +63,14 @@ Type `wudict help` in the search box for quick access, and [browse](/browse?dict
 
 At the top of the dictionary panel <kbd>☰</kbd>:
 
-- **Text size**: <kbd>−</kbd> <kbd>15px</kbd> <kbd>+</kbd>. Click the number to reset.
+- ![](cog.svg) <kbd>Settings</kbd>: [every setting](<entry://wudict settings>). <kbd>‹ Dictionaries</kbd>, <kbd>Esc</kbd> or 📱 Back returns to the list.
 - **Find a dictionary**: type part of its title or group. Only the matching dictionaries stay in the list, and the switch above the list changes only them. Closing the panel clears the field.
 - <kbd>A–Z</kbd>, beside the field: unpin all dictionaries, so that the whole list is A–Z. It asks first. It shows while a dictionary is pinned and the field is empty.
 
-In <kbd>☰</kbd> → ![](cog.svg):
+In <kbd>☰</kbd> → <kbd>Settings</kbd>:
 
-- **Open** sets how many dictionaries open by themselves: in the order of your list, and only those with a result. <kbd>1, first to show a result</kbd> opens the first dictionary to show a result. <kbd>All</kbd> opens every dictionary with a result; many open dictionaries can make the page slow.
+- **Text size**: <kbd>−</kbd> <kbd>15px</kbd> <kbd>+</kbd>. Click the number to reset. The line under it shows the size.
+- **Open automatically** sets how many dictionaries open by themselves: in the order of your list, and only those with a result. <kbd>1, first to show a result</kbd> opens the first dictionary to show a result. <kbd>All</kbd> opens every dictionary with a result; many open dictionaries can make the page slow.
 - ![](rescan.svg) <kbd>Rescan folders</kbd>: read the dictionary folders again, after you add or remove dictionary files.
 
 More: [search](<entry://wudict search>) · [full-text](<entry://wudict full-text>) · [wildcard](<entry://wudict wildcard>) · [panel](<entry://wudict panel>) · [index](<entry://wudict index>) · [styles](<entry://wudict styles>) · [links](<entry://wudict links>) · [📱 Android](<entry://wudict android>) · [💻 desktop](<entry://wudict desktop>) · [FAQ](<entry://wudict FAQ>)
@@ -111,7 +112,7 @@ With [lemmatization](<entry://wudict lemmatization>), *knew* finds **know**.
 | `NEAR("bank" "river", 4)` | both words, with at most 4 words between them |
 | `(pun OR joke) AND intended` | grouping |
 
-Operators count only in capitals: `wage not minimum` is three words. A query never fails: what cannot be parsed is read as plain words. ![](highlight.svg) <kbd>Highlight matches</kbd> in <kbd>☰</kbd> → ![](cog.svg) marks the words found. Step through them with the chevrons (💻 <kbd>←</kbd> <kbd>→</kbd>, <kbd>F3</kbd>).
+Operators count only in capitals: `wage not minimum` is three words. A query never fails: what cannot be parsed is read as plain words. ![](highlight.svg) <kbd>Highlight matches</kbd> in <kbd>☰</kbd> → <kbd>Settings</kbd> marks the words found. Step through them with the chevrons (💻 <kbd>←</kbd> <kbd>→</kbd>, <kbd>F3</kbd>).
 
 - [index](/browse?dict=wudict-howto)
 
@@ -162,22 +163,7 @@ When a single word finds nothing in any dictionary, its lemma included, the resu
 ## wudict settings
 ## wudict dictionary list
 
-<kbd>☰</kbd> **holds your dictionaries and every setting**. The top rows set the text size and find a dictionary by title or group; the ![](cog.svg) row holds the settings; the list below is your dictionaries, in the order results appear.
-
-***
-
-- [index](/browse?dict=wudict-howto)
-
-### Display options
-
-In <kbd>☰</kbd> → ![](cog.svg):
-
-- ![](highlight.svg) <kbd>Highlight matches</kbd>: mark the words a [full-text](<entry://wudict full-text>) search found.
-- ![](speak.svg) <kbd>Read aloud</kbd>: click a sentence or a headword twice (📱 tap twice) to hear it in a system voice. See [wudict read aloud](<entry://wudict read aloud>).
-- <kbd>Keep history</kbd>, <kbd>Clear history</kbd>: see [wudict history](<entry://wudict history>).
-- **While you type**: see [wudict headword list](<entry://wudict headword list>).
-- **Open**: see [wudict welcome](<entry://wudict welcome>).
-- **Group by**: which groups the dictionary picker offers (language, language pair, content, publisher). [Edit groups](/groups) changes them or adds your own, one line per group: `MyGroup = text, other text`. A dictionary joins the group when one of the texts is anywhere in its title or file name. Between backticks, a text is a regular expression: `` MyGroup = `^the\b` ``.
+<kbd>☰</kbd> **holds your dictionaries and every setting**. The top rows open ![](cog.svg) <kbd>Settings</kbd> and find a dictionary by title or group; the list below is your dictionaries, in the order results appear.
 
 ***
 
@@ -185,12 +171,36 @@ In <kbd>☰</kbd> → ![](cog.svg):
 
 ### Settings ![](cog.svg)
 
-- ![](folder.svg) <kbd>Edit folders…</kbd>: [add dictionaries](<entry://wudict add dictionaries>).
-- ![](rescan.svg) <kbd>Rescan folders</kbd>: find dictionaries added or removed since. If a dictionary's files are gone, it offers to delete its library folder.
-- ![](lemmas.svg) <kbd>Lemmatization…</kbd>: [lemma data](<entry://wudict lemmatization>).
-- ![](browse.svg) <kbd>Browse A–Z…</kbd>: [read a dictionary page by page](<entry://wudict browse>).
+<kbd>☰</kbd> → <kbd>Settings</kbd>. <kbd>‹ Dictionaries</kbd>, <kbd>Esc</kbd> or 📱 Back returns to the list.
+
+**Reading**
+
+- **Text size**: see [wudict text size](<entry://wudict text size>).
+- **Theme**: <kbd>Auto</kbd> follows the system, or always <kbd>Light</kbd> or <kbd>Dark</kbd>. <kbd>◐</kbd> switches between the same three.
+- ![](highlight.svg) <kbd>Highlight matches</kbd>: mark the words a [full-text](<entry://wudict full-text>) search found.
+- ![](speak.svg) <kbd>Read aloud</kbd>: click a sentence or a headword twice (📱 tap twice) to hear it in a system voice. See [wudict read aloud](<entry://wudict read aloud>).
 - ![](styles.svg) <kbd>Custom styles…</kbd>: [your own look](<entry://wudict styles>).
+- ![](browse.svg) <kbd>Browse A–Z…</kbd>: [read a dictionary page by page](<entry://wudict browse>).
+
+**Search**
+
+- **While you type**: see [wudict headword list](<entry://wudict headword list>).
+- **Open automatically**: see [wudict welcome](<entry://wudict welcome>).
+- **Group by**: which groups the dictionary picker offers (language, language pair, content, publisher). [Edit groups](/groups) changes them or adds your own, one line per group: `MyGroup = text, other text`. A dictionary joins the group when one of the texts is anywhere in its title or file name. Between backticks, a text is a regular expression: `` MyGroup = `^the\b` ``.
+
+**Empty search box**
+
+- ![](die.svg) <kbd>Show random word</kbd>, <kbd>Random word from</kbd>: see [wudict random word](<entry://wudict random word>).
+- <kbd>Keep history</kbd>, <kbd>Clear history</kbd>: see [wudict history](<entry://wudict history>).
+
+**Setup**
+
+- ![](folder.svg) <kbd>Edit folders…</kbd>: [add dictionaries](<entry://wudict add dictionaries>).
+- ![](lemmas.svg) <kbd>Lemmatization…</kbd>: [lemma data](<entry://wudict lemmatization>).
+- <kbd>Edit groups…</kbd>: the groups of the dictionary picker, as under **Group by**.
+- ![](rescan.svg) <kbd>Rescan folders</kbd>: find dictionaries added or removed since. If a dictionary's files are gone, it offers to delete its library folder.
 - <kbd>Full-text for every dictionary…</kbd>: build every full-text [index](<entry://wudict index>) at once.
+- Under them: the dictionary folders, the library and the config file in use.
 
 ***
 
@@ -212,7 +222,7 @@ In <kbd>☰</kbd> → ![](cog.svg):
 ## wudict font size
 ## wudict zoom
 
-In <kbd>☰</kbd>, at the top of the panel: <kbd>−</kbd> <kbd>15px</kbd> <kbd>+</kbd>; click the number to reset. It sets the size of article text; the app keeps it.
+In <kbd>☰</kbd> → <kbd>Settings</kbd>, the first row: <kbd>−</kbd> <kbd>15px</kbd> <kbd>+</kbd>; click the number to reset. It sets the size of article text, and the line under it shows that size; the app keeps it.
 
 ## wudict add dictionaries
 ## wudict add
@@ -227,7 +237,7 @@ In <kbd>☰</kbd>, at the top of the panel: <kbd>−</kbd> <kbd>15px</kbd> <kbd>
 - 📱 The wuDict build from GitHub also reads *Internal storage → Dictionaries*, once you allow *All files access*.
 - 💻 **Folders**: on [Setup](/setup), paste the path of any folder; subfolders are read too. The default is `~/Dictionaries`.
 
-After copying files into a folder, press ![](rescan.svg) <kbd>Rescan folders</kbd> in <kbd>☰</kbd> → ![](cog.svg). Copy every part of a dictionary: see [wudict formats](<entry://wudict formats>).
+After copying files into a folder, press ![](rescan.svg) <kbd>Rescan folders</kbd> in <kbd>☰</kbd> → <kbd>Settings</kbd>. Copy every part of a dictionary: see [wudict formats](<entry://wudict formats>).
 
 ***
 
@@ -262,7 +272,7 @@ wudict converts Speex `.spx` audio, so that the browser plays it. To give a dict
 **wudict indexes each dictionary in the background**. A dictionary without the headword index is searchable too. The index makes the search faster, and uses less memory, CPU and battery. In the dictionary panel <kbd>☰</kbd>, the optional <kbd>full-text</kbd> switch adds the full-text index: for a large dictionary, it can take gigabytes.
 
 - <kbd>media</kbd> copies the pictures and sounds of a dictionary into its index. The dictionary then works without its dictionary files, and images and audio load faster.
-- <kbd>Full-text for every dictionary…</kbd> in the ![](cog.svg) row adds the full-text index to every dictionary. For a large collection, this takes gigabytes of disk and can take hours.
+- <kbd>Full-text for every dictionary…</kbd> in <kbd>☰</kbd> → <kbd>Settings</kbd> adds the full-text index to every dictionary. For a large collection, this takes gigabytes of disk and can take hours.
 - ⟳ on a switch, or a **Rebuild** line: an outdated index, made by an older wudict, before the dictionary files changed, or with another compression. One click rebuilds it.
 - DSL, Babylon and wudict markdown are indexed when first opened. ZIM is indexed only when you ask, because a ZIM file has an index of its own that wudict uses.
 
@@ -277,7 +287,7 @@ Article text is stored with zstd. To store it with DEFLATE instead, for a progra
 ## wudict browse
 ## wudict all headwords
 
-**Read a dictionary word by word, A to Z**: ![](browse.svg) <kbd>Browse</kbd> on a dictionary in <kbd>☰</kbd>, or ![](browse.svg) <kbd>Browse A–Z…</kbd> in the ![](cog.svg) row. [Try it on this guide](/browse?dict=wudict-howto).
+**Read a dictionary word by word, A to Z**: ![](browse.svg) <kbd>Browse</kbd> on a dictionary in <kbd>☰</kbd>, or ![](browse.svg) <kbd>Browse A–Z…</kbd> in <kbd>☰</kbd> → <kbd>Settings</kbd>. [Try it on this guide](/browse?dict=wudict-howto).
 
 Tap a letter to jump; type a word, or its start, in <kbd>Jump to…</kbd> to go there; tap a headword to read it. After a jump, the headword you typed is filled in colour. A headword that starts with what you typed has a frame, with the typed part in bold. When no headword matches, a line shows where your word would be. Accents and capitals do not matter. 💻 The <kbd>←</kbd> <kbd>→</kbd> keys turn pages, <kbd>Home</kbd> <kbd>End</kbd> jump to the first and last page.
 
@@ -311,7 +321,7 @@ Every search has its own address, so you can bookmark it: `/?q=word&mode=exact`.
 
 A headword you select shows only its own articles; the headwords that start with it are in the list. To see their articles too, click the search box and press <kbd>Enter</kbd> (📱 tap the search box, then the keyboard's search key).
 
-To search as you type instead, set <kbd>While you type</kbd> to <kbd>Live search</kbd> in <kbd>☰</kbd> → ![](cog.svg). 💻 <kbd>↓</kbd> then opens the same list for the text in the search box.
+To search as you type instead, set <kbd>While you type</kbd> to <kbd>Live search</kbd> in <kbd>☰</kbd> → <kbd>Settings</kbd>. 💻 <kbd>↓</kbd> then opens the same list for the text in the search box.
 
 The list starts at 2 characters and shows at most 100 headwords: scroll it, or type more letters to narrow it. The word you typed comes first, then the headwords and phrases that start with it, shortest first.
 
@@ -342,8 +352,8 @@ In wildcard mode it lists the headwords that fit your pattern. Full-text mode ha
 A word goes into your history when you press Enter, follow a link to it, pick it from a list, or keep it in the box with its article open. History keeps the latest 500 words.
 
 - With <kbd>Keep history</kbd> off, no words are added and your history is hidden. It is not deleted: it shows again when you turn the switch back on.
-- <kbd>Clear history</kbd> deletes it.
-- Both are in <kbd>☰</kbd> → ![](cog.svg).
+- <kbd>Clear history</kbd> deletes it: at the foot of the list under the empty search box, or in <kbd>☰</kbd> → <kbd>Settings</kbd>. <kbd>Undo</kbd> in its place brings it back within a few seconds (💻 or <kbd>Ctrl</kbd>+<kbd>Z</kbd> in the empty search box).
+- <kbd>Keep history</kbd> is in <kbd>☰</kbd> → <kbd>Settings</kbd>.
 
 Both lists are text files next to `wudict.toml`, one word per line: `history.txt` and `favourites.txt`. In `favourites.txt` a tab after the word is followed by the dictionary; a word without one is looked up like a word you type. Every device that uses this wudict sees the same lists.
 
@@ -359,7 +369,7 @@ Both lists are text files next to `wudict.toml`, one word per line: `history.txt
 - 💻 With favourites or history, press <kbd>↑</kbd> in the empty search box, then <kbd>Enter</kbd>, to read a random word at once. The last row of the list does the same.
 - 📱 Touch and hold the wudict icon and tap <kbd>Random word</kbd>.
 
-The word comes from the dictionaries in the dictionary picker. While the picker shows <kbd>All dictionaries</kbd>, <kbd>Random word from</kbd> in <kbd>☰</kbd> → ![](cog.svg) sets the dictionaries:
+The word comes from the dictionaries in the dictionary picker. While the picker shows <kbd>All dictionaries</kbd>, <kbd>Random word from</kbd> in <kbd>☰</kbd> → <kbd>Settings</kbd> sets the dictionaries:
 
 - <kbd>Enabled dictionaries</kbd>: the default.
 - <kbd>Pinned dictionaries</kbd>: the pinned dictionaries that are enabled. With no pinned dictionary, the enabled dictionaries.
@@ -367,7 +377,7 @@ The word comes from the dictionaries in the dictionary picker. While the picker 
 
 Only indexed dictionaries give words. A random word is one word of 4 to 18 letters (1 to 8 in Chinese, Japanese and Korean). wudict skips words that look like names, abbreviations, phrases or inflected forms.
 
-A random word goes into your history only when its article stays open for 2 seconds. To turn the word off, tap <kbd>✕</kbd> at the end of its line, or <kbd>Show random word</kbd> in <kbd>☰</kbd> → ![](cog.svg). <kbd>Undo</kbd> in its place (💻 or <kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>⌘</kbd>+<kbd>Z</kbd> in the empty search box) brings back the same word; <kbd>Show random word</kbd> turns it on again later.
+A random word goes into your history only when its article stays open for 2 seconds. To turn the word off, tap <kbd>✕</kbd> at the end of its line, or <kbd>Show random word</kbd> in <kbd>☰</kbd> → <kbd>Settings</kbd>. <kbd>Undo</kbd> in its place (💻 or <kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>⌘</kbd>+<kbd>Z</kbd> in the empty search box) brings back the same word; <kbd>Show random word</kbd> turns it on again later.
 
 ***
 
@@ -430,7 +440,7 @@ To see it in action, click the text below, then click it again:
 ## wudict css
 ## wudict theme
 
-**Use your own CSS**: ![](styles.svg) <kbd>Custom styles…</kbd> in <kbd>☰</kbd>. <kbd>App</kbd> styles the page, <kbd>Article</kbd> every dictionary article. <kbd>Files</kbd> adds fonts and images, and <kbd>Insert</kbd> puts them into the CSS. Pick a preset, edit it, then <kbd>Save</kbd>. The page previews the changes as you type.
+**Use your own CSS**: ![](styles.svg) <kbd>Custom styles…</kbd> in <kbd>☰</kbd> → <kbd>Settings</kbd>. <kbd>App</kbd> styles the page, <kbd>Article</kbd> every dictionary article. <kbd>Files</kbd> adds fonts and images, and <kbd>Insert</kbd> puts them into the CSS. Pick a preset, edit it, then <kbd>Save</kbd>. The page previews the changes as you type.
 
 <kbd>◐</kbd> switches between light, dark and automatic theme. <kbd>Clear</kbd> then <kbd>Save</kbd> removes a style. If a custom style hides the page, add `?style=off` to the address (💻 desktop only). A font for one dictionary: [wudict fonts](<entry://wudict fonts>).
 
@@ -513,7 +523,7 @@ To leave a dictionary out of *All dictionaries* searches, clear its checkbox in 
 | Key | Action |
 | --- | --- |
 | <kbd>/</kbd> | go to the search box; typing anywhere does too |
-| <kbd>Esc</kbd> | closes what is open, one press each: read aloud, find in articles; with nothing open, goes to the search box. In <kbd>☰</kbd>: the first press makes the find field empty, the next press closes the panel |
+| <kbd>Esc</kbd> | closes what is open, one press each: read aloud, find in articles; with nothing open, goes to the search box. In <kbd>☰</kbd>: the first press makes the find field empty, the next press closes the panel; in <kbd>Settings</kbd>, a press returns to the list |
 | <kbd>←</kbd> <kbd>→</kbd> · <kbd>F3</kbd> · <kbd>Ctrl</kbd> <kbd>G</kbd> | step through [full-text](<entry://wudict full-text>) matches |
 | <kbd>Space</kbd> | another [random word](<entry://wudict random word>), while one shows and you are not typing in the search box |
 
@@ -609,7 +619,7 @@ Other ways to install dictionaries:
 
 - 📱 tap a `.mdx/.dsl/.bgl/.zim/.slob/.zip/.7z/.wudict.md` file in a file manager → <kbd>**Share**</kbd> → <kbd>**wuDict**</kbd>
 - 📱 long-tap a link to a dictionary file on a web page → <kbd>**Share**</kbd> → <kbd>**wuDict**</kbd>
-- 💻 <kbd>☰</kbd> → ![](cog.svg) → <strong>Edit folders…</strong>, then drop a dictionary file on <em>"drop one here"</em>
+- 💻 <kbd>☰</kbd> → <kbd>Settings</kbd> → <strong>Edit folders…</strong>, then drop a dictionary file on <em>"drop one here"</em>
 
 ***
 
@@ -632,7 +642,7 @@ The dictionary panel <kbd>☰</kbd> shows the size of each index of each diction
 
 Spanish lemma data is not installed, or wudict cannot tell that the dictionary is Spanish. Only English is built in; every other language is a small file you install.
 
-1. Click <kbd>☰</kbd> → ![](cog.svg) → <kbd>Lemmatization…</kbd> (or <kbd>🔤 Lemmatization</kbd> on the setup page), tick Spanish, and search again. No restart is needed. 💻 [`wudict lemmas download es`](/lemmas) does the same.
+1. Click <kbd>☰</kbd> → <kbd>Settings</kbd> → <kbd>Lemmatization…</kbd> (or <kbd>🔤 Lemmatization</kbd> on the setup page), tick Spanish, and search again. No restart is needed. 💻 [`wudict lemmas download es`](/lemmas) does the same.
 2. If the dictionary is a `.mdx` or a `.slob`, give it its language: start its file name with the code (`es-en-collins.mdx`), or put it in a folder named by the code (`es/`). See [wudict lemmatization](<entry://wudict lemmatization>).
 
 </details>

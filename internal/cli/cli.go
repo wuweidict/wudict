@@ -513,7 +513,7 @@ CUSTOM STYLES
   article.css is added after each dictionary's own CSS. [data-dark] is
   set on the page, on each article and in each article frame when the
   theme is dark. Both files are served with no-cache. The editor:
-  dictionary panel -> folder summary -> "Custom styles…".
+  dictionary panel -> Settings -> "Custom styles…".
   http://<host>:<port>/?style=off loads the page without either file.
 
 EXAMPLE wudict.toml
@@ -525,9 +525,9 @@ EXAMPLE wudict.toml
 EXAMPLES
   wudict                                                    serve, open the browser
   wudict --dict-dir ~/Books/Dicts --port 9090 --no-browser  another folder and port
-  wudict lookup ~/Dictionaries/Oxford.mdx serendipity       one word, one dictionary
+  wudict lookup ~/Dictionaries/Oxford.mdx juniper           one word, one dictionary
   wudict ingest -full ~/Dictionaries/Oxford.mdx             all indexes, media pack
-  wudict searchall -mode prefix -n 3 serendip               flags before the word
+  wudict searchall -mode prefix -n 3 junip                  flags before the word
   wudict wildcard ~/.wudict/db/Oxford 'b???d'               a quoted pattern
   wudict info "$HOME/My Dicts/Oxford.mdx"                   a path with spaces
   SERVER_PORT=9000 wudict                                   a setting for one run

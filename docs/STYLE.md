@@ -73,7 +73,7 @@ word. Where STE100 and this guide differ, this guide applies.
     most readers skip: internals, measurements, rationale. Values, defaults and required
     actions are never in a box.
 14. **UI text is quoted verbatim** in `<kbd>`, ellipsis included: <kbd>Edit folders…</kbd>.
-    A path through a UI uses →: <kbd>☰</kbd> → folder summary → <kbd>Lemmatization…</kbd>;
+    A path through a UI uses →: <kbd>☰</kbd> → <kbd>Settings</kbd> → <kbd>Lemmatization…</kbd>;
     *Settings → Apps → wuDict → Storage*.
 15. **Link text names the target:** "see [Library](…)", never "here" or "this page". A term
     is defined once, in bold, where it is introduced. Other mentions link there.
@@ -111,8 +111,8 @@ the meaning given.
 | **lemma data** | the per-language files lemmatization reads | lemma packs, word-form data, lemmatizers, morphology data |
 | **resource** | a file a dictionary ships: stylesheet, script, image, audio, font | asset, media file (for all of them) |
 | **resource override** | a file in a library folder's `res/` that wudict serves instead of the dictionary's own | patch, repair, fix, replacement |
-| **dictionary panel** | the panel the <kbd>☰</kbd> button opens | ☰ panel, settings, the panel (on first mention) |
-| **folder summary** | the row at the top of the dictionary panel (<kbd>⚙ 2 folders · 105 dictionaries</kbd>) and the actions it expands to | ⚙ box, cog menu, settings |
+| **dictionary panel** | the panel the <kbd>☰</kbd> button opens | ☰ panel, the panel (on first mention) |
+| **Settings** | the page of the dictionary panel that <kbd>⚙ Settings</kbd> opens; its groups are Reading, Search, Empty search box and Setup | cog menu, folder summary, drawer, preferences, options |
 | **setup page** | `/setup` | settings page, configuration page |
 | **dictionary picker** | the dictionary drop-down next to the search box | dropdown, selector |
 | **group** | a set of dictionaries the picker offers, defined in `groups.ini` | facet, category, tag |

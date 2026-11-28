@@ -21,7 +21,7 @@ lemmatization. A group that contains every dictionary is not offered.
 
 ## groups.ini
 
-<kbd>☰</kbd> → folder summary → <kbd>Edit groups…</kbd> opens the editor.
+<kbd>☰</kbd> → <kbd>Settings</kbd> → <kbd>Edit groups…</kbd> opens the editor.
 <kbd>Save</kbd> writes `groups.ini` beside the `wudict.toml` in effect;
 <kbd>Reset to default</kbd> deletes it, and the built-in default applies again.
 
@@ -52,7 +52,7 @@ bytes; *Language* and *Language pair* are reserved.
 
 The editor lists lines it cannot use (an invalid regular expression, an item
 of one character) and the groups that match no dictionary. The rest of the file
-applies. While there are problems, the folder summary shows ⚠ and
+applies. While there are problems, <kbd>Settings</kbd> in <kbd>☰</kbd> shows ⚠ and
 <kbd>Edit groups… (N)</kbd>.
 
 ## Link to a group

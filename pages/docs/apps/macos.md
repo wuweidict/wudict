@@ -63,7 +63,7 @@ Gatekeeper.
 
 ``` sh
 /Applications/wuDict.app/Contents/MacOS/wudict --version
-/Applications/wuDict.app/Contents/MacOS/wudict lookup ~/Dictionaries/Oxford.mdx serendipity
+/Applications/wuDict.app/Contents/MacOS/wudict lookup ~/Dictionaries/Oxford.mdx juniper
 ```
 
 Started from a terminal, it behaves as the command-line `wudict`: output goes

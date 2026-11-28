@@ -27,7 +27,7 @@ needs shows a link that adds it.
 
 To add the full-text index to one dictionary, click its <kbd>full-text</kbd>
 switch in the dictionary panel. To add it to all dictionaries: <kbd>☰</kbd> →
-folder summary → <kbd>Full-text for every dictionary…</kbd>.
+<kbd>Settings</kbd> → <kbd>Full-text for every dictionary…</kbd>.
 
 ## Case, accents and spelling
 
@@ -144,7 +144,7 @@ wildcard patterns that contain `*` or `?` get none.
 
 English lemma data is built in. To install another language:
 
--   <kbd>☰</kbd> → folder summary → <kbd>Lemmatization…</kbd>, or
+-   <kbd>☰</kbd> → <kbd>Settings</kbd> → <kbd>Lemmatization…</kbd>, or
     <kbd>🔤 Lemmatization</kbd> on the setup page, and tick the language. It
     applies from the next search. This is the only way on Android.
 -   In a terminal: [`wudict lemmas download ru`](../reference/cli.md#lemmas).
@@ -252,14 +252,24 @@ title. With the button off, a result opens as the dictionary has it.
 
 | Control                                                               | Effect |
 |-----------------------------------------------------------------------| --- |
-| <kbd>−</kbd> <kbd>15px</kbd> <kbd>+</kbd>                             | article text size; click the size to reset |
+| <kbd>⚙ Settings</kbd>                                                 | the settings below; <kbd>‹ Dictionaries</kbd>, <kbd>Esc</kbd> or Back returns to the list |
 | <kbd>A–Z</kbd> (beside the find field)                                | unpin all dictionaries; it asks first. Shown while a dictionary is pinned |
+
+In <kbd>☰</kbd> → <kbd>Settings</kbd>:
+
+| Setting                                                               | Effect |
+|-----------------------------------------------------------------------| --- |
+| <kbd>−</kbd> <kbd>15px</kbd> <kbd>+</kbd>                             | article text size, shown on the line under it; click the size to reset |
+| **Theme**: <kbd>Auto</kbd>, <kbd>Light</kbd>, <kbd>Dark</kbd>         | the same three states as <kbd>◐</kbd> |
 | <kbd>Highlight matches</kbd>                                          | mark the query's words in articles (full-text only); on by default |
 | <kbd>Read aloud</kbd>                                                 | offer to read selected article text aloud; on by default |
-| **Open first**: *My order*, *Fastest*                                 | which result section opens first |
+| <kbd>Custom styles…</kbd>, <kbd>Browse A–Z…</kbd>                     | your own CSS; read a dictionary A to Z |
 | **While you type**: <kbd>Show headwords</kbd>, <kbd>Live search</kbd> | list the matching headwords under the search box and search on <kbd>Enter</kbd> (default), or search as you type |
+| **Open automatically**                                                | how many result sections open by themselves, in the order of your list |
 | **Group by**                                                          | the groups the picker offers |
-| folder summary <kbd>⚙ 2 folders · 105 dictionaries</kbd>              | folders, library and config file in effect; <kbd>Edit folders…</kbd>, <kbd>Rescan folders</kbd>, <kbd>Lemmatization…</kbd>, <kbd>Browse A–Z…</kbd>, <kbd>Edit groups…</kbd>, <kbd>Custom styles…</kbd>, <kbd>Full-text for every dictionary…</kbd> |
+| <kbd>Show random word</kbd>, **Random word from**                     | the random word under the empty search box |
+| <kbd>Keep history</kbd>, <kbd>Clear history</kbd>                     | the history under the empty search box; Clear history offers <kbd>Undo</kbd> |
+| **Setup**                                                             | <kbd>Edit folders…</kbd>, <kbd>Lemmatization…</kbd>, <kbd>Edit groups…</kbd>, <kbd>Rescan folders</kbd>, <kbd>Full-text for every dictionary…</kbd>; under them the folders, library and config file in effect |
 
 Each dictionary row:
 
@@ -289,7 +299,7 @@ can be bookmarked or opened from a script. Back and Forward step through
 searches.
 
 ```
-http://localhost:6888/?q=serendipity&mode=prefix&dict=all
+http://localhost:6888/?q=juniper&mode=prefix&dict=all
 ```
 
 | Parameter | Value |
@@ -299,7 +309,7 @@ http://localhost:6888/?q=serendipity&mode=prefix&dict=all
 | `dict` | `all`, a dictionary id ([`/api/dicts`](../reference/api.md) lists them), or a group, e.g. `g:lang:en` |
 | `theme` | `auto`, `light` or `dark`; kept for later visits |
 
-On Android, `wudict://lookup?q=serendipity` opens the same search; see
+On Android, `wudict://lookup?q=juniper` opens the same search; see
 [the Android app](../apps/android.md).
 
 ## Search from the terminal

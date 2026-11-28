@@ -9,9 +9,9 @@ description: Symptoms, causes and fixes - missing dictionaries, port in use, no 
 
 | Cause | Fix |
 | --- | --- |
-| The files are not in a dictionary folder | Compare the folders printed at startup, or shown in the folder summary, with where the files are |
+| The files are not in a dictionary folder | Compare the folders printed at startup, or shown in <kbd>☰</kbd> → <kbd>Settings</kbd>, with where the files are |
 | A file is missing | A StarDict `.dict.dz` needs its `.ifo` and `.idx`; see [Formats](../dictionaries/formats.md) |
-| The files were added while wudict was running | <kbd>☰</kbd> → folder summary → <kbd>Rescan folders</kbd> |
+| The files were added while wudict was running | <kbd>☰</kbd> → <kbd>Settings</kbd> → <kbd>Rescan folders</kbd> |
 | Wrong separator in `DICT_DIR` (environment) | `:` on macOS and Linux, `;` on Windows |
 
 ``` sh title="the dictionaries wudict finds in a folder"
@@ -128,7 +128,7 @@ FOSS build:
    Android's *All files access* list: allow it, then reopen the app.
 2. **Wrong folder.** The folder is *Internal storage → Dictionaries*, at the
    top level, not inside *Documents* or *Download*.
-3. **Files added while the app was open.** <kbd>☰</kbd> → folder summary →
+3. **Files added while the app was open.** <kbd>☰</kbd> → <kbd>Settings</kbd> →
    <kbd>Rescan folders</kbd>.
 
 Google Play build: dictionaries must be imported; see

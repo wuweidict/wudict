@@ -256,6 +256,13 @@ details.dict>dl>dt{display:flex;align-items:flex-start;gap:var(--sp-1)}
 #recall li.undo{color:var(--fg-soft);font-style:italic}
 #recall li.undo::before{content:none}
 #recall li.undo .ulink{color:var(--link);font-style:normal;text-decoration:underline;text-underline-offset:2px}
+/* The history's foot (D209): Clear history, or the Undo of one just pressed.
+   Set off from the words by a rule, at the trailing edge, red only for the
+   deletion. */
+#recall li.hclr,#recall li.hundo{border-top:1px solid var(--line-soft);margin-top:.25em;font-size:.85em}
+#recall li.hclr{color:var(--danger);text-align:right}
+#recall li.hundo{color:var(--fg-soft)}
+#recall li.hundo .ulink{color:var(--link);text-decoration:underline;text-underline-offset:2px}
 /* A row is a fingertip's height on a touch screen (D180 Am. 3): line-height
    rather than padding, so a row is 44px whatever its font, and the ellipsis
    still applies (a flex row would lose it). */
@@ -690,16 +697,15 @@ html:has(#panel.show) .bar{padding-right:var(--wd-sbw,0px)}
   padding-bottom:calc(var(--sp-3) + var(--wd-inset-bottom,0px))}
 .panel-card h2{margin:0 0 var(--sp-2);font-size:16px;color:var(--fg);
   display:flex;align-items:center}
-.panel-card h2 .headacts{display:flex;gap:var(--sp-1)}
-/* The one item in the head row that may give: at 320px the title, the text
-   size and ◐ ✕ do not all fit, and the controls are the part that must stay
-   whole. */
+.panel-card h2 .headacts{display:flex;gap:var(--sp-1);margin-left:auto;padding-left:var(--sp-2)}
+/* The one item in the head row that may give: at 320px the title, Settings
+   and ◐ ✕ barely fit, and the controls are the part that must stay whole. */
 .panel-card h2 .ttl{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* the theme button only exists here on narrow screens, where the bar has no
    room for it; see the responsive block */
 #panelTheme{display:none}
-/* Identity, the text size, the close button and the dictionary filter, and
-   nothing else (D143 Am. 1). With 55 dictionaries the ✕ must not be somewhere
+/* Identity, the way to Settings, the close button and the dictionary filter,
+   and nothing else (D143 Am. 1, D209). With 55 dictionaries the ✕ must not be somewhere
    up the page, so this row never scrolls. Nothing that spends disk or starts
    work on the server belongs in it: top-right is the most-clicked real estate
    in the panel (D31). The filter only hides cards in this page. */
@@ -892,58 +898,125 @@ html:has(#panel.show) .bar{padding-right:var(--wd-sbw,0px)}
   font-size:11.5px;color:var(--fg-faint);text-decoration:none}
 .pd .acts a.browse:hover{color:var(--accent)}
 .pd .acts a.browse svg{width:13px;height:13px;flex:none}
-/* Folders & configuration: a quiet disclosure under the dictionary cards.
-   It answers "where is it looking?", "where did my prepared data go?" and
-   "which config file is in effect?" — otherwise only visible on the terminal
-   at startup, which someone who opened the app in a browser never sees. */
-/* Settings live one line under the master switch, not at the foot of a
-   55-card list where nobody scrolls. The cog carries the meaning (show, don't
-   tell) while title/aria-label keep the name for tooltips and screen readers;
-   the counts double as the panel's scope, so the line earns its place even
-   when it is never clicked. An inline SVG rather than ⚙️: emoji renders as a
-   colour blob on one platform and flat on another, sits on its own baseline,
-   and cannot inherit currentColor. */
-#folders{margin:0 var(--sp-2) var(--sp-1);padding-bottom:var(--sp-1);
-  border-bottom:1px solid var(--line)}
-#folders>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:.5em;
-  color:var(--fg-faint);font-size:12px;padding:.15em 0;border-radius:6px}
-#folders>summary::-webkit-details-marker{display:none}
-#folders>summary:hover,#folders[open]>summary{color:var(--fg-soft)}
-#folders>summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-#folders .cog{width:14px;height:14px;flex:none;transition:transform .2s}
-#folders>summary:hover .cog{transform:rotate(30deg)}
-#folders[open] .cog{transform:rotate(60deg)}
-/* Truncates rather than wrapping: this line must stay ONE line at 320px, and
-   the count is the half that can afford to lose its tail. */
-/* groups.ini has lines the app skipped (D162): shown on the drawer, which is
-   always on screen, because the cost - a group that quietly matches nothing -
-   is otherwise invisible until someone opens the editor. */
-#folders .gwarn{flex:none;color:var(--danger);font-size:13px}
-#groupsLink.warn{color:var(--danger);border-color:var(--danger-line)}
-#folders .fsum{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;
-  text-overflow:ellipsis;color:var(--fg-faint)}
+/* ── Settings (D209) ─────────────────────────────────────────────────
+   The way in: the cog with the word, in the head row of the list. The word is
+   what a reader looking for settings scans for; the cog alone, or a row of
+   counts beside it, was found only by those who already knew. */
+.setbtn{display:inline-flex;align-items:center;gap:.4em;font-size:12.5px;font-weight:500;
+  padding:0 .7em;min-height:30px;white-space:nowrap}
+.setbtn .cog{width:14px;height:14px;flex:none;transition:transform var(--t-1)}
+.setbtn:hover .cog{transform:rotate(30deg)}
+/* groups.ini has lines the app skipped (D162): on the button, which is always
+   on screen, because a group that quietly matches nothing is otherwise
+   invisible until someone opens the editor. */
+.setbtn .gwarn{color:var(--danger);font-size:13px}
+/* The page lies over the list inside the card and takes its padding, so its
+   head sits where the list's head was. The list under it keeps its layout and
+   its scroll offset: visibility, never display (the card's loadDicts keeps the
+   offset of .panel-scroll and would read a zero). */
+.setpage{position:absolute;inset:0;z-index:2;background:var(--bg);display:flex;flex-direction:column;
+  padding:var(--wd-inset-top,0px) var(--sp-3) 0}
+.setpage[hidden]{display:none}
+.panel-card.set>.panel-head,.panel-card.set>.panel-scroll{visibility:hidden}
+@keyframes setIn{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
+.setpage:not([hidden]){animation:setIn var(--t-1) ease-out}
+@media (prefers-reduced-motion:reduce){.setpage:not([hidden]){animation:none}}
+.sback{font:inherit;font-size:13px;font-weight:500;color:var(--link);background:none;border:0;
+  padding:.3em .4em .3em 0;margin-right:var(--sp-2);cursor:pointer;white-space:nowrap}
+.sback:hover{color:var(--link-hover)}
+.sback:focus-visible{outline:2px solid var(--focus);outline-offset:1px;border-radius:6px}
+.setpage h2 .ttl{flex:1}
+/* A heading per group: about four rows each, the most a glance takes in. */
+.shd{margin:var(--sp-3) var(--sp-1) var(--sp-1);font-size:11px;font-weight:600;color:var(--fg-soft);
+  text-transform:uppercase;letter-spacing:.06em}
+.shd:first-child{margin-top:var(--sp-1)}
+.sgrp{border:1px solid var(--line);border-radius:10px;background:var(--bg-card);overflow:hidden}
+/* One row, one control, the control at the trailing edge, the same height
+   everywhere: fixed positions are what lets a reader go straight to a
+   setting the second time. */
+.srow{display:flex;align-items:center;gap:var(--sp-2);min-height:40px;box-sizing:border-box;width:100%;
+  padding:.3em var(--sp-2);border:0;border-top:1px solid var(--line-soft);margin:0;
+  font:inherit;font-size:13px;line-height:1.3;color:var(--fg);background:none;text-align:left;
+  text-decoration:none;cursor:pointer}
+.sgrp>.srow:first-child{border-top:0}
+.srow[hidden]{display:none}
+.srow>svg{width:15px;height:15px;flex:none;color:var(--fg-soft)}
+.srow .sl{flex:1;min-width:0}
+a.srow:hover,button.srow:hover,label.srow:hover{background:var(--line-soft)}
+.srow:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.srow .chev{color:var(--fg-faint);font-size:17px;line-height:1}
+.srow .smeta{color:var(--fg-faint);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:55%}
+/* A row that depends on the one above it (what the random word is drawn
+   from, the history it would clear) starts under that row's label. */
+.srow.sub{padding-left:calc(var(--sp-2) + 15px + var(--sp-2))}
+.srow select{font:inherit;font-size:12.5px;padding:.25em .4em;max-width:58%;flex:none}
+.srow select:disabled{opacity:.45}
+.srow.col{flex-direction:column;align-items:stretch;gap:var(--sp-1);padding-block:.5em;cursor:default}
+/* What a reader needs to decide, under the row it belongs to (D102): in text,
+   because a touch screen never shows a tooltip. */
+.sfoot{margin-top:-.3em;padding:0 var(--sp-2) .5em calc(var(--sp-2) + 15px + var(--sp-2));
+  font-size:11.5px;line-height:1.4;color:var(--fg-soft)}
+.sfoot.flush{padding-left:var(--sp-2)}
+/* The sample line: the article size, so the change is seen where it is made. */
+.fsample{margin-top:0;padding-left:var(--sp-2);font-size:var(--wd-fs,15px);color:var(--fg);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Three named states drawn as ONE control: a shared edge, the accent fill on
+   the one in force. */
+.tseg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:none}
+.tseg button{font:inherit;font-size:12px;padding:.3em .7em;border:0;background:none;color:var(--fg-soft);cursor:pointer}
+.tseg button+button{border-left:1px solid var(--line)}
+.tseg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.tseg button:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+/* Deletes, so it is red and says nothing else; Undo stays in place after it. */
+.sdel{font:inherit;font-size:13px;color:var(--danger);background:none;border:0;padding:.2em 0;cursor:pointer}
+.sdel:disabled{color:var(--fg-faint);cursor:default}
+.sgone{flex:1;color:var(--fg-soft);font-size:12.5px}
+.sundo{font:inherit;font-size:13px;font-weight:600;color:var(--link);background:none;border:0;padding:.2em 0;cursor:pointer}
+.sdel:focus-visible,.sundo:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
+/* Opens a choice in place: the ▸/▾ every disclosure in this app uses, at the
+   trailing edge where the other rows have their control. */
+.srow.disc::after{content:"▸";color:var(--fg-faint);font-size:11px}
+.srow.disc[aria-expanded="true"]{color:var(--accent)}
+.srow.disc[aria-expanded="true"]::after{content:"▾";color:var(--accent)}
+#groupsLink.warn{color:var(--danger)}
+/* The picker's sections: independent switches, a box empty or ticked. */
+#groupSeg .chips{display:flex;flex-wrap:wrap;gap:var(--sp-1)}
+#groupSeg .act{display:inline-flex;align-items:center;gap:.4em;font:inherit;font-size:12px;
+  padding:.3em .6em;color:var(--fg-soft);background:var(--bg);border:1px solid var(--line);
+  border-radius:8px;text-decoration:none;cursor:pointer}
+#groupSeg .act svg{width:14px;height:14px;flex:none;color:var(--fg-faint)}
+#groupSeg .act[aria-pressed="true"]{color:var(--fg)}
+#groupSeg .act[aria-pressed="true"] svg{color:var(--accent)}
+#groupSeg .act[aria-pressed="false"] .tick{display:none}
+#groupSeg .act:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+@media (pointer:coarse){
+  .srow{min-height:48px}
+  /* a tap on a row's label only focuses its <select>, so the box itself is
+     the target */
+  .srow select{min-height:40px}
+  .tseg button{min-height:40px;padding:0 .8em}
+  .sback{padding:.75em .5em .75em 0}
+  #groupSeg .act{padding:.6em .75em}
+}
 /* ── article text size ──────────────────────────────────────────────
-   In the panel's head row, pushed right, and held 40px - more than a button's
-   width - clear of the ◐/✕ cluster, so a press meant for the size cannot land
-   on the close button. No "Font size" label: "17px" already says what the
-   number is. The buttons are dimmed at the bounds, never disabled; clamping
-   in applyFS is what holds the range, .lim only says so. */
-/* The font is set on the group and the buttons inherit it (font:inherit): it
-   sits inside the h2, whose bold and 16px are the title's, not the control's. */
-.panel-head .fs{margin-left:auto;margin-right:40px;flex:none;display:flex;align-items:center;gap:2px;
+   No "Font size" label beside the number: "17px" already says what it is.
+   The buttons are dimmed at the bounds, never disabled; clamping in applyFS
+   is what holds the range, .lim only says so. */
+#fsCtl{flex:none;display:flex;align-items:center;gap:2px;
   font-weight:400;font-size:12px;font-variant-numeric:tabular-nums}
-.panel-head .fs button{font:inherit;line-height:1;margin:0;padding:0;cursor:pointer;
+#fsCtl button{font:inherit;line-height:1;margin:0;padding:0;cursor:pointer;
   display:flex;align-items:center;justify-content:center;
   color:var(--fg-soft);background:var(--bg-card);border:1px solid var(--line);
   border-radius:8px;transition:color .12s,border-color .12s,opacity .12s}
-.panel-head .fs button:hover{color:var(--fg);border-color:var(--fg-faint)}
-.panel-head .fs button:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
-.panel-head .fsbtn{width:28px;height:28px}
-.panel-head .fsbtn.lim{opacity:.3}
+#fsCtl button:hover{color:var(--fg);border-color:var(--fg-faint)}
+#fsCtl button:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+#fsCtl .fsbtn{width:30px;height:30px}
+#fsCtl .fsbtn.lim{opacity:.3}
 /* min-width holds "32px" - the widest value - so the two buttons never move
-   as the number changes; tabular-nums (on .fs) holds the digits still within it. */
-.panel-head .fsval{height:28px;min-width:40px;padding:0 3px}
-#folders .grp{margin:.5em 0 .2em;color:var(--fg-faint);font-size:11px;
+   as the number changes; tabular-nums holds the digits still within it. */
+#fsCtl .fsval{height:30px;min-width:42px;padding:0 3px}
+@media (pointer:coarse){#fsCtl .fsbtn{width:40px;height:40px}#fsCtl .fsval{height:40px}}
+#setPage .grp{margin:var(--sp-3) var(--sp-1) .2em;color:var(--fg-soft);font-size:11px;
   text-transform:uppercase;letter-spacing:.05em}
 /* One row = a path (long, variable) beside its facts (short, fixed). If ONLY
    the path could shrink it would always lose and break mid-word, so the path
@@ -951,104 +1024,17 @@ html:has(#panel.show) .bar{padding-right:var(--wd-sbw,0px)}
    when the row runs out of room that unit drops to a line of its own and the
    path takes the full width. One line when it fits, two when it must — no
    media query, and no doubled height on rows that never needed it. */
-#folders .frow{display:flex;flex-wrap:wrap;align-items:baseline;
+#setPage .frow{display:flex;flex-wrap:wrap;align-items:baseline;
   column-gap:.6em;padding:.15em 0}
-#folders .frow .p{flex:1 1 auto;min-width:min(24ch,100%);overflow-wrap:break-word;
+#setPage .frow .p{flex:1 1 auto;min-width:min(24ch,100%);overflow-wrap:break-word;
   color:var(--fg-soft);font-size:11.5px;cursor:pointer}
-#folders .frow .meta{margin-left:auto;display:flex;align-items:baseline;gap:.9em;
+#setPage .frow .meta{margin-left:auto;display:flex;align-items:baseline;gap:.9em;
   white-space:nowrap}
-#folders .frow .n{color:var(--fg-faint);font-size:11px}
-#folders .frow .n.bad{color:#c0564f}
-#folders .rv{color:var(--fg-faint);font-size:11px;cursor:pointer}
-#folders .rv:hover{color:var(--link);text-decoration:underline}
-#folders .frow:hover .rv{color:var(--fg-soft)}
-/* Not peers, and not drawn as peers. These three are frequent controls and
-   wear a bounded hit region: on the web an affordance is a BOUNDARY, not a
-   pictograph beside a word — a border is what says "aim here", which an emoji
-   never says. Quietest possible bounding
-   in this system: --line (the faintest rule) over --bg-card, which on --bg is
-   barely a tint, so the edge does all the work and no colour is spent — and
-   colour is load-bearing here (--accent means "on"), so a row of saturated
-   glyphs would spend the one pre-attentive channel the design reserves.
-   font-family:inherit is not optional: #rescanBtn is a real <button>, and a
-   button that does not ask for it renders in the UA stack, not var(--font). */
-.facts{display:flex;flex-wrap:wrap;gap:.45em;align-items:center;margin-top:.7em}
-/* The reading row: the first thing under the cog, apart from the setup row
-   below it by a little more than a row's own gap. Its left edge is #folders'
-   own inline margin. */
-.facts.reading{margin:.7em 0 .9em}
-.facts .act[hidden]{display:none}
-.facts .act{display:inline-flex;align-items:center;gap:.4em;
-  font-family:inherit;font-size:11.5px;line-height:1.2;padding:.28em .6em;margin:0;
-  color:var(--fg-soft);background:var(--bg-card);
-  border:1px solid var(--line);border-radius:8px;
-  text-decoration:none;cursor:pointer;transition:color .12s,border-color .12s}
-.facts .act:hover{color:var(--fg);border-color:var(--fg-faint);text-decoration:none}
-.facts .act:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
-/* Two exclusive strategies, so they are drawn as ONE control: a shared edge,
-   square inner corners, and the accent on whichever half is in force. Buttons
-   and not radio inputs for the same reason the row above gives — this row is
-   made of buttons, and one native control among them would read as a different
-   kind of thing. The span is a different element type from the buttons, so
-   :first/:last-of-type below address the two halves and never the label. */
-.facts .seg{display:inline-flex;align-items:center;gap:.4em}
-.facts .seg>span:not(.chips){font-size:11.5px;line-height:1.2;color:var(--fg-faint)}
-.facts .seg .act{position:relative;border-radius:0}
-.facts .seg .act:first-of-type{border-radius:8px 0 0 8px}
-.facts .seg .act:last-of-type{border-radius:0 8px 8px 0;margin-left:-1px}
-/* Raised over its neighbour so the edge they share is the accent one; the
-   :hover pairing keeps the pressed half from losing the accent under a pointer
-   that is on its way to the other half. */
-.facts .seg .act[aria-pressed="true"],
-.facts .seg .act[aria-pressed="true"]:hover{color:var(--accent);border-color:var(--accent);z-index:1}
-/* Independent switches, not halves of one choice: each keeps its own corners
-   and edge. After the rules above, which it must override at equal weight. */
-.facts .seg.multi{flex-wrap:wrap}
-.facts .seg.multi .act{border-radius:8px;margin-left:0}
-/* Two layouts and nothing between them: the switches travel as ONE box, so
-   when the row is too narrow for label and box together the whole box drops
-   under the label instead of shedding its last button onto a ragged second
-   line. Decided by the content itself, not a breakpoint, so it holds for any
-   number of sections, any label length and any text size. Wrapping inside
-   the box is the last resort, reached only when the box alone is wider than
-   the panel. gap:inherit keeps the spacing identical in both layouts. */
-.facts .seg.multi .chips{display:inline-flex;flex-wrap:wrap;gap:inherit}
-/* A box, empty or ticked: the mark of a switch that is one of several and
-   independent of the others — the pairs above, where one excludes the other,
-   carry none. The box is drawn in both states, so the label never moves on
-   toggle; only the tick comes and goes. Accent with the rest of the pressed
-   button, and kept there under the pointer. */
-.facts .seg.multi .act[aria-pressed="true"] svg{color:var(--accent)}
-.facts .seg.multi .act[aria-pressed="false"] .tick{display:none}
-.facts .seg[hidden]{display:none}
-/* As wide as the choice it shows, not its longest option: "3" in a box sized
-   for "1, first to show a result" reads as an empty field. Where the browser
-   does not size a select to its content, the longest option sets the width. */
-.facts .seg select{font:inherit;font-size:11.5px;line-height:1.2;padding:.25em .4em;max-width:none;field-sizing:content}
-/* One step fainter than the label, so the glyph reads as a mark on the control
-   rather than as a second word. Both idioms below (fill and stroke) resolve
-   through currentColor, so this one declaration colours all three — and they
-   follow the theme, which is exactly what emoji could not do. */
-.facts .act svg{width:14px;height:14px;flex:none;color:var(--fg-faint)}
-.facts .act:hover svg{color:var(--fg-soft)}
-/* Read aloud off: the same speaker, silent. Only the waves go; the svg keeps
-   its fixed 14px box (flex:none above), and the cone stays where it was
-   inside it, so neither the glyph nor the label shifts on toggle. */
-#speakBtn[aria-pressed="false"] .wave{display:none}
-/* It belongs with the other things you came to this drawer to DO, so it wears
-   the row's chrome — but it still reveals a choice rather than performing one,
-   and it keeps the ▸/▾ every other disclosure in this app uses (#folders,
-   .prov, .pd .about) to say so. Chrome answers "aim here", the marker answers
-   "and then you will be asked": the two are not the same promise, and this
-   control needs both. The marker is driven by aria-expanded, which
-   openFtsAll/closeFtsAll already maintain, so there is no second source of
-   truth to drift from #ftsAllBox.hidden. The accent while open is the tie
-   between the trigger and the panel it opened, since the panel is not
-   adjacent to it once the row wraps. */
-.facts .act.disc::before{content:"▸";color:var(--fg-faint);font-size:9px;
-  display:inline-block;width:.8em;flex:none;text-align:center}
-.facts .act.disc[aria-expanded="true"]::before{content:"▾";color:var(--accent)}
-.facts .act.disc[aria-expanded="true"]{color:var(--accent);border-color:var(--accent)}
+#setPage .frow .n{color:var(--fg-faint);font-size:11px}
+#setPage .frow .n.bad{color:#c0564f}
+#setPage .rv{color:var(--fg-faint);font-size:11px;cursor:pointer}
+#setPage .rv:hover{color:var(--link);text-decoration:underline}
+#setPage .frow:hover .rv{color:var(--fg-soft)}
 /* An action that spends disk and CPU states its price where it is triggered,
    in the same breath as the trigger — not in a tooltip, and not after the
    fact (D31). It is now cordoned off the way a removal confirmation is
@@ -1056,7 +1042,7 @@ html:has(#panel.show) .bar{padding-right:var(--wd-sbw,0px)}
    same colour. Danger is reserved for what cannot be undone; this spends disk
    and time and can be undone one dictionary at a time, which is what the panel
    says in words — so it borrows the accent, the colour this design already
-   uses for "on". Loud enough to find after the row wraps, never loud enough to
+   uses for "on". Loud enough to find under its row, never loud enough to
    read as a warning. */
 .bulkbox{margin-top:.6em;padding:.6em .7em;border:1px solid var(--accent);
   border-radius:8px;background:var(--accent-soft);
@@ -1068,7 +1054,7 @@ html:has(#panel.show) .bar{padding-right:var(--wd-sbw,0px)}
 .bulkbox p:last-child{margin-bottom:0}
 .bulkbox .cost{color:var(--fg-faint)}
 .bulkbox .btn{font-size:11.5px;padding:.25em .6em;margin-right:.4em}
-#folders .warn{color:#c0564f;font-size:11.5px;margin:.3em 0}
+#setPage .warn{color:#c0564f;font-size:11.5px;margin:.3em 0}
 /* The orphan review (D156) is a bulkbox like the full-text one: a situation to
    decide on, not an alarm. Only the delete button wears the danger colour,
    and only while it would delete something - "Keep all" is not dangerous.
@@ -1082,12 +1068,13 @@ html:has(#panel.show) .bar{padding-right:var(--wd-sbw,0px)}
 /* About: quiet by construction — one accent word, everything else the muted
    text colour, separated from the controls above by a hairline rather than a
    heading. It is an identity card, not a call to action. */
-#folders .about{margin-top:.9em;padding-top:.7em;border-top:1px solid var(--line-soft)}
-#folders .about .brand{font-size:13px;margin-right:.4em}
-#folders .about .ver{font-size:10.5px;color:var(--fg-faint);font-variant-numeric:tabular-nums}
-#folders .about p{margin:.35em 0 0;font-size:11.5px;color:var(--fg-faint);line-height:1.45}
-#folders .about a{color:var(--fg-soft);text-decoration:none;border-bottom:1px solid var(--line)}
-#folders .about a:hover{color:var(--link);border-bottom-color:currentColor}
+#folderBody,#setPage .about{margin-inline:var(--sp-1)}
+#setPage .about{margin-top:.9em;padding-top:.7em;border-top:1px solid var(--line-soft)}
+#setPage .about .brand{font-size:13px;margin-right:.4em}
+#setPage .about .ver{font-size:10.5px;color:var(--fg-faint);font-variant-numeric:tabular-nums}
+#setPage .about p{margin:.35em 0 0;font-size:11.5px;color:var(--fg-faint);line-height:1.45}
+#setPage .about a{color:var(--fg-soft);text-decoration:none;border-bottom:1px solid var(--line)}
+#setPage .about a:hover{color:var(--link);border-bottom-color:currentColor}
 .pd .prov,.pd .prov1{font-size:10.5px;color:var(--fg-faint);overflow-wrap:break-word;margin-top:.15em}
 /* The whole summary toggles, so the whole summary is the affordance: hover
    the row, not a fragment of it. Nothing in here is underlined — on the web an
@@ -1178,10 +1165,6 @@ html:has(#panel.show) .bar{padding-right:var(--wd-sbw,0px)}
      it is gone at every width, see the form markup.) */
   #wideBtn,#expandBtn,#frm .themeBtn{display:none}
   #panelTheme{display:block}
-  /* ◐ joins the head row here, between the text size and ✕: it is the
-     clearance that keeps a press meant for + off the close button, so the
-     row gives back the margin it needs on a phone. */
-  .panel-head .fs{margin-right:var(--sp-3)}
 
   .pill{display:flex;flex:1;min-width:0;align-items:center;gap:.25em;
     background:var(--bg-card);border:1px solid var(--line);border-radius:10px;
@@ -1339,20 +1322,18 @@ html:has(#panel.show) .bar{padding-right:var(--wd-sbw,0px)}
 <div id="panel" role="dialog" aria-label="Dictionaries">
 <div class="panel-card">
 <div class="panel-head"><h2><span class="ttl">Dictionaries</span>
-<!-- Article text size, adjusted while reading: in the one row that never
-     scrolls, as near the top-right corner as it can sit without crowding the
-     close button (D143 Amendment 2). -->
-<span class="fs" id="fsCtl">
-  <button type="button" class="fsbtn" id="fsDown" aria-label="Smaller article text">&#8722;</button>
-  <button type="button" class="fsval" id="fsVal" title="Article text size — click to reset" aria-label="Article text size; click to reset">15px</button>
-  <button type="button" class="fsbtn" id="fsUp" aria-label="Larger article text">+</button>
-</span>
 <span class="headacts">
+<!-- The way to every setting (D209): a word beside the cog, because a reader
+     who looks for settings looks for the word, and this panel is named for
+     its list. It opens the Settings page over the list; nothing here spends
+     disk or CPU (D31). The ⚠ is groups.ini lines the app skipped (D162),
+     shown where it is seen without opening anything. -->
+<button type="button" class="btn setbtn" id="setBtn" aria-controls="setPage"><svg class="cog" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M6.56 1.05L9.44 1.05L9.07 2.81L10.91 3.57L11.90 2.07L13.93 4.10L12.43 5.09L13.19 6.93L14.95 6.56L14.95 9.44L13.19 9.07L12.43 10.91L13.93 11.90L11.90 13.93L10.91 12.43L9.07 13.19L9.44 14.95L6.56 14.95L6.93 13.19L5.09 12.43L4.10 13.93L2.07 11.90L3.57 10.91L2.81 9.07L1.05 9.44L1.05 6.56L2.81 6.93L3.57 5.09L2.07 4.10L4.10 2.07L5.09 3.57L6.93 2.81ZM5.50 8.00a2.50 2.50 0 1 0 5.00 0a2.50 2.50 0 1 0 -5.00 0Z"/></svg>Settings<span class="gwarn" id="groupsWarn" hidden>⚠</span></button>
 <!-- The theme control's narrow-viewport home. Not a second control: both
      elements carry .themeBtn and one handler drives the pair, the way the
      wordmark has two mount points selected by media query. -->
 <button type="button" class="btn themeBtn" id="panelTheme" title="Theme" aria-label="Toggle theme">◐</button>
-<button class="btn" id="closePanel" aria-label="Close">✕</button></span></h2>
+<button class="btn closeP" id="closePanel" aria-label="Close">✕</button></span></h2>
 <!-- Not in a form: Enter has nothing to submit, it only puts the keyboard away.
      A–Z sits beside the field and not inside it: the field's own ✕ holds its
      trailing edge, and a control inside a search field reads as an option of
@@ -1363,171 +1344,146 @@ html:has(#panel.show) .bar{padding-right:var(--wd-sbw,0px)}
 <button type="button" id="azBtn" aria-expanded="false" aria-controls="azAsk" title="Unpin all dictionaries and list them A–Z" hidden>A–Z</button></div>
 <div class="azq" id="azAsk" hidden></div></div>
 <div class="panel-scroll">
-<details id="folders">
-  <summary title="Settings and folders" aria-label="Settings and folders">
-    <svg class="cog" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M6.56 1.05L9.44 1.05L9.07 2.81L10.91 3.57L11.90 2.07L13.93 4.10L12.43 5.09L13.19 6.93L14.95 6.56L14.95 9.44L13.19 9.07L12.43 10.91L13.93 11.90L11.90 13.93L10.91 12.43L9.07 13.19L9.44 14.95L6.56 14.95L6.93 13.19L5.09 12.43L4.10 13.93L2.07 11.90L3.57 10.91L2.81 9.07L1.05 9.44L1.05 6.56L2.81 6.93L3.57 5.09L2.07 4.10L4.10 2.07L5.09 3.57L6.93 2.81ZM5.50 8.00a2.50 2.50 0 1 0 5.00 0a2.50 2.50 0 1 0 -5.00 0Z"/></svg>
-    <span class="fsum" id="folderSummary"></span>
-    <span class="gwarn" id="groupsWarn" hidden>⚠</span></summary>
-  <!-- The reading row (D143 Am. 1). Settings a reader sets once and then
-       leaves: they live under the cog with the rest, so the dictionary list
-       starts right under the header. No heading over them — the controls name
-       themselves (D102). -->
-  <div class="facts reading">
-    <!-- Not in the top bar: a control that only bites in ONE search mode has no
-         business taking width away from the four that are used constantly (D102).
-         A highlighter pen, and aria-pressed rather than a checkbox, because the
-         row it joins is made of buttons and a lone checkbox would read as a
-         different kind of thing. -->
-    <button type="button" class="act" id="hlBtn" aria-pressed="true" title="Mark the words you searched for inside the article — full-text search only"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9.4 1.9l4.7 4.7-5.6 5.6H3.8V7.5z"/><path d="M1.9 14.4h12.2"/></svg>Highlight matches</button>
-    <!-- Selecting text in an article offers a speaker that reads it aloud in a
-         system voice (D148). Here because it costs nothing until a reader
-         selects something, and a reader who never wants it should be able to
-         make the offer stop appearing. Hidden where the browser cannot speak. -->
-    <button type="button" class="act" id="speakBtn" aria-pressed="true" title="Offer to read selected article text aloud"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 6h2.5l3.5-3v10l-3.5-3H2.5z"/><path class="wave" d="M11 5.8a3 3 0 0 1 0 4.4"/><path class="wave" d="M12.9 3.9a5.8 5.8 0 0 1 0 8.2"/></svg>Read aloud</button>
-    <!-- History is kept unless the reader says otherwise (words.go); the
-         words are theirs, so stopping it and deleting it are both one press
-         away, next to the other reading habits. -->
-    <button type="button" class="act" id="histBtn" aria-pressed="true" title="Keep the words you look up and show them under the empty search box"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.2"/><path d="M8 4.6V8l2.3 1.6"/></svg>Keep history</button>
-    <button type="button" class="act" id="histClear" title="Delete all the words in your history">Clear history</button>
-    <!-- The random word under the empty search box (D202), shown unless the
-         reader says otherwise, and where it is drawn from while the picker
-         says "All dictionaries". "All" there means the enabled ones, so the
-         widest choice here names itself "enabled or not". -->
-    <button type="button" class="act" id="randBtn" aria-pressed="true" title="Show a random word when the search box is empty"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.2" y="2.2" width="11.6" height="11.6" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.5"/><g fill="currentColor"><circle cx="5.4" cy="5.4" r="1.1"/><circle cx="10.6" cy="5.4" r="1.1"/><circle cx="8" cy="8" r="1.1"/><circle cx="5.4" cy="10.6" r="1.1"/><circle cx="10.6" cy="10.6" r="1.1"/></g></svg>Show random word</button>
-    <label class="seg">
-      <span>Random word from</span>
-      <select id="randSel" title="The random word comes from these dictionaries while the dictionary picker shows All dictionaries.">
-        <option value="">Enabled dictionaries</option>
-        <option value="pinned">Pinned dictionaries</option>
-        <option value="all">All dictionaries, enabled or not</option>
-      </select>
-    </label>
-    <!-- Which sections unfold themselves once the answers start arriving
-         (D142). One question - what opens? - so one control. The count is of
-         dictionaries that HAVE a result, taken from the top of the list the
-         reader arranged below, so the same ones open in the same places every
-         time; 1 is the default (D144). "1, first to show a result" is the race
-         of D73, and only as a single section: several race winners would open
-         scattered down the list. A native <select> because the answer is one of
-         a closed set: nothing to check, the system picker on a phone, and it
-         does not look like the text-size −/+ (an amount, not a choice).
-         Up to 5 because that is about what a reader can compare at once, then
-         All, with no limit: the reader may trade speed for it. A larger number
-         set by hand in state.json is shown as its own choice. Wording in
-         ASD-STE100. -->
-    <!-- What typing does (D199 Am. 2). A closed set of two, so a native
-         <select> like "Open" below: the default lists the headwords that
-         match and leaves the search to Enter or a picked row, the other
-         searches what is typed. -->
-    <label class="seg">
-      <span>While you type</span>
-      <select id="typeSel" title="List the matching headwords under the search box and search on Enter, or search as you type.">
-        <option value="list" selected>Show headwords</option>
-        <option value="live">Live search</option>
-      </select>
-    </label>
-    <label class="seg">
-      <span>Open</span>
-      <select id="openSel" title="These dictionaries open automatically, in the sequence of your list. Many open dictionaries can make the page slow.">
-        <option value="fast">1, first to show a result</option>
-        <option value="1">1</option>
-        <option value="2">2</option>
-        <option value="3">3</option>
-        <option value="4">4</option>
-        <option value="5">5</option>
-        <option value="all">All</option>
-      </select>
-    </label>
-    <!-- Which sections the picker offers above the names (D149). One switch per
-         section rather than one for all: a native <select> cannot fold a
-         section, so every open pays the full length, and what is worth that
-         length differs by reader - a one-language library has no use for
-         Publisher, a learner lives in Language pair. Independent toggles, so
-         not joined into one control like the pairs above. The buttons are
-         made from the sections the library actually yields; with none, the
-         row is hidden rather than offering switches that change nothing. -->
-    <span class="seg multi" id="groupSeg" role="group" aria-label="Sections the dictionary picker offers" hidden>
-      <span>Group by</span><span class="chips"></span>
-    </span>
-  </div>
-  <!-- Monochrome inline SVG, never emoji, for the reason already stated on the
-       cog above: a colour blob on one platform and flat on another, off its own
-       baseline, and unable to inherit currentColor — so it cannot follow the
-       theme or the muted hierarchy this row is supposed to sit in. -->
-  <div class="facts">
-    <a class="act" id="editFolders" href="/setup"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M1.6 4a1 1 0 0 1 1-1h3.3l1.5 1.7h6a1 1 0 0 1 1 1v6.3a1 1 0 0 1-1 1H2.6a1 1 0 0 1-1-1z"/></svg>Edit folders…</a>
-    <!-- A real <button>, not a <span>: as a span with no tabindex this action
-         could not be reached by keyboard at all. -->
-    <button type="button" class="act" id="rescanBtn" title="Re-scan dictionary folders"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13.3 8a5.3 5.3 0 1 1-1.7-3.9"/><path d="M13.6 2v3h-3"/></svg>Rescan folders</button>
-    <!-- Word-form data is installed long after first run - "why does estuviera
-         find nothing?" is a question asked while searching, not while choosing
-         folders - so the link lives here as well as on the setup page.
-         One stem, two forms: not a conventional glyph, which is why it keeps
-         its label and its title. Nothing conventional means "inflection", and
-         borrowing the book from the top bar would make that glyph mean two
-         things, which is to say neither. -->
-    <a class="act" id="lemmaLink" href="/lemmas" title="Install lemma data, so that an inflected form finds its lemma"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.2 8h2.6"/><path d="M4.8 8V5a1.4 1.4 0 0 1 1.4-1.4h4.4"/><path d="M4.8 8v3a1.4 1.4 0 0 0 1.4 1.4h4.4"/></svg>Lemmatization…</a>
-    <!-- Reading the library instead of asking it something. It is in this row
-         and not in the top bar because it is a destination, not a mode of the
-         search: the search box answers a question, and this opens a dictionary
-         at a page. A thumb index - a page with the cut tabs down its edge -
-         rather than the book from the dictionary chip above: that book already
-         means "a dictionary", and one glyph cannot mean two things without
-         meaning neither. No dictionary in the href on purpose; /browse with
-         none asks which. -->
-    <a class="act" id="browseLink" href="/browse" title="Read a dictionary A–Z, page by page"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.4 3.4a1.2 1.2 0 0 1 1.2-1.2h6.2a1.2 1.2 0 0 1 1.2 1.2v9.2a1.2 1.2 0 0 1-1.2 1.2H3.6a1.2 1.2 0 0 1-1.2-1.2z"/><path d="M11 5h2.6"/><path d="M11 8h2.6"/><path d="M11 11h2.6"/></svg>Browse A–Z…</a>
-    <!-- The picker's groups are a file the user owns (D162), so this row,
-         which holds the other things set up once and then left alone, is
-         where it is edited. A tag: a group is a label a dictionary wears,
-         and no other control here uses that glyph. -->
-    <a class="act" id="groupsLink" href="/groups" title="Choose the groups the dictionary picker offers"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.2 2.9v4.2l6.7 6.7 4.9-4.9-6.7-6.7z"/><circle cx="5.2" cy="5.7" r=".9"/></svg>Edit groups…</a>
-    <!-- Reading appearance lives in this row, beside the size stepper in the
-         summary above it. A brush, not a cog: the cog on the summary already
-         means "folders and setup", and one glyph cannot mean two things
-         without meaning neither. -->
-    <button type="button" class="act" id="stylerLink" title="Your own CSS for the app and for dictionary articles"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11.6 1.9l2.5 2.5-7 7-3.2.7.7-3.2z"/><path d="M9.9 3.6l2.5 2.5"/></svg>Custom styles…</button>
-    <!-- Last, and the only one in the row that opens something instead of
-         doing something — the ▸ says so, and .act.disc is what gives it the
-         row's chrome without taking that distinction away. It belongs here and
-         not below the folder list: a reader opens this drawer to act, and the
-         panel's most expensive action was the one buried furthest from the
-         other four (D143).
-         Quiet, because it is the panel's least-used action; everything there is
-         to say about it is stated precisely, one click away, in the panel this
-         opens. "Full-text" and not a friendlier paraphrase: it is the term
-         the mode dropdown, the per-dictionary switch and the result summaries
-         all use, and this action's whole job is to flip that switch in bulk.
-         "every dictionary" and not "globally": the scope is the one thing a
-         reader must not misread here, and "dictionaries" is the unit this panel
-         already counts in. The verb is on the button inside the panel, which
-         is the thing that actually indexes — a trigger that only reveals a
-         choice must not be named for the choice. -->
-    <button type="button" class="act disc" id="ftsAllBtn" aria-expanded="false" aria-controls="ftsAllBox"
-      title="Add the full-text index to every dictionary: search inside article text. Uses more disk space.">Full-text for every dictionary…</button>
-  </div>
-  <div id="ftsAllBox" class="bulkbox" hidden></div>
-  <!-- Prepared dictionaries whose files are gone (D156). Filled only after
-       Rescan folders, right under the row that button is in: the answer
-       appears where the question was asked. -->
-  <div id="orphanBox" class="bulkbox orphbox" hidden></div>
-  <!-- The paths the row above acts on. Actions first: this drawer is opened to
-       DO something far more often than to read a path (D143). -->
-  <div id="folderBody"></div>
-  <!-- About: last row of the only chrome panel the app has. Users already open
-       this for their folder paths, so the identity/version/links live where
-       they will be looked for, without spending room in the search UI. -->
-  <div class="about">
-    <span class="brand">wu<small>Dict</small></span> <span class="ver">{{VERSION}}</span>
-    <p>Search every dictionary you own, from one browser tab.</p>
-    <p><a href="https://wuweidict.github.io/wudict" target="_blank" rel="noopener">Website</a>
-       · <a href="https://github.com/wuweidict/wudict" target="_blank" rel="noopener">Source</a></p>
-  </div>
-</details>
 <div id="reindexLine" class="bulkbox" hidden aria-live="polite"></div>
 <div class="allrow"><label for="enAll" id="enAllLabel">Enable all</label>
 <input type="checkbox" class="en" id="enAll" aria-label="Enable all dictionaries"></div>
 <div id="panelList"></div>
 </div>
+<!-- Settings (D209): a page laid over the list inside the same card, never
+     where an opening lands. The list under it keeps its scroll offset
+     (visibility, not display), and Back or Esc returns to it before either
+     closes the panel (LAYERS). Four kinds of control, four looks: a switch
+     for on/off, a native <select> for a closed set, a plain row for an action
+     (red where it deletes), a row with › for another page. Every row is one
+     line of a fixed grid, so a control stays where the reader last saw it.
+     Section headings group the rows (Reading: how articles look and are
+     read; Search; the empty search box; Setup: folders and indexes). A line
+     under a row says only what a reader needs to decide (D102); the title
+     tooltips stay for a mouse. Monochrome inline SVG, never emoji: it
+     follows the theme through currentColor. -->
+<section id="setPage" class="setpage" aria-label="Settings" hidden>
+<div class="panel-head"><h2><button type="button" class="sback" id="setBack">‹ Dictionaries</button><span class="ttl">Settings</span>
+<span class="headacts"><button type="button" class="btn closeP" aria-label="Close">✕</button></span></h2></div>
+<div class="panel-scroll" id="setScroll">
+<h3 class="shd" id="shdRead">Reading</h3>
+<div class="sgrp" role="group" aria-labelledby="shdRead">
+  <!-- Article text size (D107), with a line of text at that size: on a phone
+       the panel covers the article, and a size changed out of sight is
+       changed blind. No "px" control of its own: the number resets it. -->
+  <div class="srow"><span class="sl">Text size</span>
+    <span class="fs" id="fsCtl">
+      <button type="button" class="fsbtn" id="fsDown" aria-label="Smaller article text">&#8722;</button>
+      <button type="button" class="fsval" id="fsVal" title="Article text size — click to reset" aria-label="Article text size; click to reset">15px</button>
+      <button type="button" class="fsbtn" id="fsUp" aria-label="Larger article text">+</button>
+    </span></div>
+  <div class="sfoot fsample" aria-hidden="true"><b>frame</b> — a border around an image</div>
+  <!-- The three states ◐ cycles through, named: a glyph that changes on
+       each press does not say which press gives dark. -->
+  <div class="srow"><span class="sl" id="themeLbl">Theme</span>
+    <span class="tseg" id="themeSeg" role="group" aria-labelledby="themeLbl"><button type="button" data-t="auto">Auto</button><button type="button" data-t="light">Light</button><button type="button" data-t="dark">Dark</button></span></div>
+  <!-- Bites in full-text search only, which the line under it says: on a
+       phone the title tooltip is never seen. -->
+  <label class="srow" for="hlSw" title="Mark the words you searched for inside the article — full-text search only"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9.4 1.9l4.7 4.7-5.6 5.6H3.8V7.5z"/><path d="M1.9 14.4h12.2"/></svg><span class="sl">Highlight matches</span><input type="checkbox" class="en" role="switch" id="hlSw" checked></label>
+  <div class="sfoot">In full-text search</div>
+  <!-- Selecting text in an article offers a speaker that reads it aloud in a
+       system voice (D148). It costs nothing until a reader selects something.
+       Hidden where the browser cannot speak (showPanel). -->
+  <label class="srow" for="speakSw" id="speakRow" title="Offer to read selected article text aloud"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 6h2.5l3.5-3v10l-3.5-3H2.5z"/><path d="M11 5.8a3 3 0 0 1 0 4.4"/><path d="M12.9 3.9a5.8 5.8 0 0 1 0 8.2"/></svg><span class="sl">Read aloud</span><input type="checkbox" class="en" role="switch" id="speakSw" checked></label>
+  <!-- A brush: your own CSS for the page and for articles. It opens a sheet
+       and closes the panel, because the article it restyles is behind both. -->
+  <button type="button" class="srow" id="stylerLink" title="Your own CSS for the app and for dictionary articles"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11.6 1.9l2.5 2.5-7 7-3.2.7.7-3.2z"/><path d="M9.9 3.6l2.5 2.5"/></svg><span class="sl">Custom styles…</span></button>
+  <!-- Reading the library instead of asking it something: a thumb index, a
+       page with the cut tabs down its edge. /browse with no dictionary asks
+       which. -->
+  <a class="srow" id="browseLink" href="/browse" title="Read a dictionary A–Z, page by page"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.4 3.4a1.2 1.2 0 0 1 1.2-1.2h6.2a1.2 1.2 0 0 1 1.2 1.2v9.2a1.2 1.2 0 0 1-1.2 1.2H3.6a1.2 1.2 0 0 1-1.2-1.2z"/><path d="M11 5h2.6"/><path d="M11 8h2.6"/><path d="M11 11h2.6"/></svg><span class="sl">Browse A–Z…</span><span class="chev" aria-hidden="true">›</span></a>
+</div>
+<h3 class="shd" id="shdSearch">Search</h3>
+<div class="sgrp" role="group" aria-labelledby="shdSearch">
+  <!-- What typing does (D199 Am. 2): the headwords that match, with the
+       search left to Enter or a picked row, or a search of what is typed. -->
+  <label class="srow" for="typeSel"><span class="sl">While you type</span>
+    <select id="typeSel" title="List the matching headwords under the search box and search on Enter, or search as you type.">
+      <option value="list" selected>Show headwords</option>
+      <option value="live">Live search</option>
+    </select></label>
+  <!-- Which sections unfold themselves once the answers arrive (D142): the
+       first that HAVE a result in the reader's own order, 1 by default
+       (D144), or the one that answers first (D73). Up to 5, about what a
+       reader can compare at once, then All. A larger number set by hand in
+       state.json is shown as its own choice. -->
+  <label class="srow" for="openSel"><span class="sl">Open automatically</span>
+    <select id="openSel" title="These dictionaries open automatically, in the sequence of your list. Many open dictionaries can make the page slow.">
+      <option value="fast">1, first to show a result</option>
+      <option value="1">1</option>
+      <option value="2">2</option>
+      <option value="3">3</option>
+      <option value="4">4</option>
+      <option value="5">5</option>
+      <option value="all">All</option>
+    </select></label>
+  <div class="sfoot flush">In the order of your list. Many open dictionaries can make the page slow</div>
+  <!-- Which sections the picker offers above the names (D149): one switch
+       per section, made from the sections the library yields; with none, the
+       row is hidden. A box, empty or ticked, the mark of independent
+       switches. -->
+  <div class="srow col" id="groupSeg" role="group" aria-label="Sections the dictionary picker offers" hidden>
+    <span class="sl">Group by</span><span class="chips"></span></div>
+</div>
+<h3 class="shd" id="shdEmpty">Empty search box</h3>
+<div class="sgrp" role="group" aria-labelledby="shdEmpty">
+  <!-- The random word (D202), and where it is drawn from while the picker
+       says "All dictionaries" - which means the enabled ones, so the widest
+       choice names itself "enabled or not". -->
+  <label class="srow" for="randSw" title="Show a random word when the search box is empty"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2.2" y="2.2" width="11.6" height="11.6" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.5"/><g fill="currentColor"><circle cx="5.4" cy="5.4" r="1.1"/><circle cx="10.6" cy="5.4" r="1.1"/><circle cx="8" cy="8" r="1.1"/><circle cx="5.4" cy="10.6" r="1.1"/><circle cx="10.6" cy="10.6" r="1.1"/></g></svg><span class="sl">Show random word</span><input type="checkbox" class="en" role="switch" id="randSw" checked></label>
+  <label class="srow sub" for="randSel"><span class="sl">Random word from</span>
+    <select id="randSel" title="The random word comes from these dictionaries while the dictionary picker shows All dictionaries.">
+      <option value="">Enabled dictionaries</option>
+      <option value="pinned">Pinned dictionaries</option>
+      <option value="all">All dictionaries, enabled or not</option>
+    </select></label>
+  <!-- History is kept unless the reader says otherwise (words.go). Clearing
+       it offers Undo in place (clearHistory); the deletion is sent when the
+       offer goes. -->
+  <label class="srow" for="histSw" title="Keep the words you look up and show them under the empty search box"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.2"/><path d="M8 4.6V8l2.3 1.6"/></svg><span class="sl">Keep history</span><input type="checkbox" class="en" role="switch" id="histSw" checked></label>
+  <div class="srow sub" id="histRow"><button type="button" class="sdel" id="histClear" title="Delete all the words in your history">Clear history</button>
+    <span class="sgone" id="histGone" hidden></span><button type="button" class="sundo" id="histUndo" hidden>Undo</button></div>
+</div>
+<!-- "Setup", not "Library": the library is one of the paths listed under
+     these rows, and one word must not name two things. -->
+<h3 class="shd" id="shdLib">Setup</h3>
+<div class="sgrp" role="group" aria-labelledby="shdLib">
+  <a class="srow" id="editFolders" href="/setup"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M1.6 4a1 1 0 0 1 1-1h3.3l1.5 1.7h6a1 1 0 0 1 1 1v6.3a1 1 0 0 1-1 1H2.6a1 1 0 0 1-1-1z"/></svg><span class="sl">Edit folders…</span><span class="smeta" id="folderSummary"></span><span class="chev" aria-hidden="true">›</span></a>
+  <!-- Word-form data is installed long after first run: "why does estuviera
+       find nothing?" is asked while searching, so the link is here as well as
+       on the setup page. One stem, two forms. -->
+  <a class="srow" id="lemmaLink" href="/lemmas" title="Install lemma data, so that an inflected form finds its lemma"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.2 8h2.6"/><path d="M4.8 8V5a1.4 1.4 0 0 1 1.4-1.4h4.4"/><path d="M4.8 8v3a1.4 1.4 0 0 0 1.4 1.4h4.4"/></svg><span class="sl">Lemmatization…</span><span class="chev" aria-hidden="true">›</span></a>
+  <!-- The picker's groups are a file the user owns (D162). A tag: a group is
+       a label a dictionary wears. -->
+  <a class="srow" id="groupsLink" href="/groups" title="Choose the groups the dictionary picker offers"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.2 2.9v4.2l6.7 6.7 4.9-4.9-6.7-6.7z"/><circle cx="5.2" cy="5.7" r=".9"/></svg><span class="sl">Edit groups…</span><span class="chev" aria-hidden="true">›</span></a>
+  <!-- The two rows that spend CPU and disk come last, so what they open
+       (#orphanBox after a rescan, #ftsAllBox) appears right under them: the
+       answer where the question was asked (D156, D31). Full-text reveals a
+       choice and keeps the ▸/▾ every disclosure in this app uses; the verb is
+       on the button inside, which is what indexes. "every dictionary", never
+       "globally": the scope must not be misread. -->
+  <button type="button" class="srow" id="rescanBtn" title="Re-scan dictionary folders"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13.3 8a5.3 5.3 0 1 1-1.7-3.9"/><path d="M13.6 2v3h-3"/></svg><span class="sl">Rescan folders</span></button>
+  <button type="button" class="srow disc" id="ftsAllBtn" aria-expanded="false" aria-controls="ftsAllBox"
+    title="Add the full-text index to every dictionary: search inside article text. Uses more disk space."><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 3.5h12M2 7.5h6M2 11.5h4"/><circle cx="11.3" cy="10.3" r="2.4"/><path d="M13.1 12.1l1.6 1.6"/></svg><span class="sl">Full-text for every dictionary…</span></button>
+</div>
+<div id="orphanBox" class="bulkbox orphbox" hidden></div>
+<div id="ftsAllBox" class="bulkbox" hidden></div>
+<!-- The paths the Setup rows act on (D48: the path is the content), after
+     the actions: this page is opened to do something more often than to read
+     a path. -->
+<div id="folderBody"></div>
+<div class="about">
+  <span class="brand">wu<small>Dict</small></span> <span class="ver">{{VERSION}}</span>
+  <p>Search every dictionary you own, from one browser tab.</p>
+  <p><a href="https://wuweidict.github.io/wudict" target="_blank" rel="noopener">Website</a>
+     · <a href="https://github.com/wuweidict/wudict" target="_blank" rel="noopener">Source</a></p>
+</div>
+</div>
+</section>
 </div>
 </div>
 
@@ -1783,6 +1739,9 @@ function applyTheme(t){
     b.textContent=t==="auto"?"◐":(t==="light"?"☀":"☾");
     b.title="Theme: "+t;
   }
+  // Settings → Theme names the same three states (D209)
+  for(const b of document.querySelectorAll("#themeSeg button"))
+    b.setAttribute("aria-pressed",b.dataset.t===(THEMES.includes(t)?t:"auto")?"true":"false");
   syncAutoDark();
 }
 function themeIsDark(){
@@ -1874,16 +1833,14 @@ let hlOn=true;
 function applyHL(on,save){
   const v=!!on,moved=v!==hlOn;
   hlOn=v;
-  const b=$("hlBtn");
-  b.setAttribute("aria-pressed",v?"true":"false");
-  b.style.color=v?"var(--accent)":"";
+  $("hlSw").checked=v;
   if(save&&moved)savePrefs();
 }
 /* Re-run only what the change can alter. Toggling this with a full-text answer
    on screen must repaint it — the marks live in the HTML the server sent, so
    the answer cannot be re-marked without asking again. */
-$("hlBtn").addEventListener("click",()=>{
-  applyHL(!hlOn,true);
+$("hlSw").addEventListener("change",e=>{
+  applyHL(e.target.checked,true);
   if($("mode").value==="fts"&&$("q").value.trim())doSearch();
 });
 applyHL(true,false);
@@ -1970,16 +1927,14 @@ function speakWake(){
 function applySpeak(on,save){
   const v=!!on,moved=v!==speakOn;
   speakOn=v;
-  const b=$("speakBtn");
-  b.setAttribute("aria-pressed",v?"true":"false");
-  b.style.color=v?"var(--accent)":"";
+  $("speakSw").checked=v;
   if(window.wuSpeak)window.wuSpeak.on(v);
   else speakGate(v);
   if(moved)for(const f of document.querySelectorAll("iframe.article"))
     f.contentWindow&&f.contentWindow.postMessage({t:"speak",on:v},"*");
   if(save&&moved)savePrefs();
 }
-$("speakBtn").addEventListener("click",()=>applySpeak(!speakOn,true));
+$("speakSw").addEventListener("change",e=>applySpeak(e.target.checked,true));
 applySpeak(true,false);
 /* Which sections auto-expand: the first `openN` dictionaries in the user's
    own order that have a result (D142; 1, the default since D144), all of them
@@ -2027,9 +1982,7 @@ function applyRand(on,from,save){
   const v=!!on,f=from==="pinned"||from==="all"?from:"";
   const moved=v!==randOn||f!==randFrom;
   randOn=v;randFrom=f;
-  const b=$("randBtn");
-  b.setAttribute("aria-pressed",v?"true":"false");
-  b.style.color=v?"var(--accent)":"";
+  $("randSw").checked=v;
   $("randSel").value=f;
   $("randSel").disabled=!v;
   if(moved)randChanged();
@@ -2094,7 +2047,7 @@ $("openSel").addEventListener("change",e=>{
 });
 applyOpen("1",false);
 $("typeSel").addEventListener("change",e=>applyType(e.target.value==="list",true));
-$("randBtn").addEventListener("click",()=>applyRand(!randOn,randFrom,true));
+$("randSw").addEventListener("change",e=>applyRand(e.target.checked,randFrom,true));
 $("randSel").addEventListener("change",e=>applyRand(randOn,e.target.value,true));
 applyRand(true,"",false); // drawn on: a library with no stored ui record shows the word
 for(const [id,step] of [["fsDown",-1],["fsUp",1],["fsVal",0]])
@@ -2208,6 +2161,10 @@ function cycleTheme(){
   lsSet("wudict_theme",next);applyTheme(next);
 }
 for(const b of document.querySelectorAll(".themeBtn"))b.onclick=cycleTheme;
+$("themeSeg").addEventListener("click",e=>{
+  const t=e.target.closest("button")?.dataset.t;
+  if(THEMES.includes(t)){lsSet("wudict_theme",t);applyTheme(t)}
+});
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",syncAutoDark);
 applyTheme(localStorage.getItem("wudict_theme")||"auto");
 
@@ -2497,14 +2454,14 @@ function refreshDictUI(now){
 }
 
 /* groups.ini lines or items the server skipped - an invalid regex, a line with
-   no "=" - mark the way to the editor, on the drawer and on its link. */
+   no "=" - mark the way to the editor, on the Settings button and on its row. */
 function groupsTrouble(n){
   const what=n?`groups.ini: ${n===1?"1 problem":n+" problems"} - open Edit groups…`:"";
   $("groupsWarn").hidden=!n;$("groupsWarn").title=what;
   const a=$("groupsLink");
   a.classList.toggle("warn",!!n);
   a.title=n?what:"Choose the groups the dictionary picker offers";
-  a.lastChild.textContent=n?`Edit groups… (${n})`:"Edit groups…";
+  a.querySelector(".sl").textContent=n?`Edit groups… (${n})`:"Edit groups…";
 }
 
 /* The last complete /api/dicts answer and its validator (the `end` frame's
@@ -3169,12 +3126,12 @@ function panelState(){return enabledOrderedIds().join("\u0000")}
 function showPanel(){layersChanged();panelSnap=panelState();
   // Asked here, not at load: the Android shell installs its speech engine
   // after the page has loaded (D148).
-  $("speakBtn").hidden=!speakCan();
+  $("speakRow").hidden=!speakCan();
   // before the lock: once the root stops scrolling the bar is gone to measure
   document.documentElement.style.setProperty("--wd-sbw",
     Math.max(0,innerWidth-document.documentElement.clientWidth)+"px");
-  // the setup drawer is a detour, never where an opening lands
-  $("folders").open=false;
+  // Settings is a detour, never where an opening lands
+  setClose(false);
   $("panel").classList.add("show");loadFolders();
   // A touch keyboard would cover half the list it is meant to narrow, so on
   // a touch screen the field waits for a tap.
@@ -3182,6 +3139,7 @@ function showPanel(){layersChanged();panelSnap=panelState();
 function hidePanel(){
   if(!$("panel").classList.contains("show"))return;
   layersChanged();
+  setClose(false); // a layer of its own: it must not outlive the panel
   $("panel").classList.remove("show");
   askAZ(false);
   const was=panelSnap;panelSnap=null;
@@ -3197,8 +3155,36 @@ function hidePanel(){
   if(was!==panelState())doSearch();
 }
 $("panelBtn").onclick=showPanel;
-$("closePanel").onclick=hidePanel;
+for(const b of document.querySelectorAll("#panel .closeP"))b.onclick=hidePanel;
 $("panel").onclick=e=>{if(e.target.id==="panel")hidePanel()};
+/* The Settings page (D209), over the list in the same card. A layer of its
+   own (LAYERS), so Back and Esc return to the list before they close the
+   panel. It opens at its top: it is read top to bottom, by heading. Focus goes
+   with the page and comes back to the button that opened it, so a keyboard is
+   never left on something hidden. */
+function setOpen(){
+  const pg=$("setPage");
+  if(!pg.hidden)return;
+  askAZ(false);
+  pg.hidden=false;
+  $("panel").querySelector(".panel-card").classList.add("set");
+  $("panel").setAttribute("aria-label","Settings");
+  $("setScroll").scrollTop=0;
+  layersChanged();
+  $("setBack").focus({preventScroll:true});
+}
+function setClose(focus){
+  const pg=$("setPage");
+  if(pg.hidden)return;
+  const had=pg.contains(document.activeElement);
+  pg.hidden=true;
+  $("panel").querySelector(".panel-card").classList.remove("set");
+  $("panel").setAttribute("aria-label","Dictionaries");
+  layersChanged();
+  if(focus!==false&&had)$("setBtn").focus({preventScroll:true});
+}
+$("setBtn").onclick=setOpen;
+$("setBack").onclick=()=>setClose();
 $("rescanBtn").onclick=()=>{loadDicts(true).then(loadFolders).then(checkOrphans)};
 
 /* Folders & configuration ------------------------------------------------ */
@@ -3297,11 +3283,6 @@ async function loadFolders(){
   // Likewise "file": the row shows a path ending in ".toml".
   if(c.configPath){grp("config file");row(c.configPath,"",false)}
 }
-// cfgInfo is fetched at boot, so "have we loaded?" is not the same question as
-// "has this section been drawn?" — ask the one that is meant.
-$("folders").addEventListener("toggle",()=>{
-  if($("folders").open&&!$("folderBody").childNodes.length)loadFolders();
-});
 $("folderBody").addEventListener("click",e=>{
   const p=e.target.closest(".path");if(!p)return;
   // The absolute path, not the ~-shortened text on screen.
@@ -3310,8 +3291,8 @@ $("folderBody").addEventListener("click",e=>{
 });
 /* Bulk full-text (D31). It names what the user gets, not our mechanism -
    every dictionary is already indexed by headword on first open - and it
-   spends gigabytes of disk and a long single-file CPU pass, so it lives in the
-   configuration drawer as quiet text and prices itself before it can fire:
+   spends gigabytes of disk and a long single-file CPU pass, so it lives in
+   Settings → Setup as a quiet row and prices itself before it can fire:
    prominence tracks value, not cost. The good discovery path is elsewhere: a
    full-text search that meets a dictionary lacking the index offers to add
    just that one, in context and motivated. */
@@ -4892,6 +4873,8 @@ document.addEventListener("keydown",e=>{
     // Focus return (D102 is about labels, this is the same courtesy for the
     // caret): dismissing an overlay from the keyboard must not drop focus
     // onto <body>, where the next keystroke has nowhere to go.
+    // Settings first: one press, one layer, back to the list
+    if(!$("setPage").hidden){setClose(false);$("setBtn").focus({preventScroll:true});return}
     if($("panel").classList.contains("show")){
       const inPanel=$("panel").contains(document.activeElement);
       hidePanel();
@@ -6143,6 +6126,7 @@ doSearch=function(ev){
    passed on as an ordinary Back, never swallowed. */
 const LAYERS=[
   [()=>!$("azAsk").hidden,()=>askAZ(false)],
+  [()=>!$("setPage").hidden,()=>setClose()],
   [()=>$("panel").classList.contains("show"),()=>hidePanel()],
   [()=>$("styler").classList.contains("show"),()=>stylerCloseSheet()],
   [()=>!!(window.wuSpeak&&window.wuSpeak.docked&&window.wuSpeak.docked()),()=>window.wuSpeak.esc()],
@@ -6255,6 +6239,7 @@ $("frm").addEventListener("submit",e=>{
    keeps both, so they follow the reader to another device; this page holds a
    copy, changes it at once, and sends the server one change at a time. */
 let favs=[],hist=[],favSet=new Set(),favPairs=new Set(),histOn=true,wordsSeq=0,histTimer=0;
+let histGone=null; // a Clear history on offer: {words: the history as it was, timer} (clearHistory)
 /* Words compare without case, as the search they open does and as the server
    does (words.go, sameWord): "CASA" is the entry "casa", in its new spelling.
    A favourite is its word without case and its dictionary exactly (favKey). */
@@ -6269,13 +6254,17 @@ function favsChanged(){
   syncStars();
 }
 function adoptWords(r){
-  favs=(r.favourites||[]).filter(f=>f&&typeof f.word==="string");hist=r.history||[];
+  favs=(r.favourites||[]).filter(f=>f&&typeof f.word==="string");
+  // an answer sent before a Clear history on offer still lists the words
+  hist=histGone?[]:r.history||[];
   $("histClear").disabled=!hist.length;
   favsChanged();
 }
 /* Every answer carries both lists as they stand; only the answer to the
    latest request is adopted, so a slow older one cannot undo a newer change. */
 async function wordsCall(method,url,body){
+  // a Clear history on offer goes first, so the server sees the two in order
+  if(histGone)await histCommit();
   const seq=++wordsSeq;
   try{
     const r=await fetch(url,body?{method,headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{method});
@@ -6392,22 +6381,65 @@ function noteLookup(q,record,commit,dwell){
 function applyHist(on,save){
   const v=!!on,moved=v!==histOn;
   histOn=v;
-  const b=$("histBtn");
-  b.setAttribute("aria-pressed",v?"true":"false");
-  b.style.color=v?"var(--accent)":"";
+  $("histSw").checked=v;
   if(!v)clearTimeout(histTimer);
   if(moved&&!$("recall").hidden){closeRecall();openRecall()}
   if(save&&moved)savePrefs();
 }
-$("histBtn").addEventListener("click",()=>applyHist(!histOn,true));
+$("histSw").addEventListener("change",e=>applyHist(e.target.checked,true));
 applyHist(true,false); // drawn on: a library with no stored ui record keeps history
-$("histClear").addEventListener("click",()=>{
-  if(!hist.length)return;
-  const n=hist.length;
-  if(!confirm(`Delete all ${n} word${n===1?"":"s"} in your history? You cannot undo this.`))return;
-  hist=[];$("histClear").disabled=true;
-  wordsCall("DELETE","/api/words?list=history");
-});
+/* Clear history (D209): the words leave the screen at once and Undo is
+   offered where the press was - in Settings, and at the foot of the list
+   under the box. The server is told when the offer goes: HIST_UNDO_MS later,
+   before any other change to the lists (wordsCall), or when the page is
+   hidden. So Undo needs nothing back from the server, and nothing can
+   interleave with the deletion: a word recorded meanwhile goes after it. */
+const HIST_UNDO_MS=8000;
+function histPaint(){
+  const g=histGone,n=g?g.words.length:0;
+  $("histClear").hidden=!!g;
+  $("histClear").disabled=!hist.length;
+  $("histGone").hidden=$("histUndo").hidden=!g;
+  $("histGone").textContent=g?`Deleted ${n} word${n===1?"":"s"}`:"";
+  if(!recall.hidden&&!sug){closeRecall();openRecall()}
+}
+function clearHistory(){
+  if(!hist.length||histGone)return;
+  const had=$("histRow").contains(document.activeElement);
+  histGone={words:hist,timer:setTimeout(histCommit,HIST_UNDO_MS)};
+  hist=[];
+  histPaint();
+  if(had)$("histUndo").focus({preventScroll:true});
+}
+/* Sends the deletion on offer. `leaving`: the page is going away, so the
+   request must outlive it (keepalive) and there is nothing left to paint. */
+function histCommit(leaving){
+  const g=histGone;
+  if(!g)return null;
+  clearTimeout(g.timer);histGone=null;
+  if(leaving===true){
+    try{fetch("/api/words?list=history",{method:"DELETE",keepalive:true}).catch(()=>{})}catch(_){}
+    return null;
+  }
+  const had=$("histRow").contains(document.activeElement);
+  histPaint();
+  if(had)($("histClear").disabled?$("histSw"):$("histClear")).focus({preventScroll:true});
+  return wordsCall("DELETE","/api/words?list=history");
+}
+function histUndo(){
+  const g=histGone;
+  if(!g)return;
+  clearTimeout(g.timer);histGone=null;
+  // nothing was recorded meanwhile: a recording sends the deletion first
+  hist=g.words;
+  const had=$("histRow").contains(document.activeElement);
+  histPaint();
+  if(had)$("histClear").focus({preventScroll:true});
+}
+$("histClear").addEventListener("click",clearHistory);
+$("histUndo").addEventListener("click",histUndo);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)histCommit(true)});
+addEventListener("pagehide",()=>histCommit(true));
 
 /* The list under the box. Built when it opens - at most 2×RECALL_MAX rows -
    and thrown away when it closes; nothing about it runs while it is shut.
@@ -6439,6 +6471,15 @@ function fillRecall(rows,isSug){
       f.appendChild(li);
       return;
     }
+    // the foot of the history (clearHistory): no data-w either, for the
+    // same reason; w carries the count of a Clear history on offer
+    if(cls==="hclr"){li.textContent="Clear history";f.appendChild(li);return}
+    if(cls==="hundo"){
+      const u=document.createElement("span");u.className="ulink";u.textContent="Undo";
+      li.append(`Deleted ${w} word${w==="1"?"":"s"} · `,u);
+      f.appendChild(li);
+      return;
+    }
     li.dataset.w=w;li.textContent=w;
     if(note){const s=document.createElement("span");s.className="rdict";s.textContent=note;li.append(s)}
     // the random word's row: no word of its own (pickRecall reads "" as it)
@@ -6461,13 +6502,17 @@ function openRecall(){
   const rest=histOn?hist.filter(w=>!favSet.has(wordKey(w))).slice(0,RECALL_MAX):[];
   const starred=favRows();
   if(favUndo)starred.splice(Math.min(favUndo.at,starred.length),0,[favUndo.word,"fav undo"]);
-  if(!starred.length&&!rest.length)return;
-  // The random word ends the list (D202), and only a list that opens anyway:
+  if(!starred.length&&!rest.length&&!histGone)return;
+  // The random word ends the words (D202), and only a list that opens anyway:
   // a list of one row would open on every tap into an empty box, a popup at
-  // the moment the reader is about to type. Last, so ↓ Enter still opens the
-  // latest word, and ↑ from the box reaches it.
+  // the moment the reader is about to type. Last among them, so ↓ Enter still
+  // opens the latest word, and ↑ from the box reaches it.
   const rnd=randOn&&randomPool().length?[["","rnd"]]:[];
-  fillRecall([...starred,...rest.map(w=>[w,""]),...rnd],false);
+  // Under them, the history's own foot: Clear history where the history is
+  // read, or the Undo of one just pressed (D209). Not a word, so the arrow
+  // keys pass it; the keyboard has the same action in Settings.
+  const foot=histGone?[[String(histGone.words.length),"hundo"]]:rest.length?[["","hclr"]]:[];
+  fillRecall([...starred,...rest.map(w=>[w,""]),...rnd,...foot],false);
 }
 /* One row per starred word, latest first, in its latest spelling, noting the
    dictionaries it was starred in that the library still has - in the
@@ -6586,10 +6631,11 @@ $("q").addEventListener("input",()=>{
 });
 $("q").addEventListener("keydown",e=>{
   // Ctrl/⌘+Z puts back a favourite just removed, while its Undo row is on
-  // offer, else the random word just switched off; an empty box has no
-  // typing of its own to undo
+  // offer, else a history just cleared, else the random word just switched
+  // off; an empty box has no typing of its own to undo
   if(!$("q").value&&(MAC?e.metaKey:e.ctrlKey)&&!e.shiftKey&&!e.altKey&&(e.key==="z"||e.key==="Z")){
     if(favUndo){e.preventDefault();undoFav();return}
+    if(histGone){e.preventDefault();histUndo();return}
     if($("rand")?.classList.contains("off")){e.preventDefault();randomUndo();return}
   }
   if(e.isComposing||e.ctrlKey||e.metaKey||e.altKey)return;
@@ -6701,6 +6747,8 @@ recall.addEventListener("contextmenu",e=>e.preventDefault());
 recall.addEventListener("click",e=>{
   if(held){held=false;return}
   if(e.target.closest("li.undo")){undoFav();return}
+  if(e.target.closest("li.hclr")){clearHistory();return}
+  if(e.target.closest("li.hundo")){histUndo();return}
   const li=e.target.closest("li[data-w]");
   if(li)pickRecall(li.dataset.w);
 });
@@ -6869,12 +6917,7 @@ function randomOff(){
   el.setAttribute("aria-label","Random word off");
   el.innerHTML='<span>Random word off</span><span class="rsep" aria-hidden="true">·</span>'+
     '<button type="button" class="rundo">Undo</button>'+
-    '<span class="rtip">To show it again: <kbd>☰</kbd> → <kbd class="rcog"></kbd> → <kbd>Show random word</kbd></span>';
-  // the folder summary's own cog, so the tip shows what the panel shows
-  const cog=$("folders").querySelector(".cog").cloneNode(true);
-  cog.removeAttribute("class");cog.removeAttribute("aria-hidden");
-  cog.setAttribute("role","img");cog.setAttribute("aria-label","Settings");
-  el.querySelector(".rcog").append(cog);
+    '<span class="rtip">To show it again: <kbd>☰</kbd> → <kbd>Settings</kbd> → <kbd>Show random word</kbd></span>';
   el.querySelector(".rundo").addEventListener("click",randomUndo);
   $("out").prepend(el);
   if(had)el.querySelector(".rundo").focus();

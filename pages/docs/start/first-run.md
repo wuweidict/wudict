@@ -34,7 +34,7 @@ page, [localhost:6888/setup](http://localhost:6888/setup).
    and uses it at once, without a restart.
 
 The config file is `~/.wudict/wudict.toml`, or `~/.config/wudict/wudict.toml`
-on Linux. To open the setup page later: <kbd>☰</kbd> → folder summary →
+on Linux. To open the setup page later: <kbd>☰</kbd> → <kbd>Settings</kbd> →
 <kbd>Edit folders…</kbd>.
 
 To set the folders without the setup page, use one of three forms:
