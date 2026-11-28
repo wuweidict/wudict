@@ -252,6 +252,7 @@ title. With the button off, a result opens as the dictionary has it.
 
 | Control                                                               | Effect |
 |-----------------------------------------------------------------------| --- |
+| <kbd>−</kbd> <kbd>15px</kbd> <kbd>+</kbd> (wider than 600 px)        | article text size; click the size to reset. Also in Settings |
 | <kbd>⚙ Settings</kbd>                                                 | the settings below; <kbd>‹ Dictionaries</kbd>, <kbd>Esc</kbd> or Back returns to the list |
 | <kbd>A–Z</kbd> (beside the find field)                                | unpin all dictionaries; it asks first. Shown while a dictionary is pinned |
 

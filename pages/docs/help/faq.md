@@ -297,7 +297,7 @@ For problems, see [Troubleshooting](troubleshooting.md).
     Yes.
 
     -   Theme: <kbd>◐</kbd> chooses auto, light or dark.
-    -   Text size: <kbd>☰</kbd> → <kbd>Settings</kbd> → <kbd>−</kbd> <kbd>15px</kbd> <kbd>+</kbd>.
+    -   Text size: <kbd>☰</kbd> → <kbd>−</kbd> <kbd>15px</kbd> <kbd>+</kbd> on a computer; on a phone, <kbd>☰</kbd> → <kbd>Settings</kbd> → <kbd>−</kbd> <kbd>15px</kbd> <kbd>+</kbd>.
     -   Your own CSS: <kbd>☰</kbd> → <kbd>Settings</kbd> → <kbd>Custom styles…</kbd>.
         **App** changes the wudict page, **Article** every dictionary article.
         <kbd>Examples…</kbd> inserts ready styles, such as sepia, true black, a

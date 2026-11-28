@@ -31,7 +31,7 @@ Type `wudict help` in the search box for quick access, and [browse](/browse?dict
 - [The headword list](<entry://wudict headword list>): the headwords that match what you type
 - [Find a word](<entry://wudict find>) in the open articles: ![](find.svg) in the header of the dictionary
 - A [random word](<entry://wudict random word>) under the empty search box: tap it to read it, ![](die.svg) for another
-- Text size: <kbd>☰</kbd> → <kbd>Settings</kbd> → <kbd>−</kbd> <kbd>+</kbd>
+- Text size: <kbd>☰</kbd> → <kbd>Settings</kbd> → <kbd>−</kbd> <kbd>+</kbd>; 💻 also at the top of <kbd>☰</kbd>
 - [Lemmatization](<entry://wudict lemmatization>) for 24 languages: <kbd>☰</kbd> → <kbd>Settings</kbd> → <kbd>Lemmatization…</kbd>; English is built in
 - Every headword of a dictionary: <kbd>☰</kbd> → <kbd>Settings</kbd> → <kbd>Browse A–Z…</kbd>
 - Your own CSS and fonts: <kbd>☰</kbd> → <kbd>Settings</kbd> → <kbd>Custom styles…</kbd>
@@ -222,7 +222,7 @@ When a single word finds nothing in any dictionary, its lemma included, the resu
 ## wudict font size
 ## wudict zoom
 
-In <kbd>☰</kbd> → <kbd>Settings</kbd>, the first row: <kbd>−</kbd> <kbd>15px</kbd> <kbd>+</kbd>; click the number to reset. It sets the size of article text, and the line under it shows that size; the app keeps it.
+In <kbd>☰</kbd> → <kbd>Settings</kbd>, the first row: <kbd>−</kbd> <kbd>15px</kbd> <kbd>+</kbd>; click the number to reset. It sets the size of article text, and the line under it shows that size; the app keeps it. 💻 The same buttons are at the top of <kbd>☰</kbd>, beside <kbd>Settings</kbd>.
 
 ## wudict add dictionaries
 ## wudict add

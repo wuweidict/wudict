@@ -43,7 +43,7 @@ Android. Its full name is WuWeiDict.
 - Dictionary groups by language, language pair, publisher, or [your own groups](https://wudict.legbehindneck.com/dictionaries/groups/).
 - [Lemmatization](https://wudict.legbehindneck.com/start/search/#inflected-words) for 24 languages: *knew* finds **know**. English is built in; install the others from <kbd>☰</kbd> → <kbd>Settings</kbd> → <kbd>Lemmatization…</kbd>.
 - Every headword of a dictionary, A to Z: <kbd>☰</kbd> → <kbd>Settings</kbd> → <kbd>Browse A–Z…</kbd>.
-- Text size: <kbd>☰</kbd> → <kbd>Settings</kbd> → <kbd>−</kbd> <kbd>+</kbd>.
+- Text size: <kbd>☰</kbd> → <kbd>−</kbd> <kbd>+</kbd> on a computer, <kbd>☰</kbd> → <kbd>Settings</kbd> → <kbd>−</kbd> <kbd>+</kbd> on a phone.
 - [Custom styles](https://wudict.legbehindneck.com/dictionaries/styles/): your own CSS and fonts, from <kbd>☰</kbd> → <kbd>Settings</kbd> → <kbd>Custom styles…</kbd>.
 - Double-click (📱 double-tap) a word in an article to look it up.
 - 📱 Select text in any app, then choose <kbd>wuDict</kbd> in the text selection menu.

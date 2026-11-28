@@ -704,8 +704,8 @@ html:has(#panel.show) .bar{padding-right:var(--wd-sbw,0px)}
 /* the theme button only exists here on narrow screens, where the bar has no
    room for it; see the responsive block */
 #panelTheme{display:none}
-/* Identity, the way to Settings, the close button and the dictionary filter,
-   and nothing else (D143 Am. 1, D209). With 55 dictionaries the ✕ must not be somewhere
+/* Identity, the text size above 600px, the way to Settings, the close button
+   and the dictionary filter, and nothing else (D143 Am. 1, D209 Am. 1). With 55 dictionaries the ✕ must not be somewhere
    up the page, so this row never scrolls. Nothing that spends disk or starts
    work on the server belongs in it: top-right is the most-clicked real estate
    in the panel (D31). The filter only hides cards in this page. */
@@ -1005,23 +1005,34 @@ a.srow:hover,button.srow:hover,label.srow:hover{background:var(--line-soft)}
   #groupSeg .act{padding:.6em .75em}
 }
 /* ── article text size ──────────────────────────────────────────────
+   Two mount points, one state (applyFS), the way ◐ has two: the row in
+   Settings → Reading at every width, and above 600px the head row of the
+   list too, where it is found without opening anything and the article
+   beside the panel shows each step (D209 Am. 1). Below 600px the head row
+   has no room for it beside the word "Settings". Only one is ever on
+   screen: the Settings page covers the list's head row.
    No "Font size" label beside the number: "17px" already says what it is.
    The buttons are dimmed at the bounds, never disabled; clamping in applyFS
    is what holds the range, .lim only says so. */
-#fsCtl{flex:none;display:flex;align-items:center;gap:2px;
+.fs{flex:none;display:flex;align-items:center;gap:2px;
   font-weight:400;font-size:12px;font-variant-numeric:tabular-nums}
-#fsCtl button{font:inherit;line-height:1;margin:0;padding:0;cursor:pointer;
+.fs button{font:inherit;line-height:1;margin:0;padding:0;cursor:pointer;
   display:flex;align-items:center;justify-content:center;
   color:var(--fg-soft);background:var(--bg-card);border:1px solid var(--line);
   border-radius:8px;transition:color .12s,border-color .12s,opacity .12s}
-#fsCtl button:hover{color:var(--fg);border-color:var(--fg-faint)}
-#fsCtl button:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
-#fsCtl .fsbtn{width:30px;height:30px}
-#fsCtl .fsbtn.lim{opacity:.3}
+.fs button:hover{color:var(--fg);border-color:var(--fg-faint)}
+.fs button:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.fs .fsbtn{width:30px;height:30px}
+.fs .fsbtn.lim{opacity:.3}
 /* min-width holds "32px" - the widest value - so the two buttons never move
    as the number changes; tabular-nums holds the digits still within it. */
-#fsCtl .fsval{height:30px;min-width:42px;padding:0 3px}
-@media (pointer:coarse){#fsCtl .fsbtn{width:40px;height:40px}#fsCtl .fsval{height:40px}}
+.fs .fsval{height:30px;min-width:42px;padding:0 3px}
+@media (pointer:coarse){.fs .fsbtn{width:40px;height:40px}.fs .fsval{height:40px}}
+/* Settings between it and ✕ is the clearance D143 Am. 2 asked for: a press
+   meant for + that misses opens Settings, which Back undoes, never the
+   close. */
+#fsHead{margin-right:var(--sp-2)}
+@media (max-width:600px){#fsHead{display:none}}
 #setPage .grp{margin:var(--sp-3) var(--sp-1) .2em;color:var(--fg-soft);font-size:11px;
   text-transform:uppercase;letter-spacing:.05em}
 /* One row = a path (long, variable) beside its facts (short, fixed). If ONLY
@@ -1335,6 +1346,12 @@ a.srow:hover,button.srow:hover,label.srow:hover{background:var(--line-soft)}
 <div class="panel-card">
 <div class="panel-head"><h2><span class="ttl">Dictionaries</span>
 <span class="headacts">
+<!-- Article text size above 600px (D209 Am. 1); see .fs -->
+<span class="fs" id="fsHead" role="group" aria-label="Article text size">
+  <button type="button" class="fsbtn" data-fs="-1" aria-label="Smaller article text">&#8722;</button>
+  <button type="button" class="fsval" data-fs="0" title="Article text size — click to reset" aria-label="Article text size; click to reset">15px</button>
+  <button type="button" class="fsbtn" data-fs="1" aria-label="Larger article text">+</button>
+</span>
 <!-- The way to every setting (D209): a word beside the cog, because a reader
      who looks for settings looks for the word, and this panel is named for
      its list. It opens the Settings page over the list; nothing here spends
@@ -1384,9 +1401,9 @@ a.srow:hover,button.srow:hover,label.srow:hover{background:var(--line-soft)}
        changed blind. No "px" control of its own: the number resets it. -->
   <div class="srow"><span class="sl">Text size</span>
     <span class="fs" id="fsCtl">
-      <button type="button" class="fsbtn" id="fsDown" aria-label="Smaller article text">&#8722;</button>
-      <button type="button" class="fsval" id="fsVal" title="Article text size — click to reset" aria-label="Article text size; click to reset">15px</button>
-      <button type="button" class="fsbtn" id="fsUp" aria-label="Larger article text">+</button>
+      <button type="button" class="fsbtn" data-fs="-1" aria-label="Smaller article text">&#8722;</button>
+      <button type="button" class="fsval" data-fs="0" title="Article text size — click to reset" aria-label="Article text size; click to reset">15px</button>
+      <button type="button" class="fsbtn" data-fs="1" aria-label="Larger article text">+</button>
     </span></div>
   <div class="sfoot fsample" aria-hidden="true"><b>frame</b> — a border around an image</div>
   <!-- The three states ◐ cycles through, named: a glyph that changes on
@@ -1820,9 +1837,12 @@ function applyFS(px,save){
   const moved=n!==articleFS;
   articleFS=n;
   document.documentElement.style.setProperty("--wd-fs",n+"px");
-  $("fsVal").textContent=n+"px";
-  $("fsDown").classList.toggle("lim",n<=FS_MIN);
-  $("fsUp").classList.toggle("lim",n>=FS_MAX);
+  // both mount points (.fs): the head row and Settings → Reading
+  for(const b of document.querySelectorAll(".fs [data-fs]")){
+    const s=+b.dataset.fs;
+    if(!s)b.textContent=n+"px";
+    else b.classList.toggle("lim",s<0?n<=FS_MIN:n>=FS_MAX);
+  }
   if(moved)for(const f of document.querySelectorAll("iframe.article"))
     f.contentWindow&&f.contentWindow.postMessage({t:"fs",px:n},"*");
   // Debounced inside savePrefs, so holding + costs one PUT and not twenty.
@@ -2062,8 +2082,11 @@ $("typeSel").addEventListener("change",e=>applyType(e.target.value==="list",true
 $("randSw").addEventListener("change",e=>applyRand(e.target.checked,randFrom,true));
 $("randSel").addEventListener("change",e=>applyRand(randOn,e.target.value,true));
 applyRand(true,"",false); // drawn on: a library with no stored ui record shows the word
-for(const [id,step] of [["fsDown",-1],["fsUp",1],["fsVal",0]])
-  $(id).addEventListener("click",()=>applyFS(step?articleFS+step:FS_DEF,true));
+for(const g of document.querySelectorAll(".fs"))g.addEventListener("click",e=>{
+  const b=e.target.closest("[data-fs]");if(!b)return;
+  const step=+b.dataset.fs;
+  applyFS(step?articleFS+step:FS_DEF,true);
+});
 applyFS(FS_DEF,false);   // paints --wd-fs and the .lim state before any load
 
 /* ── the user's global stylesheets ───────────────────────────────────
