@@ -81,7 +81,7 @@ func TestReindexTargets(t *testing.T) {
 		{"unreadable, by text.db path", []string{store.TextDBPath(broken)}, []string{broken}, ""},
 		{"unreadable, by source path", []string{brokenSrc}, []string{broken}, ""},
 		{"named twice, rebuilt once", []string{"Good", goodSrc}, []string{good}, ""},
-		{"a source never prepared", []string{unprepared}, nil, "not prepared"},
+		{"a source never prepared", []string{unprepared}, nil, "not indexed"},
 		{"no such dictionary", []string{"nope"}, nil, "no dictionary named"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

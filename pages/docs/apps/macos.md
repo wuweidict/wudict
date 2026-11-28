@@ -19,9 +19,9 @@ without a terminal and shows a **menu-bar icon**.
     **Open Anyway**. On macOS 14 and earlier, Control-click the app and choose
     **Open** instead.
 
-The app is signed with an ad-hoc certificate, not with an Apple Developer ID, so Gatekeeper blocks
-it on first launch. Removing the quarantine attribute before the first launch
-has the same effect as step 3:
+The app has an ad-hoc signature, not an Apple Developer ID, so Gatekeeper
+blocks the first launch. To skip step 3, remove the quarantine attribute before
+the first launch:
 
 ``` sh
 /usr/bin/xattr -cr /Applications/wuDict.app
@@ -43,18 +43,21 @@ The menu bar then shows the wuDict icon, and the browser opens
 The app has no Dock icon and no window. Closing the browser tab does not stop
 the server; **Quit wuDict** does. The log is `~/Library/Logs/wudict.log`.
 
-Launching the app while the wudict server is already running just opens the page in the
+If the wudict server already runs, opening the app opens the page in the
 browser.
 
-## macOS app bundle vs LaunchAgent
+## macOS app bundle, Homebrew or LaunchAgent
 
-| | `wuDict.app` | [LaunchAgent](../running.md) |
-| --- | --- | --- |
-| Starts | when you open it | at login |
-| Visible | menu-bar icon | nothing |
-| Stops | **Quit wuDict** | `make mac-agent-stop`, or logout |
+| | `wuDict.app` | [Homebrew](../running.md#homebrew-services) | [LaunchAgent](../running.md#launchagent) |
+| --- | --- | --- | --- |
+| Installs | from the zip | `brew install wuweidict/tap/wudict` | `make mac-agent-install` |
+| Starts | when you open it | at login, after `brew services start wudict` | at login |
+| Visible | menu-bar icon | menu-bar icon | nothing |
+| Stops | **Quit wuDict** | **Quit wuDict** (until the next login), or `brew services stop wudict` | `make mac-agent-stop`, or logout |
+| Updates | install the new zip | `brew upgrade wudict` | `git pull`, then `make mac-agent-restart` |
 
-Use one or the other.
+Use one of them. A Homebrew installation has no first-launch block from
+Gatekeeper.
 
 ## The binary inside the bundle
 

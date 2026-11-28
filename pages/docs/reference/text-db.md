@@ -120,10 +120,10 @@ or `none`. Reading handles every codec and level.
   headwords. Redirects are resolved during indexing: an alias always
   points at an existing `entry.id`, never at another alias.
 - A headword beginning with **`@`** (`@examples_woman`) is an MDict-style
-  **sub-entry**: a fragment an article pulls in by link, never a word. It stays
-  reachable by exact lookup, is excluded from browsing and wildcard search,
-  and is *not* counted in `meta.entry_count` (`meta.sub_entries` counts them).
-  Exporters should normally skip `w LIKE '@_%'`.
+  **sub-entry**: a fragment an article pulls in by link, never a word. Exact
+  lookup finds it; browsing and wildcard search exclude it.
+  `meta.entry_count` does not count it; `meta.sub_entries` does. Exporters
+  normally skip `w LIKE '@_%'`.
 
 ### The search index
 
@@ -189,9 +189,9 @@ CREATE TABLE resource(name TEXT PRIMARY KEY, mime TEXT, data BLOB);
 ```
 
 - `resource.name` is the name as articles reference it. A name is matched
-  exactly, then case-insensitively, then in both Unicode normalization forms:
-  MDX stores resource names in lower case, loose files keep their spelling, and
-  an article may use either.
+  exactly, then case-insensitively, then in both Unicode normalization forms.
+  The reason: MDX stores resource names in lower case, loose files keep their
+  spelling, and an article may use either.
 - `resource.data` is the file's bytes, not compressed by wudict.
 - `meta.dict_uuid` **must** equal the `dict_uuid` in the `text.db` beside it.
   A mismatched pair is refused.
@@ -254,8 +254,8 @@ them.
 
 ## Compatibility
 
-- Version 1 is every `text.db` written before zstd, and every one written with
-  `COMPRESSION = "deflate"` or `"none"`; wudict versions before zstd open only
+- Version 1 is every `text.db` written before zstd, or with
+  `COMPRESSION = "deflate"` or `"none"`. wudict versions before zstd open only
   version 1. A `text.db` written by an older wudict can also hold an
   `entry_trigram` table and the `meta` keys `has_trigram` and `fold_version`.
   wudict no longer reads them.

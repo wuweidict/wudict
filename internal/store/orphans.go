@@ -120,7 +120,7 @@ func OrphanNamed(folder string, skip func(string) bool) (Orphan, error) {
 	dir := filepath.Join(DefaultDBDir(), folder)
 	owner, hasDB, exists := dirOwner(dir)
 	if !exists || !hasDB {
-		return Orphan{}, fmt.Errorf("%q is not a prepared dictionary", folder)
+		return Orphan{}, fmt.Errorf("%q is not a library folder", folder)
 	}
 	o, ok := orphanOf(Folder{Dir: dir, Source: owner}, skip)
 	if !ok {

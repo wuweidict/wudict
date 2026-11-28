@@ -23,10 +23,18 @@ in `(coll.)`, are ordinary text.
 ## Quotes
 
 A quoted phrase matches its words adjacent and in order; its last word is not
-a prefix. Four pairs of quotes are accepted: `"…"`, `'…'`, `“…”`, `‘…’`. A
-single quote opens a phrase only at the start of a word and closes it only at
-the end of a word, so in `don't cry`, `l'année` and `dogs' lives` it is an
+a prefix. Four pairs of quotes are accepted: `"…"`, `'…'`, `“…”`, `‘…’`.
+
+A single quote opens a phrase only at the start of a word, and closes it only
+at the end of a word. In `don't cry`, `l'année` and `dogs' lives`, it is an
 apostrophe.
+
+On the command line, the shell removes quotes. Put a query that contains
+double quotes inside single quotes:
+
+``` sh
+wudict fts ~/.wudict/db/Oxford '"faux ami" NOT linguistics'
+```
 
 A `*` after the closing quote makes the last word a prefix:
 `"no pun intended"*` also finds *no pun intendedly*.

@@ -77,8 +77,8 @@ single executable with no dependencies.
 
 ## Search
 
-All dictionaries are searched at once, and each dictionary's results are shown
-as soon as it answers.
+wudict searches all dictionaries at once and shows the results of each
+dictionary as soon as they are ready.
 
 | Mode | Matches | Needs |
 | --- | --- | --- |
@@ -103,9 +103,9 @@ languages are installed from <kbd>☰</kbd> → folder summary →
 
 | Platform | |
 | --- | --- |
-| **macOS** | command line, and [wuDict.app](apps/macos.md) with a menu-bar icon |
+| **macOS** | command line, also from [Homebrew](start/install.md#homebrew), and [wuDict.app](apps/macos.md) with a menu-bar icon |
 | **Windows** | command line, and an [installer](apps/windows.md); tray icon |
-| **Linux** | command line, with an optional systemd user unit ([Run at startup](running.md)) |
+| **Linux** | command line, also from [Homebrew](start/install.md#homebrew), with an optional systemd user unit ([Run at startup](running.md)) |
 | **Android** | [app](apps/android.md), with lookup from the text selection and share menus and from reading apps |
 
 ---

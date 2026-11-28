@@ -19,26 +19,24 @@ description: The dictionary formats wudict reads, the files each needs, and how 
 ## Indexing
 
 Every dictionary is searchable as soon as wudict finds it: exact and prefix
-search use the dictionary's own index. wudict then indexes it in the
-background into the library, which is faster, uses less memory, and enables
-_wildcard_ search and the optional _full-text_ search.
-
-- **Lingvo DSL, Babylon, wudict markdown** are indexed when first opened: they
-  have no index of their own.
-- **ZIM** is never indexed automatically. Its own index answers exact and
-  prefix search with little memory, and an indexed copy is several times the
-  size of the file. Index it from the dictionary panel for _wildcard_ or
-  _full-text_ search, or for a media pack.
+search use the dictionary's own index. Then wudict indexes the dictionary into
+the library, in the background. An indexed dictionary is searched faster, uses
+less memory, and has _wildcard_ search and the optional _full-text_ search.
+Lingvo DSL, Babylon and wudict markdown are indexed when first opened. ZIM is
+indexed only on request.
 
 [The library](library.md){ .md-button }
 
 ## wudict markdown
 
-A dictionary as one [Markdown (CommonMark)](https://commonmark.org) file. The first line
-is `# ` which is the title; the second line is `wudict: 1`, which is a marker for a
-wudict dictionary, so other `.md` files in a dictionary folder are ignored. Each
-entry is a `## headword` heading followed by its text; further `##` headings
-directly below it are alternative headwords.
+A wudict markdown file is one dictionary in one
+[Markdown (CommonMark)](https://commonmark.org) file:
+
+- Line 1 is the title, after `# `.
+- Line 2 is `wudict: 1`. It marks the file as a dictionary; wudict ignores the
+  other `.md` files in a dictionary folder.
+- Each entry is a `## headword` heading, followed by its text.
+- More `##` headings directly below a headword are alternative headwords.
 
 ``` markdown
 # My Glossary
@@ -50,7 +48,12 @@ wudict: 1
 The property of an object that depends on the light it reflects.
 ```
 
-`wudict dump -format md` writes any dictionary readable by wudict in this format.
+`wudict dump -format md` writes any dictionary that wudict reads in this
+format:
+
+``` sh title="writes ~/Exports/Oxford.wudict.md, and the resources into ~/Exports/Oxford.wudict.files/"
+wudict dump -format md -o ~/Exports ~/Dictionaries/Oxford.mdx
+```
 
 [Specification](https://github.com/wuweidict/wudict/blob/master/docs/WUDICT-MARKDOWN.md){ .md-button }
 [wudict dump](../reference/cli.md#dump){ .md-button }

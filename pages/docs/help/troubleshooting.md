@@ -21,8 +21,8 @@ wudict list ~/Dictionaries
 ## wudict does not start: DICT_DIR and DB_DIR are the same folder
 
 The library ([`DB_DIR`](../reference/configuration.md#db_dir)) must be a
-different folder from every dictionary folder. Usually only `DICT_DIR` needs
-setting; the library defaults to `~/.wudict/db`.
+different folder from every dictionary folder. Usually, set only `DICT_DIR`:
+the library is then `~/.wudict/db`, or `~/.local/share/wudict/db` on Linux.
 
 ## Port 6888 is in use { #port-taken }
 
@@ -32,7 +32,7 @@ Another program uses the port; startup reports it. Choose another port:
 wudict --port 9090
 ```
 
-``` toml title="~/.wudict/wudict.toml"
+``` toml title="wudict.toml, for every run"
 SERVER_PORT = "9090"
 ```
 
@@ -65,10 +65,11 @@ A `.spx` file in a `res/` folder is not converted: use `.mp3` or `.wav` there.
 
 ## An article is broken, or its buttons do nothing
 
-A dictionary's stylesheet or script is damaged or missing. wudict logs a
-warning when it serves a text resource that contains NUL bytes, with the
-`res/` path that would override it. A ⚠ in the dictionary's result header
-marks a script error.
+A stylesheet or a script of the dictionary is damaged or missing.
+
+- A ⚠ in the result header of the dictionary marks a script error.
+- A text resource with NUL bytes is damaged. wudict logs a warning with the
+  `res/` path that overrides it.
 
 [Resource overrides](../dictionaries/override.md){ .md-button }
 
@@ -133,12 +134,11 @@ FOSS build:
 Google Play build: dictionaries must be imported; see
 [Add dictionaries](../apps/android.md#add-dictionaries).
 
-## The Android app while it is not on screen
+## Indexing does not start while the Android app is in the background
 
-When the app is not visible, the server starts no new indexing and closes the
-dictionaries it can reopen. Indexed dictionaries stay open. Indexing,
-downloads and rebuilds already running continue in a foreground service, with
-a progress notification. See [Android app](../apps/android.md#battery-and-memory).
+While the app is not on screen, the server starts no new indexing. Indexing
+already running continues, with a notification. See
+[Battery and memory](../apps/android.md#battery-and-memory).
 
 ## A change to wudict.toml has no effect
 
@@ -150,11 +150,11 @@ precedence. The setup page and `/api/config` show where each value comes from.
 ## Anything else
 
 Start wudict with `--verbose`: it logs every request, dictionary open, indexing
-step and audio conversion.
+step and audio conversion. To keep the log in a file as well:
 
-``` sh
-wudict --verbose
+``` sh title="macOS and Linux"
+wudict --verbose 2>&1 | tee wudict.log
 ```
 
-[Open an issue](https://github.com/wuweidict/wudict/issues) with that output
-and the output of `wudict --version`.
+[Open an issue](https://github.com/wuweidict/wudict/issues) with that log and
+the output of `wudict --version`.

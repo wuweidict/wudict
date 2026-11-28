@@ -101,7 +101,7 @@ func (r *Registry) Remove(id string, dropPrepared, dropSource bool) (removal, er
 
 	if dropSource && len(sources) == 0 {
 		if !dropPrepared {
-			return rep, fmt.Errorf("%q has no original files - it is the prepared dictionary itself", rep.Name)
+			return rep, fmt.Errorf("%q has no dictionary files - it is the library folder itself", rep.Name)
 		}
 		// "remove this dictionary" on a dictionary that IS the prepared folder:
 		// there is nothing else to remove, so this is that request satisfied,
@@ -109,7 +109,7 @@ func (r *Registry) Remove(id string, dropPrepared, dropSource bool) (removal, er
 		dropSource = false
 	}
 	if dropPrepared && prepared == "" && !dropSource {
-		return rep, fmt.Errorf("%q has nothing prepared to remove", rep.Name)
+		return rep, fmt.Errorf("%q has no library folder to remove", rep.Name)
 	}
 	if dropSource && !dropPrepared {
 		// D24 §4, read in the other direction. Media that is not packed lives
@@ -118,10 +118,10 @@ func (r *Registry) Remove(id string, dropPrepared, dropSource bool) (removal, er
 		packed := prepared != "" && fsx.FileExists(store.MediaDBPath(prepared))
 		if !packed && !e.noPackableMedia() {
 			return rep, fmt.Errorf(
-				"pack media for %q first - its images and audio are still only in the original files", rep.Name)
+				"pack media for %q first - its images and audio are still only in the dictionary files", rep.Name)
 		}
 		if prepared == "" {
-			return rep, fmt.Errorf("%q is not prepared, so deleting its files would delete the dictionary", rep.Name)
+			return rep, fmt.Errorf("%q is not indexed, so deleting its dictionary files would delete the dictionary", rep.Name)
 		}
 	}
 

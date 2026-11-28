@@ -158,7 +158,7 @@ func announceRunning(inst *runningInstance, url string, wantDirs []string, willO
 		if inst.UseCached {
 			state = "in use"
 		}
-		fmt.Fprintf(out, "  library           %s  (%d prepared, %s)\n", inst.LibDir, inst.Prepared, state)
+		fmt.Fprintf(out, "  library           %s  (%d indexed, %s)\n", inst.LibDir, inst.Prepared, state)
 	}
 
 	fmt.Fprintf(out, "\n  !! The options you passed just now were NOT applied. The running\n")

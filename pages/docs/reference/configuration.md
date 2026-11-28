@@ -13,6 +13,21 @@ key in `wudict.toml`. The variable and the key have the same name.
 Highest first: command-line flag, environment variable, `wudict.toml`, built-in
 default. The setup page shows which values a flag or variable overrides.
 
+``` sh title="one setting, three forms"
+wudict --port 9090                # flag, for this run
+SERVER_PORT=9090 wudict           # environment variable, for this run
+                                  # wudict.toml, for every run:  SERVER_PORT = 9090
+```
+
+## Values
+
+- In `wudict.toml`, quotes are optional: `SERVER_PORT = 9090` and
+  `SERVER_PORT = "9090"` are the same.
+- A switch is off with `0`, `false`, `off`, `no` or `n`. Any other value turns
+  it on: `NO_BROWSER = "1"`.
+- A path may start with `~`, also inside quotes: `DICT_DIR = "~/Dictionaries"`.
+- A size has a unit: `512MB`, `1GB`.
+
 ## Config file
 
 wudict reads the first of:
@@ -296,13 +311,15 @@ A bare `deflate` is level 6, and level 1 on Android. zstd has four levels:
 to `zstd-9` are level 6, and `zstd-10` and above are level 10. Levels above 1
 make dictionaries a few per cent smaller and take up to twice as long to index.
 
-The setting applies to dictionaries indexed after the change. A dictionary
-already indexed with another codec keeps working and is shown as
-[outdated](../dictionaries/library.md#outdated-indexes): <kbd>Rebuild</kbd>, or
-`wudict reindex`, converts it. A different level of the same codec is not
-outdated. Reading handles
-every codec and level. A value that is not one of these is reported at start-up
-and on the setup page, and the default applies.
+The setting applies to dictionaries indexed after the change:
+
+- A dictionary already indexed with another codec keeps working and is shown as
+  [outdated](../dictionaries/library.md#outdated-indexes). <kbd>Rebuild</kbd>,
+  or `wudict reindex`, converts it.
+- A different level of the same codec is not outdated. wudict reads every codec
+  and level.
+- An unknown value is reported at startup and on the setup page, and the
+  default applies.
 
 `NO_COMPRESS = "1"` and `--no-compress` are earlier spellings of
 `COMPRESSION = "none"`, and `COMPRESSION = "fast"` and `"small"` are earlier

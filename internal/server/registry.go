@@ -551,7 +551,7 @@ func (e *entry) maybeAutoIndex() {
 			// Once per process, and said out loud: an auto-index is not
 			// retried, so this line is the only account of why a dictionary
 			// stayed unprepared.
-			logx.Warn("could not prepare %s: %v", filepath.Base(e.Path), err)
+			logx.Warn("could not index %s: %v", filepath.Base(e.Path), err)
 		} else {
 			logx.V("auto-index %s: index ready", e.Path)
 		}
@@ -620,7 +620,7 @@ func (e *entry) demandIndex() {
 		if err := e.ensureBaseIndex(nil); err != nil {
 			// Warn, not V: this is the whole reason the dictionary keeps
 			// asking to be tapped, and at V the user never sees it.
-			logx.Warn("could not prepare %s: %v", filepath.Base(e.Path), err)
+			logx.Warn("could not index %s: %v", filepath.Base(e.Path), err)
 			e.demandFail.Store(time.Now().UnixNano())
 			e.demanded.Store(false) // the next demand, after the cooldown, retries
 			return
@@ -1926,7 +1926,7 @@ func (e *entry) reconcile(name string, t store.Target, progress store.Progress) 
 		e.gen.Add(1)
 	}
 	if err != nil {
-		return out, fmt.Errorf("preparing %q: %w", name, err)
+		return out, fmt.Errorf("indexing %q: %w", name, err)
 	}
 	return out, rerr
 }
@@ -1984,7 +1984,7 @@ func (e *entry) setFeatures(want features, progress store.Progress) error {
 		// Its original files are gone. The full-text index is built from the
 		// text and deleted as a file, so it alone can still change (D195 Am. 1).
 		if p, _ := preparedInfo(e.Path); want.Media != p.MediaPaired() {
-			return fmt.Errorf("%q is a prepared dictionary - its original files are gone, so its media cannot be changed", name)
+			return fmt.Errorf("%q has no dictionary files left - only its library folder - so its media cannot be changed", name)
 		}
 		_, err := e.reconcile(name, store.Target{FullText: &want.FullText}, progress)
 		return err

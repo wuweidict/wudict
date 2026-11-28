@@ -12,8 +12,9 @@ Two optional CSS files:
 | `app.css` | wudict's own page: colours, layout |
 | `article.css` | every dictionary article |
 
-They are in the `style/` folder beside the `wudict.toml` in effect, usually
-`~/.wudict/style/`, created on the first save, up to 256 KiB each.
+Each file holds up to 256 KiB. wudict creates them on the first save, in the
+`style/` folder beside the `wudict.toml` in effect: usually `~/.wudict/style/`,
+or `~/.config/wudict/style/` on Linux.
 
 ## Editor
 
@@ -42,8 +43,8 @@ docked at the bottom; the page above previews the CSS as you type.
 | delete a file | <kbd>Clear</kbd>, then <kbd>Save</kbd> |
 | load the page once without either file | open `/?style=off` |
 
-The files can be edited in any text editor; they are served with `no-cache`,
-so a reload applies the change.
+The files can also be edited in a text editor. A reload of the page applies the
+change.
 
 ## App or Article
 
@@ -81,7 +82,7 @@ Two levels deep only: a coloured box inside an entry keeps its colour.
 | Example | Box | For |
 |---|---|---|
 | Sepia | App + Article | warm paper in light mode, page and definitions together |
-| High contrast | App + Article | near-black on a warm off-white, not a blinding `#fff` |
+| High contrast | App + Article | near-black on a warm off-white, in place of pure white `#fff` |
 | True black | App | black chrome for OLED, white text in articles |
 | Warm dark | App | the default dark, warmed |
 | Wider column | App + Article | a wider reading column, and dictionaries that cap their own width |
@@ -108,12 +109,15 @@ html:not([data-dark]){ /* light */ }
 
 In `article.css`: `:host([data-dark]), html[data-dark] { … }`.
 
-In dark mode wudict inverts each article's colours: dictionary stylesheets have
-no dark variant. Write article colours for light mode, and use `[data-dark]` in
-`article.css` only to exempt an element from the inversion. The article tokens
-under `html[data-dark]` in `app.css` are also values before inversion:
-`--wd-article-bg:#fff` gives a near-black article, `--wd-article-fg:#000` white
-text. Hue is preserved.
+In dark mode, wudict inverts the colours of each article, because dictionary
+stylesheets have no dark variant. Hue is preserved.
+
+- Write article colours for light mode.
+- In `article.css`, use `[data-dark]` only to exempt an element from the
+  inversion.
+- The article tokens under `html[data-dark]` in `app.css` are values before
+  the inversion too: `--wd-article-bg:#fff` gives a near-black article,
+  `--wd-article-fg:#000` white text.
 
 ## Compact layout on a phone
 
@@ -171,6 +175,7 @@ styles are added after each dictionary's own CSS, for all dictionaries;
 
 ## If a rule hides the page
 
-Open `http://127.0.0.1:6888/?style=off`: the page loads without either file.
-The editor saves there without previewing; fix the rule and reload without
-`?style=off`.
+1. Open `http://127.0.0.1:6888/?style=off`. The page loads without either
+   file. The editor saves there, without a preview.
+2. Fix the rule and save.
+3. Reload without `?style=off`.

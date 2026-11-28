@@ -26,6 +26,10 @@ the access key ([`AUTH`](configuration.md#auth)): a program sends
 `wudict token` prints. Deleting dictionaries from another host also needs
 [`ALLOW_REMOTE_DELETE`](configuration.md#allow_remote_delete).
 
+``` sh title="from another machine: the key in a header"
+curl -s -H "Authorization: Bearer $WUDICT_KEY" 'http://192.168.1.20:6888/api/library'
+```
+
 CORS (`WEB_ORIGINS`, `BROWSER_EXTENSIONS`) applies only to pages and
 extensions in a browser; other programs send no `Origin` header and are not
 affected by it.
@@ -34,7 +38,7 @@ affected by it.
 
 List the page's origin and restart wudict:
 
-``` toml title="~/.wudict/wudict.toml"
+``` toml title="wudict.toml"
 WEB_ORIGINS = ["http://localhost:3000"]
 ```
 
@@ -91,6 +95,13 @@ GET /api/search?q=flight&mode=prefix&format=clean&n=5
 `begin` lists the dictionaries that will answer, in the user's order. Each
 `hit` carries `i`, its position in `slots`; hits arrive in completion order.
 
+A query with spaces or non-ASCII letters must be URL-encoded. `curl -G
+--data-urlencode` does it:
+
+``` sh
+curl -sN -G 'http://127.0.0.1:6888/api/search' --data-urlencode 'q=faux ami' -d mode=fts
+```
+
 A `hit` may carry one of these instead of results:
 
 | Field | Meaning |
@@ -140,11 +151,12 @@ every second until its `dict` line arrives:
 {"t":"busy","busy":[{"id":"9f3c","name":"wiktionary_es","phase":"unpacking","done":640000000,"total":1164332795}]}
 ```
 
-`phase` is `unpacking` (bytes of text; `total` is an estimate) or `indexing`
-(entries), and is absent when the dictionary does not report one. A DSL,
-Babylon or wudict markdown dictionary is indexed when it is first opened, and
-again after its files change. A `busy` line can name a dictionary whose `dict` line has already arrived: ignore that
-name.
+- `phase` is `unpacking` (bytes of text; `total` is an estimate) or
+  `indexing` (entries). It is absent when the dictionary does not report one.
+- A DSL, Babylon or wudict markdown dictionary is indexed when it is first
+  opened, and again after its files change.
+- A `busy` line can name a dictionary whose `dict` line has already arrived:
+  ignore that name.
 
 ``` sh
 curl -s http://127.0.0.1:6888/api/dicts | jq

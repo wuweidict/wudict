@@ -78,7 +78,9 @@ const (
 
 func usage() string {
 	return fmt.Sprintf(`WuWeiDict %s - dictionary server for the browser
-MDict (.mdx/.mdd) · StarDict (.ifo) · Aard 2 (.slob) · Lingvo DSL (.dsl/.dsl.dz) · Babylon (.bgl) · ZIM (.zim, split .zimaa…) · wudict markdown (.wudict.md) · wudict library (text.db)
+MDict (.mdx/.mdd) · StarDict (.ifo) · Aard 2 (.slob) · Lingvo DSL (.dsl/.dsl.dz)
+Babylon (.bgl) · ZIM (.zim, split .zimaa…) · wudict markdown (.wudict.md)
+wudict library (text.db)
 
 USAGE
   wudict [command] [flags] [args]
@@ -88,6 +90,15 @@ USAGE
   wudict <dictfile>                       Serve the folder of that file and open it
                                           in the browser; this is what opening a
                                           dictionary file with wudict does.
+
+SYNTAX
+  Flags come before the arguments; a flag after one is read as an argument:
+    wudict prefix -n 5 ~/Dictionaries/Oxford.mdx phub     (not: … phub -n 5)
+  A switch is turned off with =false:  -articles=false   (not: -articles false)
+  Quote a path with spaces; inside quotes the shell does not expand ~:
+    wudict info "$HOME/My Dicts/Oxford.mdx"
+  Put a wildcard or resource pattern in single quotes:  'b???d'  '*.ogg'
+  A flag may have one or two dashes: -n 5, --n 5.
 
 COMMANDS
   serve                                   Start the server (the default command)
@@ -201,7 +212,8 @@ COMMANDS
                                           what it would delete.
   reindex [-all] [<name|path>…]           Rebuild outdated indexes: built by an older
                                           version of wudict, from dictionary files
-                                          changed since, or unreadable. Indexes and
+                                          changed since, with another COMPRESSION,
+                                          or unreadable. Indexes and
                                           media pack are kept. Names limit it to those
                                           dictionaries; -all rebuilds current ones
                                           too. A dictionary whose files are gone is
@@ -491,8 +503,8 @@ LIBRARY
   NUL bytes.
 
 CUSTOM STYLES
-  <config folder>/style/app.css      wudict's page
-  <config folder>/style/article.css  every dictionary article
+  <config>/style/app.css             wudict's page
+  <config>/style/article.css         every dictionary article
 
   Custom properties set on :root in app.css also apply to articles:
 
@@ -511,11 +523,14 @@ EXAMPLE wudict.toml
   NO_BROWSER  = "1"
 
 EXAMPLES
-  wudict
-  wudict --dict-dir ~/Books/Dicts --port 9090 --no-browser
-  wudict lookup ~/Dictionaries/Oxford.mdx serendipity
-  wudict ingest -full ~/Dictionaries/Oxford.mdx
-  SERVER_PORT=9000 wudict
+  wudict                                                    serve, open the browser
+  wudict --dict-dir ~/Books/Dicts --port 9090 --no-browser  another folder and port
+  wudict lookup ~/Dictionaries/Oxford.mdx serendipity       one word, one dictionary
+  wudict ingest -full ~/Dictionaries/Oxford.mdx             all indexes, media pack
+  wudict searchall -mode prefix -n 3 serendip               flags before the word
+  wudict wildcard ~/.wudict/db/Oxford 'b???d'               a quoted pattern
+  wudict info "$HOME/My Dicts/Oxford.mdx"                   a path with spaces
+  SERVER_PORT=9000 wudict                                   a setting for one run
 
 MANUAL
   https://wudict.legbehindneck.com
@@ -737,8 +752,22 @@ func cmdInfo(args []string) error {
 	}
 	defer d.Close()
 	m, c := d.Meta(), d.Caps()
-	fmt.Printf("name:        %s\nformat:      %s\npath:        %s\nentries:     %d\ncapabilities: exact=%v prefix=%v fts=%v wildcard=%v\n",
-		m.Name, m.Format, m.Path, m.EntryCount, c.Exact, c.Prefix, c.FTS, c.Wildcard)
+	// The search modes by the names the docs, the API and -mode use
+	// (docs/STYLE.md terms); "none" rather than an empty line.
+	var modes []string
+	for _, mode := range []struct {
+		on   bool
+		name string
+	}{{c.Exact, "exact"}, {c.Prefix, "prefix"}, {c.FTS, "full-text"}, {c.Wildcard, "wildcard"}} {
+		if mode.on {
+			modes = append(modes, mode.name)
+		}
+	}
+	if len(modes) == 0 {
+		modes = []string{"none"}
+	}
+	fmt.Printf("name:        %s\nformat:      %s\npath:        %s\nentries:     %d\nsearch modes: %s\n",
+		m.Name, m.Format, m.Path, m.EntryCount, strings.Join(modes, ", "))
 	if m.IndexLang != "" {
 		// Only when the dictionary DECLARED it. A language derived from the
 		// file name is the search path's fallback, not a fact about the file,
@@ -824,7 +853,7 @@ func aboutLines(format, srcPath, desc string) []string {
 // itself, the .mdd/.files.zip/.idx companions it cannot be read without, and
 // the prepared folder if it has one.
 type dictFile struct {
-	kind string // "original" or "prepared", the words `wudict rm` uses
+	kind string // "dictionary" or "library", the words `wudict rm` uses (docs/STYLE.md terms)
 	path string
 	size int64
 }
@@ -857,26 +886,26 @@ func dictFiles(arg string) []dictFile {
 		// The bundle form is a folder and is reported as one, so its info.txt
 		// and any media.db are counted whether or not they are named here.
 		if strings.EqualFold(filepath.Base(abs), store.TextDBName) {
-			add("prepared", filepath.Dir(abs))
+			add("library", filepath.Dir(abs))
 			return out
 		}
-		add("prepared", abs) // loose <name>.text.db, copied out of its folder
-		add("prepared", store.MediaSibling(abs))
-		add("prepared", store.FullTextSibling(abs))
+		add("library", abs) // loose <name>.text.db, copied out of its folder
+		add("library", store.MediaSibling(abs))
+		add("library", store.FullTextSibling(abs))
 		return out
 	}
 	for _, p := range dict.SourceFiles(abs) {
-		add("original", p)
+		add("dictionary", p)
 	}
 	if dir, ok := store.LookupDir(abs); ok {
-		add("prepared", dir)
+		add("library", dir)
 	}
 	return out
 }
 
 // printDictFiles prints the inventory in `wudict rm`'s vocabulary and order -
-// originals first, prepared last, one line each, then the total - so the two
-// commands describe the same dictionary in the same words.
+// dictionary files first, the library folder last, one line each, then the
+// total - so the two commands describe the same dictionary in the same words.
 func printDictFiles(files []dictFile) {
 	if len(files) == 0 {
 		return
@@ -891,9 +920,9 @@ func printDictFiles(files []dictFile) {
 	fmt.Println("files:")
 	for _, f := range files {
 		total += f.size
-		fmt.Printf("  %-8s  %-*s  %10s\n", f.kind, w, f.path, logx.Size(f.size))
+		fmt.Printf("  %-10s  %-*s  %10s\n", f.kind, w, f.path, logx.Size(f.size))
 	}
-	fmt.Printf("  %-8s  %-*s  %10s\n", "total", w, "", logx.Size(total))
+	fmt.Printf("  %-10s  %-*s  %10s\n", "total", w, "", logx.Size(total))
 }
 
 func cmdQuery(mode string, args []string) error {
@@ -1010,7 +1039,7 @@ func cmdIngest(args []string) error {
 	srcs, origin := fs.Args(), "argument"
 	if len(srcs) == 0 {
 		if *out != "" {
-			return fmt.Errorf("-o needs the one dictionary file to prepare")
+			return fmt.Errorf("-o needs the one dictionary file to index")
 		}
 		if *configPath == "" {
 			*configPath = os.Getenv("CONFIG_PATH")
@@ -1074,7 +1103,7 @@ func cmdIngest(args []string) error {
 	if len(dirs) > 0 {
 		// stderr, as searchall does: once the folders come from a config file
 		// they are not on the command line to be seen
-		fmt.Fprintf(os.Stderr, "preparing %s from %s (%s)\n",
+		fmt.Fprintf(os.Stderr, "indexing %s from %s (%s)\n",
 			logx.Plural(len(found), "dictionary", "dictionaries"), strings.Join(dirs, ", "), origin)
 	}
 	if len(paths) == 0 {
@@ -1123,10 +1152,10 @@ func ingestOne(srcPath, out string, full bool, fullText *bool) error {
 	case res.FullTextRemoved:
 		fmt.Printf("%sfull-text index removed → %s\n", logx.Dict(name), dir)
 	case err == nil:
-		fmt.Printf("%salready prepared in %s - skipped\n", logx.Dict(name), dir)
+		fmt.Printf("%salready indexed in %s - skipped\n", logx.Dict(name), dir)
 	}
 	if err != nil {
-		return fmt.Errorf("preparing %q: %w", name, err)
+		return fmt.Errorf("indexing %q: %w", name, err)
 	}
 	printMedia(name, res)
 	return nil
@@ -1886,7 +1915,7 @@ func printStartup(cfg config.Config, in startupInfo) {
 		fmt.Fprintf(out, "%s%s  (%s)\n", label, root.Path, note)
 	}
 
-	libNote := fmt.Sprintf("%d prepared", in.prepared)
+	libNote := fmt.Sprintf("%d indexed", in.prepared)
 	switch {
 	case in.prepared == 0:
 		libNote = "empty"
@@ -1978,7 +2007,7 @@ func printStartup(cfg config.Config, in startupInfo) {
 	switch {
 	case in.total == 0:
 		if in.prepared > 0 && !cfg.UseCached {
-			fmt.Fprintf(out, "\nopen %s - choose a dictionary folder, or use the %s already prepared\n",
+			fmt.Fprintf(out, "\nopen %s - choose a dictionary folder, or use the %s already indexed\n",
 				in.url, logx.Plural(in.prepared, "dictionary", "dictionaries"))
 		} else {
 			fmt.Fprintf(out, "\nopen %s to choose your dictionary folder\n", in.url)
@@ -2287,7 +2316,7 @@ func cmdClean(args []string) error {
 		if len(leftovers) > 0 {
 			fmt.Println()
 		}
-		fmt.Println("orphans - prepared dictionaries whose source file is gone:")
+		fmt.Println("orphans - library folders whose dictionary files are gone:")
 		for _, o := range orphans {
 			orphanTotal += o.Size
 			fmt.Printf("%s  (%s, %s)\n  source was %s\n", o.Dir, o.Name, logx.Size(o.Size), o.Source)

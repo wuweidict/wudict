@@ -10,8 +10,21 @@ wudict [command] [flags] [args]
 ```
 
 `wudict --help` prints the full reference; `wudict --version` (`-v`) prints the
-version. `--verbose` applies to every command. Flags may be written with one
-or two dashes.
+version. `--verbose` applies to every command.
+
+## Syntax
+
+| Rule | Right | Wrong |
+| --- | --- | --- |
+| Flags come before the arguments. A flag after the first argument is read as an argument, and the command prints its usage. | `wudict lookup -n 5 Oxford.mdx run` | `wudict lookup Oxford.mdx run -n 5` |
+| A flag has one or two dashes. | `-n 5`, `--n 5` | |
+| A switch is turned off with `=false`. | `wudict dump -articles=false …` | `wudict dump -articles false …` |
+| Quote a path with spaces. Inside quotes the shell does not expand `~`: write `$HOME`. | `wudict info "$HOME/My Dicts/Oxford.mdx"` | `wudict info "~/My Dicts/Oxford.mdx"` |
+| Put a wildcard pattern or a resource pattern in single quotes, so that the shell does not expand `*` and `?`. | `wudict wildcard ~/.wudict/db/Oxford 'b???d'` | `wudict wildcard ~/.wudict/db/Oxford b???d` |
+| Flags with no command start the server. | `wudict --port 9090` = `wudict serve --port 9090` | |
+
+Settings such as `--dict-dir` and `DICT_DIR` accept `~` also inside quotes,
+because wudict expands it: `--dict-dir "~/My Dicts"` works.
 
 ## Commands
 
@@ -84,11 +97,13 @@ source, description, and the files with their sizes: the dictionary files and
 the library folder.
 
 ``` text
+search modes: exact, prefix, wildcard
+…
 files:
-  original  ~/Dictionaries/Oxford.mdx    41.2 MB
-  original  ~/Dictionaries/Oxford.mdd   301.7 MB
-  prepared  ~/.wudict/db/Oxford          63.4 MB
-  total                                 406.3 MB
+  dictionary  ~/Dictionaries/Oxford.mdx    41.2 MB
+  dictionary  ~/Dictionaries/Oxford.mdd   301.7 MB
+  library     ~/.wudict/db/Oxford          63.4 MB
+  total                                   406.3 MB
 ```
 
 ## lookup, prefix, fts, wildcard
@@ -106,12 +121,17 @@ wudict wildcard [-n max] <dictfile> <pattern> # headwords that fit <pattern>
 | `-format` | `raw` (default): the dictionary's HTML; `clean`: structure, emphasis and media, without scripts, stylesheets and presentation; `text`: no markup |
 | `-base <url>` | prefix for the `/res/…` references in `clean` output |
 
-`fts` and `wildcard` need an indexed dictionary: pass its library folder.
-`fts` reads the query as the app does
-([Full-text query syntax](fts-syntax.md)), and so does `wildcard`
-([Wildcard syntax](wildcard-syntax.md)). Put a wildcard pattern in single
-quotes, so that the shell does not expand `*` and `?`. The exit status is `1`
-when nothing matches.
+- `fts` and `wildcard` need an indexed dictionary: pass its library folder,
+  e.g. `~/.wudict/db/Oxford` (`~/.local/share/wudict/db/Oxford` on Linux).
+  `wudict info` on the dictionary file prints it.
+- `fts` reads the query as the app does
+  ([Full-text query syntax](fts-syntax.md)), and `wildcard` the pattern
+  ([Wildcard syntax](wildcard-syntax.md)).
+- The exit status is `1` when nothing matches.
+
+``` sh title="a full-text query with a phrase: double quotes inside single quotes"
+wudict fts ~/.wudict/db/Oxford '"sudden fear" OR dread'
+```
 
 ``` sh title="an article as an HTML file whose images load from the server"
 wudict lookup -format clean -base http://127.0.0.1:6888 ~/Dictionaries/Oxford.mdx flight > flight.html
@@ -304,13 +324,14 @@ A flag left out keeps what each dictionary has.
 wudict reindex [-all] [<name|path> …]
 ```
 
-Rebuilds outdated indexes: built by an older version of wudict, from dictionary
-files that changed since, stored with another compression than `COMPRESSION`, or
-unreadable. Each dictionary keeps its indexes and
-media pack. Names limit the rebuild to those dictionaries; `-all` rebuilds
-current ones too. A dictionary whose files are gone is reported and kept. While
-a server uses the library, `reindex` has the server run the rebuild and shows
-its progress.
+Rebuilds the [outdated](../dictionaries/library.md#outdated-indexes) and the
+unreadable indexes. Each dictionary keeps its indexes and media pack.
+
+- Names limit the rebuild to those dictionaries: `wudict reindex Oxford`.
+- `-all` rebuilds the current indexes too.
+- A dictionary whose files are gone is reported and kept.
+- While a server uses the library, the server runs the rebuild, and
+  `reindex` shows its progress.
 
 ## lemmas
 
@@ -360,13 +381,16 @@ wudict clean -f             # delete broken library folders
 wudict clean -f -orphans    # and orphans
 ```
 
-Lists incomplete or unreadable library folders, interrupted indexing, and
-leftovers of an older library layout; `-f` deletes them. Also lists
-[orphans](../dictionaries/library.md#orphans), library folders whose dictionary
-files are gone; `-f -orphans` deletes those too. A dictionary moved within the
-dictionary folders is not an orphan: its library folder is linked to the new
-location. A library folder kept with *dictionary files only* or
-`rm -keep-index` is not listed.
+Lists two kinds of library folder:
+
+- **broken**: incomplete or unreadable, interrupted indexing, or an older
+  library layout. `-f` deletes them.
+- [orphans](../dictionaries/library.md#orphans): their dictionary files are
+  gone. `-f -orphans` deletes them too.
+
+A dictionary moved within the dictionary folders is not an orphan: its library
+folder is linked to the new location. A library folder kept with *dictionary
+files only* or `rm -keep-index` is not listed.
 
 ## rm
 
@@ -406,8 +430,10 @@ into it.
 ## Examples
 
 ``` sh
-wudict --dict-dir ~/Books/Dicts --port 9090 --no-browser
-wudict lookup ~/Dictionaries/Oxford.mdx serendipity
-wudict ingest -full ~/Dictionaries/Oxford.mdx
-SERVER_PORT=9000 wudict
+wudict --dict-dir ~/Books/Dicts --port 9090 --no-browser   # serve another folder on port 9090
+wudict lookup ~/Dictionaries/Oxford.mdx serendipity        # one word, one dictionary
+wudict ingest -full ~/Dictionaries/Oxford.mdx              # all indexes and the media pack
+wudict searchall -mode prefix -n 3 serendip                # flags before the word
+wudict info "$HOME/My Dicts/Oxford.mdx"                    # a path with spaces
+SERVER_PORT=9000 wudict                                    # a setting for one run
 ```

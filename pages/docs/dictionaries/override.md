@@ -31,15 +31,21 @@ res/
 The path below `res/` is the path the article requests: an article that loads
 `js/entry.js` needs `res/js/entry.js`.
 
+To start from the dictionary's own copy, extract it into `res/`, then edit it:
+
+``` sh title="quote paths with spaces"
+wudict res -o "$HOME/.wudict/db/Oxford/res/oxford.css" ~/Dictionaries/Oxford.mdd oxford.css
+```
+
 ## Find the requested path
 
 In the browser's network panel, a resource request reads
 `/res/<dictionary id>/<path>`. `<path>` is the path to use under `res/`; a `404`
 marks a missing resource.
 
-wudict logs a warning when it serves a `.js`, `.css`, `.html`, `.json`, `.xml`,
-`.svg` or `.txt` resource that contains NUL bytes, which these formats cannot
-contain, and names the `res/` path that would override it.
+A `.js`, `.css`, `.html`, `.json`, `.xml`, `.svg` or `.txt` file cannot contain
+NUL bytes. When wudict serves such a resource with NUL bytes, it logs a warning
+with the `res/` path that overrides it.
 
 ## Files beside an MDict dictionary
 
@@ -65,9 +71,8 @@ The order, first match wins:
 3. The `.mdd` files, or the media pack when it is added.
 
 The media pack takes a copy of the files beside the `.mdx` that the articles
-use. A file
-changed beside the `.mdx` after that has no effect until the dictionary is
-rebuilt. Use `res/` for a change that must apply at once.
+use. After that, a file changed beside the `.mdx` has no effect until the
+dictionary is rebuilt. Use `res/` for a change that must apply at once.
 
 ## Serving
 

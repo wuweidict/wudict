@@ -22,8 +22,8 @@ page: when you hover over a word while holding a key, or from the context menu.
   </a>
 </div>
 
-Requires a running wudict server (by default `http://127.0.0.1:6888`, or on
-another computer in your network) and Chrome 116 or Firefox 128 or later.
+Requires Chrome 116 or Firefox 128 or later, and a running wudict server: by
+default `http://127.0.0.1:6888`, or on another computer in your network.
 
 [Run at startup](running.md){ .md-button }
 
@@ -41,12 +41,12 @@ hyphen and suffix forms. Audio plays in the popup. A link in the popup opens
 its target in the wudict page.
 
 A search from the panel, the context menu or the shortcut opens the wudict
-page, with all dictionaries; **Search opens** in the options can choose the
-popup instead. Hover always uses the popup.
+page, with all dictionaries. To show it in the popup instead, set **Search
+opens** in the options. Hover always uses the popup.
 
-Hover lookup can be paused everywhere or on one site: from the panel, the
-icon's context menu, or a keyboard shortcut assigned in the browser's
-extension shortcut settings.
+To pause hover lookup everywhere or on one site, use the panel, the context
+menu of the icon, or a keyboard shortcut set in the browser's extension
+shortcut settings.
 
 ## Options
 
@@ -63,18 +63,16 @@ extension shortcut settings.
 
 **Test connection** checks the base URL.
 
-## How it works
+## Server connection
 
-The popup requests articles in the `clean` format: about half the size of the
-original markup, without stylesheets or scripts. The extension's service worker
-sends the requests, since browsers do not let ordinary web pages call a server
-on your machine, and caches up to 400 answers (8 MB).
-
-The server gives extensions three read-only endpoints: `/api/dicts`,
+The extension uses three read-only endpoints of the server: `/api/dicts`,
 `/api/search` and `/res/`. They need no access key, so the extension also works
 with a server on another computer.
 [`BROWSER_EXTENSIONS`](reference/configuration.md#browser_extensions) limits
 which extensions may call them.
+
+The popup shows articles without the dictionary's stylesheets and scripts. The
+extension keeps up to 400 answers (8 MB) in its cache.
 
 If the popup reports that the server does not answer extensions, the server is
 older than the extension: [update wudict](start/install.md#update).

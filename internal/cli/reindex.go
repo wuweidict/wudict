@@ -83,7 +83,7 @@ func cmdReindex(args []string) error {
 		if current > 0 {
 			fmt.Printf("%s up to date - nothing to rebuild\n", logx.Plural(current, "dictionary is", "dictionaries are"))
 		} else if len(gone) == 0 {
-			fmt.Printf("nothing is prepared in %s\n", store.DefaultDBDir())
+			fmt.Printf("nothing is indexed in %s\n", store.DefaultDBDir())
 		}
 		return nil
 	}
@@ -155,7 +155,7 @@ func resolveFolder(arg string, folders []store.Folder) (store.Folder, error) {
 	if err != nil {
 		return store.Folder{}, err
 	}
-	return store.Folder{}, fmt.Errorf("%q is not prepared - there is nothing to rebuild", name)
+	return store.Folder{}, fmt.Errorf("%q is not indexed - there is nothing to rebuild", name)
 }
 
 // reindexOne rebuilds one folder's text.db with the plan it has, when it is

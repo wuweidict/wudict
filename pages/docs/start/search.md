@@ -172,9 +172,8 @@ of one dictionary, up to 25. <kbd>more…</kbd> in a section header shows up to
 
 ## Headword list
 
-As you type, the matching headwords of all the dictionaries in the search
-show in one list under the search box, and the results change only when you
-select one.
+As you type, a list under the search box shows the matching headwords of all
+dictionaries in the search. The results change only when you select one.
 
 - <kbd>↓</kbd> and <kbd>↑</kbd> move through the list. <kbd>Enter</kbd> looks
   up the highlighted headword. A click or a tap on a headword does the same.
@@ -216,14 +215,14 @@ says so.
 ## Brief and full view
 
 Lingvo DSL dictionaries mark part of an article as **secondary text**: usually
-the examples, often the links to sub-entries. It is hidden when an article
-opens. The button at the right end of a dictionary's header shows it; its icon
-draws the hidden line dotted. Shown, secondary text is grey.
+the examples, often the links to sub-entries. An article opens with it hidden.
+The button at the right end of the dictionary's header shows it. Its icon draws
+the hidden line dotted. Shown, secondary text is grey.
 
 Other dictionaries fold the same kind of text into collapsed blocks, such as
-**More examples**. There the button opens every block of the section, and
-closes them all when none is closed; a block still opens and closes by its own
-title. With the button off, a result opens as its dictionary has it.
+**More examples**. There, the button opens every block of the section. If all
+blocks are open, it closes them. Each block also opens and closes by its own
+title. With the button off, a result opens as the dictionary has it.
 
 - The next result opens the way you left the last one. The choice is stored
   with your other settings, so every browser and the Android app that use the
@@ -264,7 +263,7 @@ title. With the button off, a result opens as its dictionary has it.
 
 Each dictionary row:
 
--   pin: add the dictionary to the pinned ones, after the others. Pinned
+-   pin: add the dictionary to the pinned ones, as the last. Pinned
     dictionaries come first, in your order; all the others follow A–Z.
     Results and the picker follow this order.
 -   to the top (arrow under a bar): make the dictionary the first in the
@@ -320,13 +319,20 @@ wudict wildcard ~/.wudict/db/Oxford 'b???d'
 wudict wildcard ~/.wudict/db/Oxford '*phub*'
 ```
 
-`fts` and `wildcard` need an indexed dictionary: pass its library folder. Put a wildcard query in single quotes, so that the shell does not
-expand `*` and `?`.
-`lookup` and `prefix` work on any dictionary file. `searchall` uses exact mode
-unless `-mode` says otherwise.
+- `lookup` and `prefix` take any dictionary file. `fts` and `wildcard` take
+  the library folder of an indexed dictionary. The file row of the dictionary
+  in the dictionary panel shows that folder: `~/.wudict/db/Oxford`, or
+  `~/.local/share/wudict/db/Oxford` on Linux.
+- Flags come before the dictionary and the word:
+  `wudict prefix -n 5 ~/Dictionaries/Oxford.mdx phubb`. A flag after the word
+  gives a usage error ([Command line](../reference/cli.md)).
+- Put a wildcard pattern in single quotes, so that the shell does not expand
+  `*` and `?`.
+- `searchall` uses exact mode unless `-mode` sets another.
 
-Full-text queries run as in the web UI. The shell removes quotes before wudict
-sees them; wrap the query in single quotes to keep double quotes:
+A full-text query has the same syntax as in the web UI. The shell removes
+quotes before wudict reads the query, so put a query with double quotes inside
+single quotes:
 
 ``` sh
 wudict searchall -mode fts '"faux ami" NOT linguistics'

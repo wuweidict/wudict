@@ -18,9 +18,8 @@ API, and so can your own programs.
 
 ## Resource overrides
 
-A dictionary with a broken stylesheet, script or image can be repaired without
-changing the dictionary file: a file in the dictionary's library folder
-replaces the dictionary's own.
+A file in the library folder of a dictionary replaces the dictionary's own
+stylesheet, script or image. The dictionary files stay as they are.
 
 [Resource overrides](dictionaries/override.md){ .md-button }
 

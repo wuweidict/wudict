@@ -50,38 +50,33 @@ Requires Android 8.0 or later on a 64-bit ARM (`arm64`) device.
 
 ### FOSS build
 
-Copy the dictionary files to *Internal storage → Dictionaries* with a file
-manager, over USB, or with `adb push`. Subfolders are read. Then
-<kbd>☰</kbd> → folder summary → <kbd>Rescan folders</kbd>.
+1. Copy every file of the dictionary to *Internal storage → Dictionaries*: with
+   a file manager, over USB, or with `adb push`. [Formats](../dictionaries/formats.md)
+   lists the files of each format. Subfolders are read.
+2. Click <kbd>☰</kbd> → folder summary → <kbd>Rescan folders</kbd>.
 
-Copy every file of a dictionary:
-
-| Format | Files |
-| --- | --- |
-| MDict | `*.mdx`, and `*.mdd` if present |
-| StarDict | `*.ifo`, `*.idx`, `*.dict` or `*.dict.dz`, `*.syn` if present |
-| Aard 2 | `*.slob` |
-| Lingvo DSL | `*.dsl` or `*.dsl.dz`, and `*.dsl.files.zip` if present |
-| Babylon | `*.bgl` |
-| ZIM | `*.zim`, or every part of a split archive: `*.zimaa`, `*.zimab`, … |
+``` sh title="from a computer, with adb"
+adb push Oxford.mdx Oxford.mdd /sdcard/Dictionaries/
+```
 
 A subfolder named by a language code, such as `es/`, sets the language of the
-dictionaries in it, which lemmatization needs when a dictionary declares none
-([language detection](../reference/configuration.md#lemmatization)).
+dictionaries in it. Lemmatization needs it when a dictionary declares no
+language ([language detection](../reference/configuration.md#lemmatization)).
 
 ### Google Play build
 
 On first start, <kbd>Import dictionaries</kbd> → <kbd>Choose folder</kbd>
-copies a folder's dictionaries into the app, then offers to delete the
-originals. Dictionaries in `Android/data/com.legbehindneck.wudict/files/Dictionaries`
-on a microSD card are read without importing.
+copies the dictionaries of a folder into the app, then offers to delete the
+dictionary files in that folder. Dictionaries in
+`Android/data/com.legbehindneck.wudict/files/Dictionaries` on a microSD card
+are read without an import.
 
 ### Both builds
 
 Share a dictionary file, an archive or a link to wuDict, or open one with
-wuDict: the **Add dictionaries** dialog lists what it contains and installs the
-ones you tick. The setup page's **Add dictionaries** does the same for a file
-or a pasted link.
+wuDict. The **Add dictionaries** dialog lists the dictionaries it contains and
+installs the ones you tick. **Add dictionaries** on the setup page does the same
+for a file or a pasted link.
 
 ## Look up a word from another app
 
@@ -155,12 +150,12 @@ Long-press the app icon → **Settings**.
 | Dictionaries, FOSS build                             | *Internal storage → Dictionaries*             |
 | Imported dictionaries, settings, library, lemma data | `Android/data/com.legbehindneck.wudict/files` |
 
-Uninstalling the app deletes `Android/data/com.legbehindneck.wudict`;
-*Internal storage → Dictionaries* remains. Android 11 and later hide
-`Android/data` from other file managers: reach it over USB (*File transfer*)
-or with `adb pull` and `adb push`. The dictionary panel and Settings cover the
-usual settings, so `wudict.toml` rarely needs editing; all keys are in
-[Configuration](../reference/configuration.md).
+- Uninstalling the app deletes `Android/data/com.legbehindneck.wudict`.
+  *Internal storage → Dictionaries* stays.
+- Android 11 and later hide `Android/data` from other file managers. Reach it
+  over USB (*File transfer*), or with `adb pull` and `adb push`.
+- The dictionary panel and Settings hold the usual settings. The other keys of
+  `wudict.toml` are in [Configuration](../reference/configuration.md).
 
 ## Remove dictionaries
 

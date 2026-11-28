@@ -10,11 +10,15 @@ reach it.
 
 ## Listen on the network
 
-``` toml title="~/.wudict/wudict.toml"
+Set the listen address to `0.0.0.0` in one of two ways, then restart wudict:
+
+``` toml title="wudict.toml"
 SERVER_IP = "0.0.0.0"
 ```
 
-or `wudict --ip 0.0.0.0`. Restart wudict.
+``` sh title="command line"
+wudict --ip 0.0.0.0
+```
 
 ## Access key
 
@@ -28,10 +32,12 @@ read-only endpoints for browser extensions (`/api/dicts`, `/api/search`,
 2.  Open the link once in the browser on the other device. The browser keeps
     the key as a cookie.
 
-A program sends `Authorization: Bearer <key>`. `wudict token -rotate` replaces
-the key; every device then needs the new link. The key is stored in
-`~/.wudict/token`; [`AUTH_TOKEN`](reference/configuration.md#auth_token)
-supplies it from elsewhere.
+- A program sends the key in a header: `Authorization: Bearer <key>`.
+- `wudict token -rotate` replaces the key. Every device then needs the new
+  link.
+- The key is stored in `~/.wudict/token`, or `~/.local/state/wudict/token` on
+  Linux. [`AUTH_TOKEN`](reference/configuration.md#auth_token) supplies it
+  from elsewhere.
 
 !!! warning "AUTH = off"
 
@@ -41,10 +47,10 @@ supplies it from elsewhere.
 
 ## Host names
 
-Requests to an IP address, to `localhost` and to a host name set as
-[`SERVER_IP`](reference/configuration.md#server_ip-and-server_port) are accepted. To reach the server
-through a host name, e.g. behind a reverse proxy, list the name in
-[`TRUSTED_HOSTS`](reference/configuration.md#trusted_hosts):
+wudict accepts requests to an IP address, to `localhost` and to a host name set
+as [`SERVER_IP`](reference/configuration.md#server_ip-and-server_port). To reach
+the server through another host name, e.g. behind a reverse proxy, list the
+name in [`TRUSTED_HOSTS`](reference/configuration.md#trusted_hosts):
 
 ``` toml
 TRUSTED_HOSTS = ["wudict.lan"]
@@ -59,8 +65,9 @@ TRUSTED_HOSTS = ["wudict.lan"]
 
 ## Android
 
-The FOSS build has *Settings → Reachable from other devices (testing only)*. It applies while the app is open on screen and on the network
-it started on, and does not require the access key.
+The FOSS build has *Settings → Reachable from other devices (testing only)*. It
+applies while the app is on screen, on the network it started on. It does not
+require the access key.
 
 ## Browser extension on another device
 

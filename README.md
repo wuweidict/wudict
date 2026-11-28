@@ -1,9 +1,9 @@
-# WuDict - desktop and mobile dictionary app
+# wudict: desktop and mobile dictionary app
 
-WuDict (`wudict`) searches all your local dictionaries at once and shows
-the results in the browser at [localhost:6888](http://localhost:6888). One
-executable, no dependencies; runs on macOS, Linux (including Raspberry Pi),
-Windows and Android.
+wudict searches all your local dictionaries at once and shows the results in
+the browser, at [localhost:6888](http://localhost:6888). It is one executable
+with no dependencies, for macOS, Linux (Raspberry Pi included), Windows and
+Android. Its full name is WuWeiDict.
 
 📖 User Guide: [wuweidict.github.io/wudict](https://wuweidict.github.io/wudict)
 
@@ -15,10 +15,14 @@ Windows and Android.
 
 ## Desktop
 
-1.  Download the binary for your system from
-    [releases](https://github.com/wuweidict/wudict/releases/latest), rename it
-    to `wudict`, make it executable (`chmod +x wudict`) and move it to a folder
-    in `PATH`, e.g. `/usr/local/bin`.
+1.  Install wudict:
+    -   macOS and Linux with [Homebrew](https://brew.sh):
+        `brew install wuweidict/tap/wudict`. To start wudict at login, with a
+        menu-bar icon on macOS: `brew services start wudict`.
+    -   Or download the binary for your system from
+        [releases](https://github.com/wuweidict/wudict/releases/latest), rename it
+        to `wudict`, make it executable (`chmod +x wudict`) and move it to a folder
+        in `PATH`, e.g. `/usr/local/bin`.
     -   Windows: the installer `wudict-windows-x64-setup-<version>.exe`, or
         `wudict-windows-amd64-cgo.exe`.
     -   macOS: `wudict-macos-universal-app-<version>.zip` contains
@@ -30,24 +34,25 @@ Windows and Android.
     sets the folders, and imports dictionaries from a file or a link.
 
 > [!TIP]
-> <sup>If you don't have yet a local dictionary collection you can download some FOSS dictionaries from the [links here](https://legbehindneck.com/wudict/).</sup>
+> No dictionaries yet? Free dictionaries are at [legbehindneck.com/wudict](https://legbehindneck.com/wudict/).
 
 ## Features
-- Formats: MDict, StarDict, Aard2, DSL, Babylon, ZIM, wudict markdown (a plain-text dictionary you can write in a text editor)
-- Instant search across all dictionaries with four modes: prefix, exact, full-text, and [wildcard](https://wudict.legbehindneck.com/reference/wildcard-syntax/) search (`c?t`, `*ology`, `*rain*`)
-- Dictionaries are automatically grouped by language, publisher, direction, or [your own custom groups](https://wudict.legbehindneck.com/dictionaries/groups/).
-- Adjust the font size via the <kbd>☰</kbd> → <kbd><b>+/-</b></kbd> widget
-- [Custom lemmatization](https://wudict.legbehindneck.com/start/search/#inflected-words) (word-form morphology) for 24 languages, configurable via <kbd>☰</kbd> → <kbd>⚙️</kbd> → <kbd>**Lemmatization**</kbd>; English lemmatization comes pre-installed
-- Browse **all headwords** in a dictionary via <kbd>☰</kbd> → <kbd>**Browse**</kbd>
-- Apply custom CSS styles and fonts via the [embedded Styler](https://wudict.legbehindneck.com/dictionaries/styles/#custom-styles): <kbd>☰</kbd> → <kbd>⚙️</kbd> → <kbd>**Custom Style**</kbd>
-- 📱 Double-tap / 💻 double-click any word in a wudict dictionary article to instantly look up its definition
-- 📱 Immersive mode (full screen), with an option to draw content edge-to-edge, including the camera cutout area; enable by long-tapping the wudict icon in the launcher → <kbd>**Settings**</kbd>
-- 📱 Select text in any app and pick → <kbd>wuDict</kbd> from the context menu
-- 📱 Import dictionaries into wudict directly from your file manager: tap a .mdx/.dsl/.bgl/.zim/.slob/.zip/.7z file → <kbd>**Share**</kbd> → <kbd>**wuDict**</kbd>
-- 📱 Long-tap a dictionary download link on any web page (.mdx/.slob/.dsl/.zip/.7z) and pick Share → <kbd>**wuDict**</kbd> to install it locally
-- Install multiple dictionaries via [wudict magic links 🔗](https://legbehindneck.com/wudict/) 
 
-# Supported formats
+- Formats: MDict, StarDict, Aard 2, Lingvo DSL, Babylon, ZIM, and wudict markdown: a dictionary you write in a text editor.
+- One search across all dictionaries, in four modes: exact, prefix, full-text and [wildcard](https://wudict.legbehindneck.com/reference/wildcard-syntax/) (`c?t`, `*ology`, `*rain*`).
+- Dictionary groups by language, language pair, publisher, or [your own groups](https://wudict.legbehindneck.com/dictionaries/groups/).
+- [Lemmatization](https://wudict.legbehindneck.com/start/search/#inflected-words) for 24 languages: *knew* finds **know**. English is built in; install the others from <kbd>☰</kbd> → folder summary → <kbd>Lemmatization…</kbd>.
+- Every headword of a dictionary, A to Z: <kbd>☰</kbd> → folder summary → <kbd>Browse A–Z…</kbd>.
+- Text size: <kbd>☰</kbd> → <kbd>−</kbd> <kbd>+</kbd>.
+- [Custom styles](https://wudict.legbehindneck.com/dictionaries/styles/): your own CSS and fonts, from <kbd>☰</kbd> → folder summary → <kbd>Custom styles…</kbd>.
+- Double-click (📱 double-tap) a word in an article to look it up.
+- 📱 Select text in any app, then choose <kbd>wuDict</kbd> in the text selection menu.
+- 📱 Import a dictionary from the file manager: tap a `.mdx`, `.dsl`, `.bgl`, `.zim`, `.slob`, `.zip` or `.7z` file → <kbd>Share</kbd> → <kbd>wuDict</kbd>.
+- 📱 Import from a web page: long-tap a link to a dictionary file → <kbd>Share</kbd> → <kbd>wuDict</kbd>.
+- 📱 Full screen, edge to edge, the camera cutout included: long-tap the wuDict icon → <kbd>Settings</kbd>.
+- Install several dictionaries at once with [share links](https://wudict.legbehindneck.com/dictionaries/add/#share-links).
+
+## Supported formats
 
 | Format | Files | Notes                                                          |
 |---|---|----------------------------------------------------------------|
@@ -69,10 +74,9 @@ Windows and Android.
 | **wildcard** | headwords that fit a pattern: `?` is one character, `*` any number of characters; `*rain*` finds headwords that contain *rain*; a capital letter or an accent puts the headwords that have it first | headword index |
 | **full-text** | words in the article text, ranked by relevance; phrases, `AND`, `OR`, `NOT`, `NEAR` | full-text index |
 
-Each dictionary's headwords are indexed in the background on its first search.
-The full-text index is added per dictionary in the dictionary panel
-(<kbd>☰</kbd>), or with `wudict ingest -fulltext`. With lemma
-data, an inflected form finds its lemma: *understood* → **understand**.
+On the first search of a dictionary, wudict indexes its headwords in the
+background. To add the full-text index, click its switch in the dictionary
+panel (<kbd>☰</kbd>), or run `wudict ingest -fulltext`.
 
 > [!TIP]
 > - <kbd>/</kbd> focuses the search box
@@ -143,7 +147,7 @@ on dictionaries and tools to read, write and convert data in these formats.
 ### Libraries and components
 
 - **[SQLite](https://sqlite.org/)** and its
-  **[FTS5](https://sqlite.org/fts5.html)** extension — the entire prepared
+  **[FTS5](https://sqlite.org/fts5.html)** extension — the entire
   library: storage, headword index, and full-text search across a hundred
   dictionaries at once. Public domain.
 - **[mattn/go-sqlite3](https://github.com/mattn/go-sqlite3)** — cgo SQLite
@@ -169,9 +173,9 @@ on dictionaries and tools to read, write and convert data in these formats.
 - **[pierrec/lz4](https://github.com/pierrec/lz4)** — LZ4, for MDX blocks.
 - **[ulikunitz/xz](https://github.com/ulikunitz/xz)** — LZMA, for Slob and ZIM
   content.
-- **[aaaton/golem](https://github.com/aaaton/golem)** — English lemmatiser, so
+- **[aaaton/golem](https://github.com/aaaton/golem)** — English lemmatizer, so
   that *understood* finds *understand*.
-- **[golang.org/x/net](https://pkg.go.dev/golang.org/x/net)** — HTML tokeniser,
+- **[golang.org/x/net](https://pkg.go.dev/golang.org/x/net)** — HTML tokenizer,
   used to rewrite article markup and resolve dictionary resources.
 - **[gogpu/systray](https://github.com/gogpu/systray)** and
   **[godbus/dbus](https://github.com/godbus/dbus)** — the tray icon, and its
@@ -200,7 +204,7 @@ Third-party code included in this repository:
 | `internal/speex/clib` (Speex decoder) | [Speex](https://www.speex.org/), © Jean-Marc Valin / Xiph.Org, Analog Devices | BSD-3-Clause |
 | `internal/speex/clib` (`kiss_fft`) | [kissfft](https://github.com/mborgerding/kissfft), © Mark Borgerding | BSD-3-Clause |
 
-Dependencies fetched at build time keep their own licenses; every one of them,
-with its license text, is listed in
+Dependencies fetched at build time keep their own licences; every one of them,
+with its licence text, is listed in
 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) (regenerate with
 `make notices`).

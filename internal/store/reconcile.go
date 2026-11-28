@@ -436,7 +436,7 @@ func OpenSelfPrepared(path, format string, reader func() (dict.Reader, error)) (
 			r, err := reader()
 			if err == nil {
 				name = r.Meta().Name
-				logx.Status("%spreparing search index (%s, first open)…", logx.Dict(name), format)
+				logx.Status("%sindexing headwords (%s, first open)…", logx.Dict(name), format)
 			}
 			return r, err
 		},
@@ -445,7 +445,7 @@ func OpenSelfPrepared(path, format string, reader func() (dict.Reader, error)) (
 	if err != nil {
 		if name != "" {
 			logx.ClearLine()
-			return nil, fmt.Errorf("preparing %q: %w", name, err)
+			return nil, fmt.Errorf("indexing %q: %w", name, err)
 		}
 		return nil, err
 	}

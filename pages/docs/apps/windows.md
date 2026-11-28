@@ -62,19 +62,21 @@ runs without a console and shows a **tray icon**. The log is written to
 
 ## Upgrade
 
-[Download](https://github.com/wuweidict/wudict/releases/latest) and run the latest installer. 
-It keeps the install mode, closes a running
-`wudict.exe`, and does not restart unless asked. Existing dictionary files, `wudict.toml` and the
-library are not changed.
+[Download](https://github.com/wuweidict/wudict/releases/latest) and run the
+latest installer. It keeps the install mode and closes a running `wudict.exe`.
+It starts wudict again only if **Start wuDict now** is selected at the end. The
+dictionary files, `wudict.toml` and the library stay as they are.
 
 ## Silent install
 
+Use the file name of the version you downloaded; 3.7.11 is an example.
+
 ``` pwsh title="all users"
-.\wudict-windows-x64-setup-<version>.exe /ALLUSERS /VERYSILENT /NORESTART
+.\wudict-windows-x64-setup-3.7.11.exe /ALLUSERS /VERYSILENT /NORESTART
 ```
 
 ``` pwsh title="current user"
-.\wudict-windows-x64-setup-<version>.exe /CURRENTUSER /VERYSILENT /NORESTART
+.\wudict-windows-x64-setup-3.7.11.exe /CURRENTUSER /VERYSILENT /NORESTART
 ```
 
 `/ALLUSERS` and `/CURRENTUSER` skip the install mode page. A silent install
@@ -82,10 +84,10 @@ does not start the server.
 
 ## Uninstall
 
-<kbd>Settings</kbd> → <kbd>Apps</kbd> → <kbd>Installed apps</kbd> → <kbd>wuDict</kbd> → <kbd>Uninstall</kbd> removes the program,
-the shortcuts, the `PATH` entry and the *Open with* entries. Dictionary files,
-`%USERPROFILE%\.wudict` (settings and library) and the log remain; delete them
-by hand if you no longer need them.
+*Settings → Apps → Installed apps → wuDict → Uninstall* removes the program,
+the shortcuts, the `PATH` entry and the *Open with* entries. The dictionary
+files, `%USERPROFILE%\.wudict` (settings and library) and the log stay. Delete
+them by hand to remove everything.
 
 ## Next
 

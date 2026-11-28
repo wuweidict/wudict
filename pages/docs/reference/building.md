@@ -6,9 +6,8 @@ description: Build wudict yourself with Go, with or without a C compiler, includ
 # Build from source
 
 Requires [Go](https://go.dev/doc/install). The `-cgo` build also needs a C
-compiler: Xcode Command Line
-Tools on macOS, `build-essential` on Debian and Ubuntu, MSYS2 or MinGW on
-Windows.
+compiler: Xcode Command Line Tools on macOS, `build-essential` on Debian and
+Ubuntu, MSYS2 or MinGW on Windows.
 
 ## go install
 

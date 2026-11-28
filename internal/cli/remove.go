@@ -56,11 +56,11 @@ func cmdRemove(args []string) error {
 	// articles whose images and audio had been deleted.
 	if dropSource && !dropPrepared {
 		if preparedDir == "" {
-			return fmt.Errorf("%q is not prepared, so deleting its files would delete the dictionary", name)
+			return fmt.Errorf("%q is not indexed, so deleting its dictionary files would delete the dictionary", name)
 		}
 		if len(allSources) > 0 && len(dict.CompanionMedia(allSources[0])) > 0 &&
 			!fsx.FileExists(store.MediaDBPath(preparedDir)) {
-			return fmt.Errorf("pack media for %q first (wudict ingest -full) - its images and audio are still only in the original files", name)
+			return fmt.Errorf("pack media for %q first (wudict ingest -full) - its images and audio are still only in the dictionary files", name)
 		}
 	}
 
@@ -73,21 +73,21 @@ func cmdRemove(args []string) error {
 	}
 	if prepared == "" && len(sources) == 0 {
 		if !dropSource {
-			return fmt.Errorf("%q has nothing prepared to remove", name)
+			return fmt.Errorf("%q has no library folder to remove", name)
 		}
-		return fmt.Errorf("%q has no original files to remove", name)
+		return fmt.Errorf("%q has no dictionary files to remove", name)
 	}
 
 	var total int64
 	if prepared != "" {
 		n := store.TreeSize(prepared)
 		total += n
-		fmt.Printf("prepared  %s  (%s)\n", prepared, logx.Size(n))
+		fmt.Printf("%-10s  %s  (%s)\n", "library", prepared, logx.Size(n))
 	}
 	for _, p := range sources {
 		n := store.TreeSize(p)
 		total += n
-		fmt.Printf("original  %s  (%s)\n", p, logx.Size(n))
+		fmt.Printf("%-10s  %s  (%s)\n", "dictionary", p, logx.Size(n))
 	}
 	fmt.Printf("%s - %s total\n", name, logx.Size(total))
 
@@ -151,7 +151,7 @@ func resolveRemoval(arg string) (prepared string, sources []string, name string,
 		for _, e := range hits {
 			names = append(names, e.Dir)
 		}
-		return "", nil, "", fmt.Errorf("%q matches %d prepared dictionaries: %s", arg, len(hits), strings.Join(names, ", "))
+		return "", nil, "", fmt.Errorf("%q matches %d indexed dictionaries: %s", arg, len(hits), strings.Join(names, ", "))
 	}
 	if len(hits) == 1 {
 		e := hits[0]

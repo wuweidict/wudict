@@ -1,12 +1,36 @@
 ---
 title: Run at startup
-description: Start wudict at login - a macOS LaunchAgent, a Linux systemd user unit, or the Windows Startup folder.
+description: Start wudict at login - Homebrew services, a macOS LaunchAgent, a Linux systemd user unit, or the Windows Startup folder.
 ---
 
 # Run at startup
 
-The macOS and Linux setups use `make` targets in a clone of the
-[source repository](https://github.com/wuweidict/wudict).
+The *macOS* and *Linux* tabs use `make` targets in a clone of the
+[source repository](https://github.com/wuweidict/wudict). The *Homebrew*
+tab needs no clone.
+
+=== "Homebrew"
+
+    ## Homebrew services
+
+    For wudict installed with `brew install wuweidict/tap/wudict`:
+
+    | Command | Action |
+    | --- | --- |
+    | `brew services start wudict` | start wudict now and at each login |
+    | `brew services stop wudict` | stop wudict, and do not start it at login |
+    | `brew services restart wudict` | restart wudict, e.g. after `brew upgrade wudict` |
+    | `brew services info wudict` | show the state and the process id |
+
+    On macOS, the menu bar shows the wuDict icon, with the same entries as
+    [wuDict.app](apps/macos.md#menu-bar-icon). **Quit wuDict** stops the
+    server until the next login.
+
+    The log is in the Homebrew folder:
+
+    ``` sh
+    tail -f "$(brew --prefix)/var/log/wudict.log"
+    ```
 
 === "macOS"
 
@@ -25,7 +49,8 @@ The macOS and Linux setups use `make` targets in a clone of the
     [localhost:6888](http://localhost:6888).
 
     [wuDict.app](apps/macos.md) is the alternative that starts when you open
-    it and shows a menu-bar icon. Use one of the two.
+    it and shows a menu-bar icon. Use one of them: the LaunchAgent, the
+    *Homebrew* tab or the app.
 
 === "Linux"
 

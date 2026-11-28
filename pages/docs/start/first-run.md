@@ -16,11 +16,11 @@ wudict
 
 wudict prints the address it listens on, the dictionary folders it reads and
 the config file in effect, then opens the browser at
-[localhost:6888](http://localhost:6888). A binary in the current folder is
-started with `./wudict`.
+[localhost:6888](http://localhost:6888). To start a binary in the current
+folder, type `./wudict`.
 
-The **wudict howto**, a guide built in as a dictionary, is always available:
-search for `wudict` to list its topics.
+The **wudict howto** is a guide built in as a dictionary. Search for `wudict`
+to list its topics.
 
 ## 2. Set the dictionary folders
 
@@ -28,36 +28,47 @@ The default dictionary folder is `~/Dictionaries`, subfolders included. If it
 is missing or empty, the main page shows the howto with a link to the setup
 page, [localhost:6888/setup](http://localhost:6888/setup).
 
-On the setup page, enter the path of a folder with dictionary files (`~` is
-allowed). The page checks the path as you type and shows how many dictionaries
-it contains. <kbd>Use this folder</kbd> saves it to `~/.wudict/wudict.toml`;
-no restart is needed.
+1. On the setup page, enter the path of a folder with dictionary files. `~`
+   is allowed. The page counts the dictionaries in the folder as you type.
+2. Click <kbd>Use this folder</kbd>. wudict saves the folder in the config file
+   and uses it at once, without a restart.
 
-To open the setup page later: <kbd>☰</kbd> → folder summary →
+The config file is `~/.wudict/wudict.toml`, or `~/.config/wudict/wudict.toml`
+on Linux. To open the setup page later: <kbd>☰</kbd> → folder summary →
 <kbd>Edit folders…</kbd>.
 
-The folders can also be set without the setup page:
+To set the folders without the setup page, use one of three forms:
 
 === "Config file"
 
-    ``` toml title="~/.wudict/wudict.toml"
+    ``` toml title="wudict.toml"
     DICT_DIR = ["~/Dictionaries", "/Volumes/Data/Dicts"]
     ```
 
 === "Command line"
 
-    ``` sh title="repeat the flag for more folders"
+    ``` sh title="one flag per folder"
     wudict --dict-dir ~/Dictionaries --dict-dir /Volumes/Data/Dicts
+    ```
+
+    ``` sh title="a path with spaces: quote it"
+    wudict --dict-dir "/Volumes/My Disk/Dictionaries"
     ```
 
 === "Environment variable"
 
-    ``` sh title="separate folders with : (; on Windows)"
+    ``` sh title="macOS and Linux: separate folders with :"
     DICT_DIR="~/Dictionaries:/Volumes/Data/Dicts" wudict
     ```
 
-A command-line flag overrides the environment variable, which overrides
-`wudict.toml`. The setup page shows when a folder list is overridden.
+    ``` cmd title="Windows cmd: separate folders with ;"
+    set DICT_DIR=C:\Dictionaries;D:\Dicts
+    wudict.exe
+    ```
+
+A command-line flag overrides the environment variable, and the environment
+variable overrides `wudict.toml`. The setup page shows when a folder list is
+overridden.
 
 [All settings](../reference/configuration.md){ .md-button }
 
@@ -77,10 +88,9 @@ Each line is one dictionary wudict can read.
 ## Indexing
 
 Exact and prefix search work at once, through each dictionary's own format.
-On the first search, wudict indexes each dictionary's headwords in the
-background, one dictionary at a time, into the library (`~/.wudict/db`).
-Indexed dictionaries are searched faster and use less memory. Search works
-during indexing.
+On the first search, wudict indexes the headwords of each dictionary into the
+library, in the background and one dictionary at a time. Search works during
+indexing. An indexed dictionary is searched faster and uses less memory.
 
 [The library](../dictionaries/library.md){ .md-button }
 

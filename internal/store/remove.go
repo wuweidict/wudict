@@ -64,7 +64,7 @@ func RemovePrepared(dir string) (int64, error) {
 		return 0, err
 	}
 	if !fi.IsDir() {
-		return 0, fmt.Errorf("%s is not a prepared dictionary folder", abs)
+		return 0, fmt.Errorf("%s is not a library folder", abs)
 	}
 
 	n := TreeSize(abs)
