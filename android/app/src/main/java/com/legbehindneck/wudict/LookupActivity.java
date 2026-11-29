@@ -10,7 +10,7 @@
 // app's dictionary button (READER_ACTIONS, Dictan's category). They differ
 // only in where the string comes from; everything after that is the same, and
 // the whole feature reduces to loading `…/?q=<word>` in a WebView, because
-// applyURL() in web/index.html already fills the box and searches. No server
+// applyURL() in web/index.js already fills the box and searches. No server
 // change, no page change, no new permission: D54 holds, the pages never learn
 // that Android exists.
 //

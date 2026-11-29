@@ -7,7 +7,7 @@ package logx
 import "fmt"
 
 // Size is a byte count as people read it: decimal units, as the app's pages
-// (index.html mb, lemmas.html, setup.html) and the platforms' file managers
+// (index.js mb, lemmas.html, setup.html) and the platforms' file managers
 // show them, so one file never reads as two sizes. Under 10 MB keeps one
 // decimal, where a whole number would hide most of the difference.
 func Size(n int64) string {

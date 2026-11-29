@@ -5,7 +5,7 @@
  */
 
 // wudict read-aloud (D148): select text in an article or its headword, tap the
-// speaker, hear it in the system voice. Fetched by index.html on the first
+// speaker, hear it in the system voice. Fetched by index.js (§speak) on the first
 // such selection and never before, so a reader who does not select text pays for
 // nothing but two listeners, and one who switched it off not even those.
 //
@@ -654,7 +654,7 @@ function build() {
   // article; the action happens on click, which is the gesture Safari and
   // Chrome require before they will speak.
   for (const el of [ui, menu]) el.addEventListener("pointerdown", e => e.preventDefault());
-  // Docked, the speaker is a layer Back closes (index.html, LAYERS): the page
+  // Docked, the speaker is a layer Back closes (index.js, LAYERS): the page
   // hears when it comes or goes, from every path that shows or hides it.
   const said = new MutationObserver(() => document.dispatchEvent(new Event("wu:layer")));
   said.observe(ui, { attributes: true, attributeFilter: ["hidden", "class"] });
@@ -1132,7 +1132,7 @@ window.wuSpeak = {
 // Escape: an open menu closes; else the reading ends and the speaker goes,
 // with the mark a tap made - a selection of the reader's own stays selected.
 // True when there was something to put away: the key is then spent, and the
-// page does nothing more with it (index.html escPage).
+// page does nothing more with it (index.js escPage).
 function esc() {
   if (menu && !menu.hidden) { closeMenu(); return true }
   if (!busy && (!ui || ui.hidden)) return false;

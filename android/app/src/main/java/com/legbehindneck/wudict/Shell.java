@@ -72,7 +72,7 @@ final class Shell {
 
     /**
      * A search the page will run on load. `?q=…&mode=…&dict=…` is the SPA's own
-     * deep-link shape (web/index.html, applyURL) - the shell adds no API and the
+     * deep-link shape (web/index.js, applyURL) - the shell adds no API and the
      * page learns nothing about Android (D54).
      *
      * <p>Every component is encoded here, so a caller's text - a selection from
@@ -89,7 +89,7 @@ final class Shell {
 
     /**
      * A random word the page will draw and open on load (D202): `?random=1`,
-     * the SPA's own address for it (web/index.html, applyURL).
+     * the SPA's own address for it (web/index.js, applyURL).
      */
     static String randomUrl(Context c) {
         String k = key(c);

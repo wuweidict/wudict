@@ -70,7 +70,7 @@
 // strictly smaller in text.db than the <font>-and-inline-style form it
 // replaces.
 //
-// Both surfaces invert wholesale in dark mode (index.html .article filter), so
+// Both surfaces invert wholesale in dark mode (index.css .article filter), so
 // there are no dark variants here and there must not be any: a colour defined
 // twice would be inverted twice.
 package artmark
@@ -88,7 +88,7 @@ const Prefix = "wu-"
 const Version = 2
 
 // DefaultCSS is the floor. It is injected verbatim into a JS template literal
-// (index.html ARTCSS), so it must contain no backtick, no ${ and no </. It
+// (index.js ARTCSS), so it must contain no backtick, no ${ and no </. It
 // ships in every page, so it carries no CSS comments: the reasons live here,
 // between the literals, where they cost the reader nothing.
 const DefaultCSS = `

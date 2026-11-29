@@ -199,11 +199,14 @@ func TestIndexTracksTheUserStylesheet(t *testing.T) {
 	if strings.Contains(bare.Body.String(), "{{USERCSS}}") {
 		t.Error("the placeholder survived into the served page")
 	}
-	if strings.Contains(bare.Body.String(), "{{ARTCSS}}") {
-		t.Error("the role stylesheet placeholder survived into the served page")
+	// The role stylesheet travels in the page's script, at the URL the page
+	// names for it.
+	script := get(scriptURL(t, bare.Body.String(), "index.js")[1:]).Body.String()
+	if strings.Contains(script, "{{ARTCSS}}") {
+		t.Error("the role stylesheet placeholder survived into the served script")
 	}
-	if !strings.Contains(bare.Body.String(), ".wu-ex") {
-		t.Error("the role stylesheet did not reach the page")
+	if !strings.Contains(script, ".wu-ex") {
+		t.Error("the role stylesheet did not reach the page's script")
 	}
 
 	if err := os.MkdirAll(dir, 0o755); err != nil {

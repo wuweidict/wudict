@@ -75,6 +75,8 @@ func TestServedAssets(t *testing.T) {
 		kind   assetKind
 	}{
 		{"index.html", indexHTML, htmlAsset},
+		{"index.css", indexCSS, cssAsset},
+		{"index.js", indexJS, jsAsset},
 		{"setup.html", []byte(setupHTML), htmlAsset},
 		{"lemmas.html", lemmasHTML, htmlAsset},
 		{"groups.html", groupsHTML, htmlAsset},
@@ -132,7 +134,7 @@ func TestServedAssets(t *testing.T) {
 	}
 	// The presets are text the user's stylesheet receives, comments and all.
 	for _, keep := range []string{"/* The fit half.", "/* The dictionary author's own colour", "/* The app's own font"} {
-		if !strings.Contains(string(indexHTML), keep) {
+		if !strings.Contains(string(indexJS), keep) {
 			t.Errorf("a Custom styles preset lost its comment %q", keep)
 		}
 	}

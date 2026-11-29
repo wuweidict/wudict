@@ -7,7 +7,7 @@ argument-hint: "[diff|HEAD|<rev>|<branch>|plan] [perf|correctness|ui|all] [nodel
 ## 1. Scope
 - `diff` (default): `git diff --stat` + per-file `git diff`. `<rev>`: `git show --stat <rev>` then per file. `<branch>`: `git log --oneline master..<branch>`, `git diff master...<branch> --stat`.
 - `plan`: review the plan text in the conversation (or the file named) against the code it touches; no diff.
-- Read only the hunks and the functions around them (`grep -n '^func '` / LSP `findReferences` for callers). Never read `internal/server/web/index.html` whole.
+- Read only the hunks and the functions around them (`grep -n '^func '` / LSP `findReferences` for callers). Never read `internal/server/web/index.js` whole: `grep -n '^/\* §'` maps its regions; a change that adds an edge against the tier order (docs/FRONTEND.md) is a finding.
 - "independent" / "delegate": spawn ONE `general-purpose` agent with the scope, the focus and steps 2–4 pasted in; it lacks the session, so give it the D-numbers involved. `nodelegate` or "do NOT delegate": do it inline.
 
 ## 2. Against the decisions (always)

@@ -6,28 +6,96 @@ package server
 
 import (
 	"net/http/httptest"
+	"regexp"
 	"strings"
 	"testing"
 )
 
-// index.html and frame.js are two halves of one protocol, shipped in one
-// binary, and the browser caches them independently - index.html fresh from
-// "/", frame.js for a week. A change to the message between them would break
-// silently, inside iframe-rendered dictionaries only, so the page names each
-// script by a hash of its own bytes and the two can never be a version apart.
+// scriptURL is the /assets/<name>?v=<hash> URL page names; the test fails
+// when it names none.
+func scriptURL(t *testing.T, page, name string) string {
+	t.Helper()
+	u := regexp.MustCompile(`/assets/` + regexp.QuoteMeta(name) + `\?v=[0-9a-f]+`).FindString(page)
+	if u == "" {
+		t.Fatalf("the page names no /assets/%s", name)
+	}
+	return u
+}
+
+// The page's own stylesheet and script are fetched at the URLs it names, by
+// the same route table and gate as every other asset: a page that names a
+// file the server does not hand back is a blank app, so this asks for each
+// one as the browser would and holds it to the bytes the hash was taken of.
+func TestPageAssetsServe(t *testing.T) {
+	s := newTestServer(t)
+	get := func(path string) *httptest.ResponseRecorder {
+		rec := httptest.NewRecorder()
+		s.ServeHTTP(rec, newRequest("GET", path, nil))
+		return rec
+	}
+	page := get("/").Body.String()
+	for _, a := range []struct {
+		name, mime string
+		body       []byte
+	}{
+		{"index.css", "text/css", indexCSS},
+		{"index.js", "application/javascript", indexJSServed},
+		{"pick.js", "application/javascript", pickJS},
+	} {
+		rec := get(scriptURL(t, page, a.name))
+		if rec.Code != 200 {
+			t.Errorf("%s: status %d", a.name, rec.Code)
+			continue
+		}
+		if ct := rec.Header().Get("Content-Type"); !strings.HasPrefix(ct, a.mime) {
+			t.Errorf("%s: Content-Type %q, want %s", a.name, ct, a.mime)
+		}
+		if rec.Body.String() != string(a.body) {
+			t.Errorf("%s: served bytes differ from the ones its hash names", a.name)
+		}
+	}
+	// The page holds no stylesheet of its own, and one inline script only: the
+	// first-paint one (theme, width, bar height), kept short so the page's
+	// code cannot drift back inline (D210).
+	if strings.Contains(page, "<style>") {
+		t.Error("the page holds an inline <style>")
+	}
+	inline := regexp.MustCompile(`(?s)<script>(.*?)</script>`).FindAllStringSubmatch(page, -1)
+	if len(inline) != 1 || len(inline[0][1]) > 512 {
+		t.Errorf("the page holds %d inline scripts; want the one first-paint script, under 512 bytes", len(inline))
+	}
+}
+
+// The page, its stylesheet and script, and the scripts those load are halves
+// of one protocol, shipped in one binary, and the browser caches them
+// independently - index.html fresh from "/", the rest for a week. A change to
+// the messages between them would break silently, so every one is named by a
+// hash of the bytes served, and no two can be a version apart (D210).
 func TestScriptsAreContentAddressed(t *testing.T) {
 	s := newTestServer(t)
 	s.Version = "1.2.3"
 	page, _ := s.pageFor("")
 	pageStr := string(page)
 
-	for name, body := range map[string][]byte{"frame.js": frameJS, "pick.js": pickJS, "speak.js": speakJS} {
-		if want := "/assets/" + name + "?v=" + assetTag(body); !strings.Contains(pageStr, want) {
-			t.Errorf("index.html does not request %s by content hash (%s)", name, want)
+	for _, c := range []struct {
+		from, fromName, name string
+		body                 []byte
+	}{
+		{pageStr, "index.html", "index.css", indexCSS},
+		{pageStr, "index.html", "index.js", indexJSServed},
+		{pageStr, "index.html", "pick.js", pickJS},
+		{string(indexJSServed), "index.js", "frame.js", frameJS},
+		{string(indexJSServed), "index.js", "pick.js", pickJS},
+		{string(indexJSServed), "index.js", "speak.js", speakJS},
+	} {
+		if want := "/assets/" + c.name + "?v=" + assetTag(c.body); !strings.Contains(c.from, want) {
+			t.Errorf("%s does not request %s by content hash (%s)", c.fromName, c.name, want)
 		}
 	}
-	if i := strings.Index(pageStr, "{{"); i >= 0 {
-		t.Errorf("unsubstituted placeholder in the served page: %q", pageStr[i:min(i+24, len(pageStr))])
+	for name, served := range map[string]string{"page": pageStr, "index.js": string(indexJSServed)} {
+		if i := strings.Index(served, "{{"); i >= 0 {
+			t.Errorf("unsubstituted placeholder in the served %s: %q", name, served[i:min(i+24, len(served))])
+		}
 	}
 	// the hash must actually depend on the content
 	if assetTag(frameJS) == assetTag(append(append([]byte{}, frameJS...), '\n')) {
@@ -48,7 +116,8 @@ func TestAssetCacheHeaders(t *testing.T) {
 	if got := get("/").Header().Get("Cache-Control"); got != "no-cache" {
 		t.Errorf(`GET / Cache-Control = %q, want "no-cache" - a stale page would ask for stale scripts`, got)
 	}
-	for _, p := range []string{"/assets/frame.js?v=abc123", "/assets/pick.js?v=abc123", "/assets/speak.js?v=abc123"} {
+	for _, p := range []string{"/assets/index.css?v=abc123", "/assets/index.js?v=abc123",
+		"/assets/frame.js?v=abc123", "/assets/pick.js?v=abc123", "/assets/speak.js?v=abc123"} {
 		rec := get(p)
 		if rec.Code != 200 || rec.Body.Len() == 0 {
 			t.Errorf("GET %s: status %d, %d bytes", p, rec.Code, rec.Body.Len())

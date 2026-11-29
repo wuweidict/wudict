@@ -16,7 +16,7 @@ import "strings"
 //   - a leading "@", or the reader would take a headword like "@home" for an
 //     MDict sub-entry reference (D26), which is decided on the undecoded form.
 //
-// The reader side is parseRef in index.html and frame.js: split at the first
+// The reader side is parseRef in index.js and frame.js: split at the first
 // literal "#", then percent-decode each half, all or nothing.
 
 const hexDigits = "0123456789ABCDEF"

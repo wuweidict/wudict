@@ -1122,7 +1122,7 @@ func entryRef(rest string) string {
 // crossRef reports a link href that is a cross-reference without a lookup
 // scheme (R5.4, R6.9): relative, not rooted (`/…`, a page of the host), not
 // only a fragment or a query, not under `res/` or `assets/`, and naming no
-// file - the rule the clients follow links by (index.html, frame.js) and the
+// file - the rule the clients follow links by (index.js, frame.js) and the
 // server reads them by (dict.IsAssetName). It is written as the lookup link
 // it stands for.
 func crossRef(v string) (string, bool) {

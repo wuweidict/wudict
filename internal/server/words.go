@@ -150,7 +150,7 @@ func parseFavourites(text string) ([]favourite, []facet.Problem) {
 	return out, nil
 }
 
-// sameWord is the page's comparison too (index.html, wordKey): lower-cased,
+// sameWord is the page's comparison too (index.js, wordKey): lower-cased,
 // so a word typed in capitals is the entry already there.
 func sameWord(a, b string) bool { return strings.ToLower(a) == strings.ToLower(b) }
 

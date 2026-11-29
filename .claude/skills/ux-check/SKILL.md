@@ -1,12 +1,13 @@
 ---
 name: ux-check
-description: Measure the wudict UI instead of eyeballing it — deterministic before/after screenshots with a pixel diff, tap-target / contrast / type-size metrics on desktop (Playwright) and on an Android WebView (CDP), and the colour-token contrast test. Use before and after any change to index.html, setup/lemmas/groups/browse pages, speak.js, pick.js or frame.js that affects what the user sees or touches.
+description: Measure the wudict UI instead of eyeballing it — deterministic before/after screenshots with a pixel diff, tap-target / contrast / type-size metrics on desktop (Playwright) and on an Android WebView (CDP), and the colour-token contrast test. Use before and after any change to index.html, index.css, index.js, setup/lemmas/groups/browse pages, speak.js, pick.js or frame.js that affects what the user sees or touches.
 argument-hint: "[snap|diff|metrics|device]"
 ---
 
 Run every measurement against **a server you started**, never the user's: an isolated instance with a scratch config, real dictionary folders read in place, and nothing written to a library —
 `HOME=<scratch>/home AUTO_INDEX=off ./wudict serve --no-browser -port <p> -dict-dir <folder>… -db-dir <scratch>/db`.
 The same instance setup (and the same folders) for the before and the after run, or the diff measures the library, not the change. Stop it and delete the scratch folders afterwards.
+The before run is a tree with no part of the change in it: `git worktree add --detach <scratchpad>/ref <commit>`. A baseline that already holds a defect diffs to zero against it. A CSS change is shot in every state, not only the one it is for: a class rule reaches every element that wears the class (D210 Am. 1).
 
 ## Snapshots and diff
 1. Before touching code: build the current tree to a scratch binary, start it from a fresh home, and in a copy of `snap.js` under `.playwright-mcp/` replace the code line `const origin = ORIGIN, out = OUT;` (the header comment names the same words) → run it with `browser_run_code`, `out = ".playwright-mcp/ux/base/"`. 40 shots: 10 states (empty, results, panel, settings, styler, recall, setup, lemmas, groups, browse) × 1440 px fine pointer / 390 px touch × light / dark.
@@ -19,7 +20,7 @@ The same instance setup (and the same folders) for the before and the after run,
 - Contrast inside articles (dictionary CSS, dark vs light): skill `dict-cli`, `render-probe.js`.
 
 ## Colour tokens
-`TestTokenContrast` (`internal/server`) parses the light and dark token blocks of the embedded `index.html` and holds every text-on-surface pair to its minimum; a new token pair that carries text gets a row there. Yardsticks, not a conformance claim (D107).
+`TestTokenContrast` (`internal/server`) parses the light and dark token blocks of the embedded `index.css` and holds every text-on-surface pair to its minimum; a new token pair that carries text gets a row there. Yardsticks, not a conformance claim (D107).
 
 ## Traps
 - `page.goto` with `?q=` records the word in the server's history unless writes are intercepted (the scripts answer them 204). Never point an ad-hoc script at the user's own server without that: its history is theirs.

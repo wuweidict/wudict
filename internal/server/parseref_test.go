@@ -13,7 +13,7 @@ import (
 	"testing"
 )
 
-// parseRef exists twice, in index.html (main page, Shadow-DOM articles) and in
+// parseRef exists twice, in index.js (main page, Shadow-DOM articles) and in
 // frame.js (sandboxed iframes), and the two must agree. This runs both copies,
 // cut out of the shipped files, against one table under node. Without node on
 // PATH it skips: the table is the contract, node is only the way to run it.
@@ -76,7 +76,7 @@ func TestParseRefBothCopies(t *testing.T) {
 	}
 	in, _ := json.Marshal(hrefs)
 
-	index, err := os.ReadFile("web/index.html")
+	index, err := os.ReadFile("web/index.js")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -85,7 +85,7 @@ func TestParseRefBothCopies(t *testing.T) {
 		t.Fatal(err)
 	}
 	copies := map[string]string{
-		"index.html": cutJS(t, string(index), "const REF_SCHEME=", "\n  return{kind:word?\"lookup\":\"anchor\",word,frag};\n}\n"),
+		"index.js": cutJS(t, string(index), "const REF_SCHEME=", "\n  return{kind:word?\"lookup\":\"anchor\",word,frag};\n}\n"),
 		"frame.js":   cutJS(t, string(frame), "var REF_SCHEME =", "\n\t\treturn { kind: word ? \"lookup\" : \"anchor\", word: word, frag: frag };\n\t}\n"),
 	}
 	for name, js := range copies {

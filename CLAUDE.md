@@ -10,7 +10,7 @@ Every doc below is long; read the section your change touches, never a whole fil
 - `docs/FORMATS.md` — per-format facts + exact reference-code pointers. Read the section for the format you touch, nothing more.
 - `docs/WUDICT-MARKDOWN.md` — normative spec of wudict markdown (reader + writer). Read only when touching that format or its export. `entry://` is the canonical lookup link; `bword://` is a legacy alias: parse, never emit.
 - `docs/STYLE.md` — terms and register for every text a user reads (manual, README, UI, `--help`, howto). Read before writing any of it.
-- `internal/server/web/index.html` is ~390 KB (the page's CSS, markup and main script): locate by `grep -n 'function <name>\|id="<id>"'` and read that range; never read it whole. Go symbols and callers: LSP (gopls) before grep.
+- The page is `internal/server/web/index.html` (markup), `index.css` and `index.js` (~6.5 K lines, D210). `grep -n '^/\* §' internal/server/web/index.js` lists its regions with line numbers: read the region you touch, never the file whole. `docs/FRONTEND.md`: its tiers, seams and rules; read it before adding a region or moving code between regions. Go symbols and callers: LSP (gopls) before grep.
 - `docs/OPEN.md` — researched but **unscheduled** items (O-numbers). Check before proposing morphology, stemming or Unicode-folding work; do not start anything in it without being asked.
 
 **D-, P- and C-numbers** cited throughout the code (`D15`, `docs.local/PERF.md §3.1`,
@@ -27,7 +27,7 @@ This repository is the whole project (`github.com/wuweidict/wudict`); there is n
 - `internal/dict` — core interfaces, format registry, discovery, `Fold`.
 - `internal/format/<fmt>` — mdx, stardict, slob, dsl, bgl, zim, wmd backends.
 - `internal/store` — the prepared SQLite backend: schema, ingest, library folders, media, `Reconcile`.
-- `internal/server` — registry, HTTP API (`web/openapi.yaml`, kept honest by `make api-test`), embedded UI (`web/index.html`, `web/setup.html`, `web/frame.js`).
+- `internal/server` — registry, HTTP API (`web/openapi.yaml`, kept honest by `make api-test`), embedded UI (`web/index.html` with `index.css` and `index.js`, `web/setup.html`, `web/frame.js`).
 - `internal/search` — the per-dictionary query and the streaming fan-out; `internal/ftsq` full-text query plans; `internal/wildcard`.
 - `internal/htmlref` — article HTML: resource-reference rewriting and sanitising. `internal/resource` — resource-name matching inside containers.
 - `internal/basedir` — where the user's files live (`~/.wudict`, or the XDG base dirs on Linux/BSD) and the one-time move between them.

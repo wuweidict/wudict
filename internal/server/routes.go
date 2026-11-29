@@ -44,13 +44,15 @@ var corsAllowed = map[string]bool{
 }
 
 func (s *Server) routes() []route {
-	// Content-addressed: index.html asks for these with ?v=<hash of the file>,
-	// so the URL changes whenever the file does and a week-long cache is safe.
-	// The scripts are embedded in the same binary as index.html and versioned
-	// with it, but the browser caches them SEPARATELY - index.html fresh from
-	// "/", frame.js up to a week stale - so without the hash any change to the
-	// protocol between the two (D41's message names, say) would break silently,
-	// and only for dictionaries rendered in an iframe.
+	// Content-addressed: the page asks for these with ?v=<hash of the bytes
+	// served> - index.html for index.css, index.js and pick.js, index.js for
+	// frame.js and speak.js (D210) - so the URL changes whenever the file does
+	// and a week-long cache is safe. They are embedded in the same binary as
+	// index.html and versioned with it, but the browser caches them SEPARATELY
+	// - index.html fresh from "/", frame.js up to a week stale - so without the
+	// hash any change to the protocol between two of them (D41's message
+	// names, say) would break silently, and only for dictionaries rendered in
+	// an iframe.
 	serveAsset := func(mime string, body []byte) http.HandlerFunc {
 		return func(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("Content-Type", mime)
@@ -184,6 +186,8 @@ func (s *Server) routes() []route {
 		// folder its source sits in (companion.go). A page asset by folder
 		// key; the folder is never the client's to name.
 		{"GET", folderURL, s.handleFolder, "", false},
+		{"GET", "/assets/index.css", serveAsset("text/css; charset=utf-8", indexCSS), "", false},
+		{"GET", "/assets/index.js", serveAsset("application/javascript; charset=utf-8", indexJSServed), "", false},
 		{"GET", "/assets/frame.js", serveAsset("application/javascript; charset=utf-8", frameJS), "", false},
 		{"GET", "/assets/pick.js", serveAsset("application/javascript; charset=utf-8", pickJS), "", false},
 		{"GET", "/assets/speak.js", serveAsset("application/javascript; charset=utf-8", speakJS), "", false},

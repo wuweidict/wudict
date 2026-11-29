@@ -8,7 +8,7 @@ Never run `git commit`, `git add` or `git stash` unless the user explicitly asks
 
 ## Read the change, cheaply
 1. `git status --short`, `git diff --stat`, `git diff --cached --stat`.
-2. `git diff -U0 -- <file>` only for files whose purpose the session did not already establish. Never dump the whole diff of `internal/server/web/index.html`; diff it per hunk range.
+2. `git diff -U0 -- <file>` only for files whose purpose the session did not already establish. Never dump the whole diff of `internal/server/web/index.js` or `index.css`; diff them per hunk range, and name the regions a hunk falls in by the `/* §id` banners above it.
 3. If `docs.local/PHASES.md` exists, its last record (`### ` heading to end of file) usually holds the why: use it instead of re-deriving.
 
 ## Format (the repo's history; match it)

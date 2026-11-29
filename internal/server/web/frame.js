@@ -285,7 +285,7 @@
 			// how every change AFTER that arrives, because a CSS custom
 			// property cannot cross a document boundary. The bound is a
 			// sanity check on an unauthenticated channel, not the app's
-			// range — applyFS in index.html owns that.
+			// range — applyFS in index.js owns that.
 			document.documentElement.style.fontSize =
 				Math.min(64, Math.max(6, +e.data.px || 15)) + "px";
 			// The ResizeObserver on <body> catches this too, but only after
@@ -368,7 +368,7 @@
 		setTimeout(post, 2500);
 	});
 
-	// The reference parser, mirroring parseRef in index.html — keep the two in
+	// The reference parser, mirroring parseRef in index.js — keep the two in
 	// step. `entry://Some Headword#frag` is NOT a URL: "//" promises an
 	// authority, which cannot hold the spaces that headwords are full of, so
 	// this works by string position and never touches URL().
@@ -405,7 +405,7 @@
 		}
 		if (!el) return;
 		// A target folded away in a closed <details> has no place on the page
-		// until the blocks around it are open (index.html foldOpen). A block's
+		// until the blocks around it are open (index.js foldOpen). A block's
 		// own <summary> is not folded.
 		var sum = el.closest ? el.closest("summary") : null;
 		for (var d = el.parentElement; d; d = d.parentElement) {
@@ -537,7 +537,7 @@
 			// fragment link in every srcdoc article. "The browser follows those
 			// natively" is true of an ordinary document and false of this one,
 			// and it is the single entry where this renderer and the shadow-DOM
-			// one genuinely differ, so this list must not mirror index.html's.
+			// one genuinely differ, so this list must not mirror index.js's.
 			//
 			// Propagation is deliberately NOT stopped. Unlike an entry:// link,
 			// this click belongs to the dictionary — Cambridge's English/American
@@ -689,7 +689,7 @@
 	// allowed to ship a form. Space travels too, as a key of its own (below).
 	document.addEventListener("keydown", function (e) {
 		// Ctrl+* switches the brief and full view of the section being read
-		// (index.html fullKey) - the app's chord, so it travels like the others.
+		// (index.js fullKey) - the app's chord, so it travels like the others.
 		if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key === "*") {
 			e.preventDefault();
 			try {

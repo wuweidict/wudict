@@ -225,7 +225,7 @@ func fan(ctx context.Context, openers []Opener, ask func(context.Context, dict.D
 			// long (every dictionary at once) and the slots are few, so by the
 			// time a worker is admitted the request that asked for it may be
 			// minutes dead. The web UI aborts the in-flight fetch on every
-			// keystroke (index.html, searchAC), which makes "the caller has
+			// keystroke (index.js, searchAC), which makes "the caller has
 			// gone" the common case rather than the exceptional one.
 			//
 			// What it costs to miss this is not a wasted CPU slice. open() on a

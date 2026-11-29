@@ -23,7 +23,7 @@ import (
 // file named after it, and the folder's font.ttf and custom.css
 // (dict.CompanionFont, dict.CompanionCSS). The row says where each is
 // served; the page declares the font over every element and links the
-// stylesheets after the dictionary's own (index.html dictSide).
+// stylesheets after the dictionary's own (index.js dictSide).
 //
 // Read from the source folder only, while it is there. Nothing is copied into
 // the library folder, so a file being there is the whole switch: delete it and

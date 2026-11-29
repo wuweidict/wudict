@@ -1,0 +1,1282 @@
+/* ── design tokens ─────────────────────────────────────────────────── */
+:root{
+  --fi:1.618;                     /* φ */
+  --sp-1:.382em; --sp-2:.618em; --sp-3:1em; --sp-4:1.618em; --sp-5:2.618em;
+  /* The same φ progression in the time domain. Geometric rather than linear
+     for a reason that is not decorative: perceived duration grows roughly
+     logarithmically, so equal RATIOS read as equal steps while equal
+     DIFFERENCES do not — which is why f-stops, musical intervals and decibels
+     are all geometric too. One ladder, so a duration is chosen by picking a
+     rung rather than by taste. */
+  --t-1:.236s; --t-2:.382s; --t-3:.618s; --t-4:1s; --t-5:1.618s; --t-6:2.618s;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+  --bg:#fbfaf8; --bg-card:#ffffff; --bg-bar:rgba(251,250,248,.92);
+  --fg:#2b2a28; --fg-soft:#6d6a64; --fg-faint:#a5a19a;
+  --accent:#e08600; --accent-soft:#fff3e0;
+  --link:#5b7a99; --link-hover:#3f5e7d;
+  /* Deleting is the only irreversible thing this app does, so it gets a colour
+     of its own rather than borrowing the error red - and it is a token,
+     because it has to survive the theme swap below like everything else. */
+  --danger:#c0564f; --danger-soft:#fdeceb; --danger-line:#e2aca7;
+  --safe:#3f7a52; --safe-soft:#e9f5ec; --safe-line:#b3d6bd;
+  --line:#e8e4dd; --line-soft:#f1eee8;
+  --hl:#fff0b3; --hl-fg:#5c4a00;
+  --focus:#7aa7d1;
+  --shadow:0 1px 3px rgba(60,50,30,.07),0 4px 14px rgba(60,50,30,.05);
+  /* --barh is the real bar height, measured at runtime (this value is only the
+     pre-script fallback). --stick is where a stuck section header comes to
+     rest; it collapses to 0 when the bar slides away, which is why the two are
+     separate: a scroll correction always ends with the bar back on screen, so
+     it must aim at --barh, never at a --stick that is momentarily 0. */
+  --barh:3.1em;
+  --stick:var(--barh);
+  /* The article surface, as two values rather than two literals in four
+     places. Custom properties are the only thing that crosses `all:initial`
+     into a shadow root, so overriding these once in the user's own app.css
+     recolours every article as well as the page. Iframes cannot inherit
+     them; frameCSS() carries the resolved pair across that boundary. */
+  --wd-article-bg:#fff;
+  --wd-article-fg:#1a1a1a;
+}
+html[data-theme="dark"]{
+  --bg:#191a1c; --bg-card:#212327; --bg-bar:rgba(25,26,28,.92);
+  --fg:#d8d5d0; --fg-soft:#96938d; --fg-faint:#5f5c57;
+  --accent:#e69a33; --accent-soft:#3a2d18;
+  --link:#8fb0cc; --link-hover:#b3cde3;
+  --danger:#e8776f; --danger-soft:#3a1d1a; --danger-line:#7a3b36;
+  --safe:#79c08f; --safe-soft:#1b2f22; --safe-line:#3d6349;
+  --line:#33363b; --line-soft:#2a2c30;
+  --hl:#4a3f10; --hl-fg:#ffe38a;
+  --focus:#5b86ad;
+  --shadow:0 1px 3px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.3);
+}
+@media (prefers-color-scheme: dark){
+  html:not([data-theme]){
+    --bg:#191a1c; --bg-card:#212327; --bg-bar:rgba(25,26,28,.92);
+    --fg:#d8d5d0; --fg-soft:#96938d; --fg-faint:#5f5c57;
+    --accent:#e69a33; --accent-soft:#3a2d18;
+    --link:#8fb0cc; --link-hover:#b3cde3;
+    --danger:#e8776f; --danger-soft:#3a1d1a; --danger-line:#7a3b36;
+    --safe:#79c08f; --safe-soft:#1b2f22; --safe-line:#3d6349;
+    --line:#33363b; --line-soft:#2a2c30;
+    --hl:#4a3f10; --hl-fg:#ffe38a;
+    --focus:#5b86ad;
+    --shadow:0 1px 3px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.3);
+  }
+}
+
+/* ── chrome ────────────────────────────────────────────────────────── */
+*{box-sizing:border-box}
+html{color-scheme:light dark}
+/* --wd-inset-top / --wd-inset-bottom are set by a host that puts the page
+   under the system's own chrome - the Android shell's edge-to-edge mode. They
+   are unset everywhere else, and every rule that reads them falls back to 0px,
+   so a plain browser sees exactly the layout it always did. Only top and
+   bottom: a side inset never reaches the page, because the host keeps landscape
+   cutouts off it. */
+body{margin:0;padding-top:calc(4.236em + var(--wd-inset-top,0px));
+  background:var(--bg);color:var(--fg);
+  font-family:var(--font);line-height:var(--fi)}
+/* ── the content column ─────────────────────────────────────────────
+   One geometry, worn by the toolbar and the results alike, so their edges
+   cannot drift apart: the cards sit φ⁻¹em inside the 800px box (their own
+   gutter), and the toolbar takes the same gutter, so the bar is never wider
+   than the content it heads. */
+.col{width:92%;max-width:800px;margin:0 auto;
+  padding-left:var(--sp-2);padding-right:var(--sp-2);
+  transition:max-width .25s ease} /* on .col so the bar eases with the cards */
+body.wide .col{max-width:min(1280px,96vw)}
+.container{padding-bottom:calc(var(--sp-5) + var(--wd-inset-bottom,0px))}
+
+.bar{position:fixed;top:0;left:0;right:0;z-index:100;background:var(--bg-bar);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  /* no horizontal padding: the bar is full-bleed and the gutter belongs to
+     .col, which the form wears. Two insets would inset the form twice. */
+  border-bottom:1px solid var(--line);padding:var(--sp-1) 0;
+  /* The bar wears the top inset rather than the page doing it: its blurred
+     background then fills the strip behind a camera cutout and the form sits
+     clear below it. And since .bar.hidden translates the element - padding and
+     all - scrolling the bar away really does hand that strip back to the
+     article, with no second rule to keep in step. */
+  padding-top:calc(var(--sp-1) + var(--wd-inset-top,0px));
+  transition:transform .28s ease}
+.bar.hidden{transform:translateY(-100%)}
+/* When the bar slides away, the stuck header takes the space it vacated
+   instead of leaving a hole. Same .28s as the bar, so the two read as one
+   piece of chrome moving rather than two things reacting to each other. */
+body.barhidden{--stick:0px}
+/* geometry comes from .col; this rule only arranges what is inside it */
+.bar form{display:flex;align-items:center;gap:var(--sp-1);flex-wrap:wrap;
+  justify-content:center}
+/* The seam between "what am I searching" and "how am I viewing it". Pushing
+   the view toggles to the right edge anchors both ends of the bar to the
+   content column, so slack is absorbed in the middle instead of shoving the
+   ends outward — a sixth button then costs nothing. Inert at 800px, where the
+   controls already fill the row; it does its work in wide mode and any time a
+   control is removed. Move this class if the button order ever changes. */
+.bar form .tools{margin-left:auto}
+.brand{font-weight:700;color:var(--accent);font-size:15px;letter-spacing:.02em;
+  margin-right:var(--sp-1);user-select:none;white-space:nowrap}
+/* Wordmark: "WuWei" carries the accent, "Dict" recedes to normal weight — one
+   colour, one weight step, no second font. */
+.brand small{font-size:1em;color:var(--fg-soft);font-weight:400}
+/* The geometry lives on .qbox so the glyph can be positioned against the
+   field; the input only fills it. */
+.qbox{position:relative;display:flex;flex:1;min-width:130px;max-width:300px}
+input[type=search]{width:100%;min-width:0;font-size:16px;
+  color:var(--fg);background:var(--bg-card);border:1px solid var(--line);
+  border-radius:8px;padding:.35em .7em .35em 2em;outline:none;appearance:none}
+input[type=search]:focus{border-color:var(--focus);box-shadow:0 0 0 3px color-mix(in srgb,var(--focus) 25%,transparent)}
+/* --fg-soft is 5.4:1 light, 5.1:1 dark; opacity:1 undoes Firefox's own 0.54,
+   so every browser draws the same colour. */
+input[type=search]::placeholder{color:var(--fg-soft);opacity:1}
+/* The placeholders of #q (a query, MODE_HINT) and #panelFind (what to type)
+   are never seen beside typed text, so each must read as "not typed" on its
+   own. Lightness cannot carry that: it is read, so it keeps >= 4.5:1, which
+   leaves it near enough to --fg to pass for it (D172). The shape carries it:
+   the → in front (syncChips for #q, the markup for #panelFind) and a
+   fixed-width face, which is how a manual sets text to type. The styler's
+   stack; .875em because a monospace face looks larger than --font at the
+   same size, and it keeps "→ word for word" inside a narrow field. */
+#q::placeholder,#panelFind::placeholder{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.875em}
+/* ⌕ and spinner share ONE 14px box and crossfade, so going busy is a change
+   of identity in an occupied box rather than an element arriving — the least
+   intrusive transition available, and the only one that costs no layout.
+   At rest the ⌕ also gives the field an identity, which matters most on
+   narrow screens where the wordmark is hidden. */
+.qled{position:absolute;left:.62em;top:50%;margin-top:-7px;width:14px;height:14px;
+  color:var(--fg-faint);pointer-events:none}
+.qled>*{position:absolute;inset:0;width:14px;height:14px;margin:0;
+  transition:opacity var(--t-2) ease}
+/* Peripheral by construction, in all four dimensions that make a spinner shout.
+   SIZE: inset 2px inside the ⌕'s box — 10px, φ⁻¹ of the glyph, with the stroke
+   thinned to match. COLOUR: currentColor, i.e. the SAME --fg-faint the ⌕ is
+   already drawn in, and no visible ring behind the arc — so the morph changes
+   nothing but geometry, and the accent stays reserved for headwords rather
+   than being spent on a non-event. SPEED: see below. */
+/* Explicit box, and margin:0 restated at THIS specificity. The shared .spin
+   below carries margin-right:.4em for its inline uses, and it is declared
+   later with the same specificity as .qled>*, so its margin wins there. With
+   an explicit width that is harmless - over-constrained absolute positioning
+   simply drops `right` - but with width:auto the solver SPENDS the margin:
+   14 − 2 − 2 − 6.4 = 3.6px, a box too small to see. Never size an
+   absolutely positioned box from insets alone when a shared class may put a
+   margin on it.
+   The arc is --fg-soft rather than the ⌕'s --fg-faint on purpose: a 1.5px
+   stroke carries far less ink than the glyph's, so matching its LUMINANCE
+   would not match its presence. One step up is what makes the two read as
+   equally quiet. */
+.qled .spin{top:2px;left:2px;right:auto;bottom:auto;width:10px;height:10px;
+  margin:0;border-width:1.5px;border-color:transparent;
+  border-top-color:var(--fg-soft);animation-duration:var(--t-6);opacity:0}
+.qbox.busy .mag{opacity:0}
+.qbox.busy .spin{opacity:1}
+/* ✕ empties the box: the field's one trailing control, the app's own rather
+   than the browser's, whose cancel button is ~11px at this font size and
+   cannot be given a larger target. Always laid out and only shown while
+   there is text, so typing and clearing are paint changes, never layout; the
+   field keeps the room for it at all times. Shown by the field's own state,
+   so every way a value arrives (typing, a link, Back) shows it with no
+   script, and not on a field still disabled at boot; a sibling selector, as
+   :has() is newer than an Android WebView wudict runs in (Chromium 104).
+   --fg-soft, as every icon control in a result header: --fg-faint is the
+   decorative ⌕'s, and under the 3:1 a control needs (2.6:1 light, 2.4:1
+   dark, measured). On a touch screen the target is
+   44px: as wide as the room the field keeps, and taller than the field - the
+   overflow lands on the bar's own padding, where nothing else is pressed. */
+#q{padding-right:1.9em}
+#q::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.qclr{position:absolute;right:.3em;top:50%;margin-top:-11px;width:22px;height:22px;
+  padding:4px;border:0;background:none;color:var(--fg-soft);cursor:pointer;
+  visibility:hidden;-webkit-tap-highlight-color:transparent}
+.qclr svg{display:block;width:14px;height:14px}
+#q:not(:placeholder-shown):not(:disabled)+.qclr{visibility:visible}
+.qclr:hover{color:var(--fg)}
+.qclr:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:5px}
+@media (pointer:coarse){
+  #q{padding-right:44px}
+  .qclr{right:0;width:44px;height:44px;margin-top:-22px;padding:15px}
+}
+/* The favourite star (words.go, D180 Am. 3): on each article's headword, for
+   that headword in that dictionary - what is starred is what is read, never
+   the text in the box, which in prefix, wildcard and full-text modes is not
+   the word on screen. Trailing, where a right thumb reaches it; outlined
+   until starred. The headword row stays one text run plus a button with no
+   text, so its textContent is still the headword (noteLookup, findPaint). A
+   tap on the headword marks its text and a triple click's selection is cut
+   there (pick.js headUnit, speak.js readHead), so read aloud sits after the
+   word, not after the star; the star opts out of the selection's paint. */
+details.dict>dl>dt{display:flex;align-items:flex-start;gap:var(--sp-1)}
+/* Centred on the headword's FIRST line (a long one wraps): font:inherit makes
+   1em the headword's size, so the line is var(--fi) em; the vertical margins
+   are (line - box)/2 each, which centres the box and, negative, gives back
+   whatever it is taller than the line. */
+.astar{flex:none;--box:24px;width:var(--box);height:var(--box);padding:4px;
+  margin:calc((var(--fi)*1em - var(--box))/2) -4px calc((var(--fi)*1em - var(--box))/2) auto;
+  font:inherit;border:0;background:none;color:var(--fg-soft);cursor:pointer;
+  -webkit-user-select:none;user-select:none;
+  -webkit-tap-highlight-color:transparent}
+.astar svg{display:block;width:16px;height:16px}
+.astar[aria-pressed="true"]{color:var(--accent)}
+.astar[aria-pressed="true"] path{fill:currentColor}
+.astar:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:5px}
+@media (hover:hover){.astar:hover{color:var(--accent)}}
+/* the 44px target without a taller row: the padding is the target, the
+   negative margin gives the height back (as summary .fbtn) */
+@media (pointer:coarse){.astar{--box:44px;padding:14px;margin-right:-14px}}
+/* Under the EMPTY box, on a click or ↓: favourites, then history. Under a box
+   with text: the headwords that match it (D199) - on ↓, or by itself while
+   typing under "Show headwords", the default. An overlay: opening it moves
+   nothing below. */
+#recall{position:absolute;top:calc(100% + 4px);left:0;right:0;min-width:12em;
+  max-height:min(60vh,24em);overflow-y:auto;margin:0;padding:.25em 0;list-style:none;
+  background:var(--bg-card);border:1px solid var(--line);border-radius:8px;
+  box-shadow:0 6px 20px color-mix(in srgb,var(--fg) 16%,transparent);z-index:3;
+  /* a held row is a gesture (long-press forgets it), not a text selection */
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#recall li{padding:.3em .8em;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#recall li.fav::before{content:"★";color:var(--accent);margin-right:.45em;font-size:.85em}
+/* where it was starred, after the word: the row's ellipsis cuts this first */
+#recall .rdict{color:var(--fg-soft);font-size:.8em;margin-left:.6em}
+/* a removed favourite on offer (forgetRow): the row is the Undo target */
+#recall li.undo{color:var(--fg-soft);font-style:italic}
+#recall li.undo::before{content:none}
+#recall li.undo .ulink{color:var(--link);font-style:normal;text-decoration:underline;text-underline-offset:2px}
+/* The history's foot (D209): Clear history, or the Undo of one just pressed.
+   Set off from the words by a rule, at the trailing edge, red only for the
+   deletion. */
+#recall li.hclr,#recall li.hundo{border-top:1px solid var(--line-soft);margin-top:.25em;font-size:.85em}
+#recall li.hclr{color:var(--danger);text-align:right}
+#recall li.hundo{color:var(--fg-soft)}
+#recall li.hundo .ulink{color:var(--link);text-decoration:underline;text-underline-offset:2px}
+/* A row is a fingertip's height on a touch screen (D180 Am. 3): line-height
+   rather than padding, so a row is 44px whatever its font, and the ellipsis
+   still applies (a flex row would lose it). */
+@media (pointer:coarse){#recall li{line-height:44px;padding-top:0;padding-bottom:0}}
+/* the line between the two lists is the first history row's border: a
+   listbox may hold options only */
+#recall li.fav+li:not(.fav){border-top:1px solid var(--line);margin-top:.25em;padding-top:.45em}
+/* …and so is the line before a group of corrections (D206) */
+#recall li.grp{border-top:1px solid var(--line);margin-top:.25em;padding-top:.45em}
+#recall li[aria-selected="true"],#recall li[data-w]:hover{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+/* φ² seconds per revolution is 360°/φ² = 137.5° per second — the GOLDEN ANGLE
+   per second, the divergence angle phyllotaxis advances a sunflower's seeds
+   by. It is also 3.7× slower than the .7s the shared .spin uses elsewhere,
+   which takes it out of the few-hertz band where a repeating motion reliably
+   captures attention and into the register of a clock hand: unmistakably
+   moving, demanding nothing. A fast spinner makes a promise — "wait for me to
+   stop"; this one only reports. */
+@media (prefers-reduced-motion:reduce){.qled .spin{animation:none}}
+select{font-size:13px;color:var(--fg-soft);background:var(--bg-card);
+  border:1px solid var(--line);border-radius:8px;padding:.3em .4em;max-width:180px}
+/* The pill is INERT above 600px: display:contents leaves the field and the two
+   selects as direct flex children of the form, which is the layout the bar has
+   always had, and the chips are simply not rendered. The whole mobile
+   treatment lives in the one media query at the end of this stylesheet — there
+   is no second layout to keep in step, only a second set of rules for the same
+   markup. */
+/* .seg is scoped to the bar here and below: the panel's option rows use the
+   same class for their labelled button groups, and the bar's phone rules
+   (flex:none above all) made "Group by" refuse to shrink — one long row with
+   a sideways scroll on narrow screens, a tidy wrap on wide ones. */
+.pill,.bar .seg{display:contents}
+.chip{display:none}
+.btn{font-size:15px;background:var(--bg-card);color:var(--fg-soft);
+  border:1px solid var(--line);border-radius:8px;padding:.3em .55em;cursor:pointer;line-height:1.2}
+.btn:hover{color:var(--fg);border-color:var(--fg-faint)}
+/* ☰ is drawn 32×29; on a touch screen it is hit at 44: an invisible box
+   around it, into the bar's padding and up to the pill's border, never over
+   the dictionary chip's own target (D180 Am. 3). */
+@media (pointer:coarse){
+  #panelBtn{position:relative}
+  #panelBtn::after{content:"";position:absolute;inset:-9px -7px} /* from the padding box: 44×45 */
+}
+.btn:focus-visible,select:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+
+/* ── results ───────────────────────────────────────────────────────── */
+/* Costs nothing until it has something to say: a line that is empty for
+   almost the whole session must not reserve height above the first result.
+   line-height is φ, so 13px × 1.618 = 21.03px sizes the open state by itself.
+   grid-template-rows 0fr→1fr animates real height with no measurement and no
+   magic number — and the padding sits INSIDE .txt, within the clipped row,
+   so the closed state is 0px and not 0px-plus-padding. Progress does not come
+   through here: "Searching…" is the field's own glyph, so this opens only for
+   statements worth reading. */
+#status{display:grid;grid-template-rows:0fr;color:var(--fg-soft);font-size:13px;
+  opacity:0;transition:grid-template-rows .28s ease,opacity .3s ease}
+#status>.msg{overflow:hidden;min-height:0}
+#status .txt{padding:var(--sp-2) 0}
+#status.show{grid-template-rows:1fr;opacity:1}
+/* A warning that stays until it is dismissed: #status is replaced by the next
+   statement, and a dictionary that cannot be opened at all must not be. */
+.notice{display:flex;gap:var(--sp-2);align-items:flex-start;margin-top:var(--sp-2);
+  padding:var(--sp-2) var(--sp-3);border:1px solid var(--danger-line);border-radius:10px;
+  background:var(--danger-soft);color:var(--fg);font-size:13px}
+.notice[hidden]{display:none}
+.notice .ntxt{flex:1;min-width:0;overflow-wrap:anywhere}
+.notice p{margin:0}
+.notice p+p{margin-top:.3em}
+/* one spinner, two homes: inline in #status, and large in the startup
+   panel below (.empty) while the dictionary list is still arriving */
+.spin{display:inline-block;width:1em;height:1em;border:2px solid var(--line);
+  border-top-color:var(--accent);border-radius:50%;vertical-align:-.15em;
+  animation:spin .7s linear infinite;margin-right:.4em}
+.spin.big{display:block;width:30px;height:30px;border-width:3px;
+  margin:0 auto var(--sp-2)}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* overflow:CLIP, not hidden. Both clip to the border-radius identically, but
+   `hidden` establishes a scroll container — which would silently defeat the
+   sticky summary below, since a sticky element sticks to its nearest scrollport
+   and this one would never scroll. `clip` creates no scrollport, so the summary
+   sticks to the viewport while staying bounded by its own section. */
+details.dict{margin-top:var(--sp-2);background:var(--bg-card);border:1px solid var(--line);
+  border-radius:10px;box-shadow:var(--shadow);overflow:clip;
+  /* so scrollIntoView lands the section below the bar instead of under it,
+     with no arithmetic and no re-derivation when the bar rewraps */
+  scroll-margin-top:var(--barh)}
+/* The section header stays put while you read inside it, so "which dictionary
+   am I looking at" never has to be remembered — or scrolled back for. It is
+   also the collapse control, which now stays within reach of a long article.
+   The horizontal padding is in rem, not em, so shrinking the type below moves
+   only the header's height and never the name's left edge. */
+details.dict>summary{position:sticky;top:var(--stick);z-index:2;
+  background:var(--bg-card);
+  cursor:pointer;padding:var(--sp-1) .62rem;font-weight:600;
+  color:var(--fg-soft);list-style:none;display:flex;align-items:center;gap:var(--sp-1);
+  transition:font-size .16s ease,line-height .16s ease,padding .16s ease,top .28s ease}
+/* Two jobs, two sizes. CLOSED, the header is a row in a list you scan across a
+   hundred dictionaries — it wants presence. OPEN, you are reading the section
+   and it has become a context label you consult occasionally — it wants to get
+   out of the way. `[open]` is a free CSS state, so this needs no sentinel, no
+   observer and no scroll handler, and the resize happens on a click the user
+   made rather than as a surprise in their peripheral vision. ~39px → ~25px. */
+details.dict[open]>summary{font-size:.8125rem;line-height:1.25;
+  padding-top:.25rem;padding-bottom:.25rem}
+details.dict[open]>summary .count{font-size:11px}
+/* On a touch screen the header is also the collapse control a thumb aims at:
+   44px open or closed (D180 Am. 3). The open one's smaller type stays. */
+@media (pointer:coarse){details.dict>summary{min-height:44px;box-sizing:border-box}}
+details.dict>summary::-webkit-details-marker{display:none}
+details.dict>summary::before{content:"›";color:var(--fg-faint);
+  transition:transform .18s ease;font-weight:400}
+details.dict[open]>summary::before{transform:rotate(90deg)}
+details.dict[open]>summary{border-bottom:1px solid var(--line-soft)}
+/* Expand-all can put a hundred dictionaries' articles on screen at once.
+   Articles are built eagerly either way (renderSlot appends them all; the
+   accordion only hides them), so the cost of opening is layout and paint —
+   which this hands back by skipping both for sections nobody has scrolled to.
+   The size hint keeps the scrollbar from jumping as they are rendered. */
+details.dict[open]>dl{content-visibility:auto;contain-intrinsic-size:0 400px}
+summary .count{margin-left:auto;font-weight:400;color:var(--fg-faint);font-size:12px}
+/* The relaxation note (renderSlot, h.rung). A full-text search asks for the
+   words as a phrase first; when no article had them adjacent the server answers
+   a weaker question, and saying so is not an explanation of the machinery but
+   the difference between "this phrase is not in the dictionary" and "here it
+   is" (D102). Accent-coloured because it qualifies the result it precedes. */
+summary .rung{color:var(--accent)}
+/* Walking the matches of the section you are reading (markNav). It lives in
+   the sticky header because that is the only surface still on screen halfway
+   down a 27000px article, and because it moves through exactly what the count
+   beside it is counting. The chevrons carry a ~36px touch target on a 25px row
+   via padding plus a matching negative margin, so the finger gets its target
+   and the header keeps its height; ‹ › rather than words because the row also
+   holds a dictionary name that is allowed to wrap and this must never be what
+   pushes it to a second line. */
+summary .mnav{display:flex;align-items:center;gap:1px;margin-left:auto;font-weight:400}
+summary .mnav~.count{margin-left:var(--sp-1)} /* two auto margins would split the row */
+summary .mnav[hidden]{display:none} /* display:flex above outranks the attribute */
+summary .mbtn{cursor:pointer;color:var(--fg-soft);font-size:16px;line-height:1;
+  padding:9px 7px;margin:-9px 0;border-radius:5px;user-select:none;
+  -webkit-tap-highlight-color:transparent}
+summary .mbtn:hover{color:var(--fg);background:var(--bg)}
+summary .mbtn:active{color:var(--accent)}
+summary .mpos{font-size:11px;color:var(--fg-faint);min-width:2.8em;text-align:center;
+  font-variant-numeric:tabular-nums}
+/* Brief and full view (fullSet): the toggle for Lingvo's secondary zone, DSL
+   [*], which the article carries as wu-sec, and for the <details> blocks of
+   every other format. It sits LAST in the row because
+   that is the one place nothing else moves it - the match walker comes and
+   goes, the count changes width - and the one a right thumb reaches without
+   looking. The glyph is the article in miniature: two sense lines and an
+   indented example between them, dotted while it is hidden, solid while it is
+   shown. Same touch-target trick as the chevrons, grown on a touch screen to
+   the 44px a fingertip needs. */
+summary .fbtn{flex:0 0 auto;display:inline-flex;cursor:pointer;color:var(--fg-soft);
+  padding:9px 7px;margin:-9px -4px -9px 0;border-radius:5px;user-select:none;
+  -webkit-tap-highlight-color:transparent}
+summary .fbtn svg{width:16px;height:16px;display:block}
+summary .fbtn:hover{color:var(--fg);background:var(--bg)}
+summary .fbtn[aria-pressed="true"]{color:var(--accent)}
+summary .fbtn[aria-pressed="true"] .brief,summary .fbtn[aria-pressed="false"] .full{display:none}
+@media (pointer:coarse){summary .fbtn{padding:14px 12px;margin:-14px -8px -14px 0}}
+/* Find in the section you are reading (findOpen, D198). The button is in the
+   header for the reason the match walker is: it is the one surface still on
+   screen halfway down an article, and a control inside the section needs no
+   label saying which section it searches. Only the OPEN section shows it - a
+   closed one has no articles to find in. Pressed, the field takes the place of
+   the name and the count, so the row keeps its one line at any width; the
+   walker and the full-view switch stay where they are. */
+summary .findbtn{flex:0 0 auto;display:none;cursor:pointer;color:var(--fg-soft);
+  padding:9px 7px;margin:-9px 0;border-radius:5px;user-select:none;
+  -webkit-tap-highlight-color:transparent}
+details.dict[open]>summary .findbtn{display:inline-flex}
+summary .findbtn svg{width:16px;height:16px;display:block}
+summary .findbtn:hover{color:var(--fg);background:var(--bg)}
+@media (pointer:coarse){summary .findbtn{padding:14px 10px;margin:-14px 0}}
+details.dict.finding>summary>:is(.dname,.count,.more,.findbtn){display:none}
+summary .find{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:2px;
+  margin:-2px 0;font-weight:400}
+summary .find input{flex:1 1 auto;min-width:0;width:100%;font:inherit;color:var(--fg);
+  background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:1px 6px;outline:0}
+summary .find input:focus{border-color:var(--focus)}
+/* nothing found: said by the field itself, where the eye already is */
+summary .find.none input{color:var(--danger);border-color:var(--danger-line)}
+/* below 16px a touch browser zooms the page into a focused field */
+@media (pointer:coarse){summary .find input{font-size:16px}}
+/* a dictionary's own script threw; the article is intact but inert */
+summary .jserr{margin-left:6px;font-weight:400;color:var(--accent);font-size:12px;cursor:help}
+/* A deferred dictionary's hint (renderSlot, h.deferred). Link-coloured because
+   it is an offer rather than a status, not underlined because the target is the
+   whole summary and not these two words, and never wrapped: it sits opposite a
+   dictionary name that already wraps, and a two-line hint beside a three-line
+   name is a broken layout. */
+summary .count.hint{color:var(--link);white-space:nowrap}
+summary .more{font-weight:400;font-size:12px;color:var(--link);cursor:pointer;
+  text-decoration:underline;text-underline-offset:2px;margin-left:var(--sp-2)}
+summary .upgrade{font-weight:400;font-size:12px;color:var(--link);cursor:pointer;
+  text-decoration:underline;text-underline-offset:2px;margin-left:auto}
+/* The dictionaries this mode could not search, as one line instead of one
+   section each (renderSlot, h.skipped). The offer inside is per dictionary
+   because that is the unit the user acts on; the count outside is what they
+   need to read. */
+details.noindex>summary{font-weight:400;color:var(--fg-faint)}
+.noidx{padding:var(--sp-1) .62rem var(--sp-2)}
+.noidx>div{display:flex;align-items:baseline;gap:var(--sp-1);font-size:12px;
+  color:var(--fg-soft);padding:.15rem 0}
+.noidx .upgrade{font-size:12px;color:var(--link);cursor:pointer;
+  text-decoration:underline;text-underline-offset:2px;margin-left:auto;white-space:nowrap}
+dl{margin:0;padding:var(--sp-1) var(--sp-2) var(--sp-2)}
+dt{font-size:1.272em;font-weight:700;color:var(--accent);word-break:break-word;
+  margin-top:var(--sp-2)}
+dt:first-child{margin-top:var(--sp-1)}
+dd{margin:var(--sp-1) 0 0 0}
+
+/* article sandbox host: dictionary CSS lives inside the shadow root and
+   cannot touch the chrome; in dark mode the whole article is inverted
+   Dark-Reader style (media flipped back inside the shadow root) */
+.article{display:block;border-radius:8px;
+  background:var(--wd-article-bg,#fff);color:var(--wd-article-fg,#1a1a1a);
+  padding:var(--sp-1) var(--sp-2);overflow-x:auto;overflow-y:hidden}
+html[data-theme="dark"] .article:not(iframe),
+html:not([data-theme]) .article.autodark:not(iframe){
+  filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.92)}
+iframe.article{width:100%;border:0;display:block;background:var(--wd-article-bg,#fff);border-radius:8px;
+  padding:0;overflow:hidden}
+
+/* Under the results, not in the status line: the scope describes what is on
+   screen, so it must live and die with it rather than fade on a timer. */
+.scopenote{margin-top:var(--sp-2);padding:var(--sp-1) .62rem;font-size:12px;
+  color:var(--fg-faint);text-align:center}
+.scopenote .widen{color:var(--link);cursor:pointer;text-decoration:underline;
+  text-underline-offset:2px}
+.scopenote .widen:hover{color:var(--link-hover)}
+/* 44px tall on a touch screen without moving the line: the padding is the
+   target, the negative margin gives the height back */
+@media (pointer:coarse){.scopenote .widen{display:inline-block;padding:15px 4px;margin:-15px -4px}}
+/* Same voice as .scopenote, but above the results: it says what was actually
+   searched for, and that has to be read BEFORE the articles it explains. */
+.morphnote{margin-top:0;margin-bottom:var(--sp-1)}
+.empty{padding-top:var(--sp-5);text-align:center;color:var(--fg-faint)}
+.empty .similar{color:var(--fg-soft)}
+.simw{all:unset;color:var(--link);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.simw:hover{color:var(--link-hover)}
+.simw:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+@media (pointer:coarse){.simw{display:inline-block;padding:13px 4px;margin:-13px -4px}}
+/* The one line above the wudict howto while it is all there is (welcome). */
+#welcome{margin:.6em 0;padding:.55em .8em;border:1px solid var(--line);border-radius:6px;
+  background:var(--accent-soft);color:var(--fg)}
+#welcome a{color:var(--link);font-weight:600}
+.empty svg path{fill:var(--line)}
+/* The random word (D202): one line in the empty page. The word is the
+   content and the one thing in the reading colour; the die and the
+   dictionary's name speak in the faint voice of .empty. Aligned at the
+   start, not centred: the die keeps its place from one word to the next, so
+   a thumb that rerolls does not have to chase it. */
+#rand{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:.15em .5em;
+  padding-top:var(--sp-5);color:var(--fg-faint)}
+#rand .rword{color:var(--fg);font-size:1.25em;font-weight:500;text-decoration:none}
+#rand .rdict{color:inherit;font-size:.9em;text-decoration:none}
+#rand .rdie,#rand .rclose{display:inline-flex;padding:.4em;margin:0;border:0;border-radius:6px;
+  background:none;color:inherit;font:inherit;cursor:pointer}
+/* The off switch at the far end of the line: as far from the die, the
+   control a thumb presses again and again, as the line allows. */
+#rand .rclose{margin-left:auto;position:relative}
+/* 44×45 to a finger, grown inwards only: the line's end is the page's
+   gutter, and nothing near it takes a tap */
+#rand .rclose::after{content:"";position:absolute;inset:-7px 0 -7px -13px}
+/* pointers only: a touch leaves :hover set, and the die would stay lit */
+@media (hover:hover){
+  #rand .rword:hover,#rand .rdict:hover{text-decoration:underline;text-underline-offset:3px}
+  #rand .rdict:hover{color:var(--link)}
+  #rand .rdie:hover,#rand .rclose:hover{color:var(--accent)}
+}
+#rand .rdie svg,#rand .rclose svg{width:1.15em;height:1.15em;display:block}
+#rand[aria-busy="true"] .rdie{opacity:.5}
+/* The line once switched off: "Random word off · Undo" in its place, and
+   the way back to the switch under it. Instructions to read, so in the soft
+   voice, not the faint one. */
+#rand.off{padding-left:.4em;color:var(--fg-soft)}
+#rand .rundo{padding:.4em 0;margin:0;border:0;background:none;font:inherit;cursor:pointer;
+  color:var(--link);text-decoration:underline;text-underline-offset:2px}
+#rand .rtip{flex-basis:100%;font-size:.85em;line-height:1.9}
+/* one height for a word and for the cog alone, which has no line of text */
+#rand kbd{display:inline-flex;align-items:center;gap:.25em;height:1.75em;box-sizing:border-box;padding:0 .35em;
+  border:1px solid var(--line);border-radius:4px;font:inherit;color:var(--fg-soft)}
+#rand kbd svg{width:1em;height:1em}
+#recall li.rnd{display:flex;align-items:center;gap:.45em;color:var(--fg-soft);font-style:italic;
+  border-top:1px solid var(--line);margin-top:.25em;padding-top:.45em}
+#recall li.rnd svg{width:.95em;height:.95em;flex:none}
+/* the search bar is inert until at least one dictionary is usable */
+input:disabled,select:disabled{opacity:.55;cursor:not-allowed}
+
+/* ── custom styles editor ────────────────────────────────────────────
+   A docked sheet, not a modal, and with no backdrop: the whole point is to
+   watch an article reflow while you type. The panel that would otherwise
+   host this is min(420px,92vw) — on a phone it covers precisely the thing
+   being tuned. The page below stays live and keeps its scroll position; the
+   matching padding on <body> keeps the last result reachable above it. */
+html{--styler-h:min(45vh,420px)}
+#styler{position:fixed;left:0;right:0;bottom:0;z-index:210;display:none;
+  height:var(--styler-h);flex-direction:column;
+  background:var(--bg);border-top:1px solid var(--line);box-shadow:var(--shadow);
+  padding:var(--sp-2) var(--sp-3);
+  padding-bottom:calc(var(--sp-2) + var(--wd-inset-bottom,0px))}
+#styler.show{display:flex}
+body.styling{padding-bottom:var(--styler-h)}
+/* One row, at every width. nowrap is load-bearing and not a preference:
+   flex decides WRAPPING from an item's hypothetical size and only then
+   shrinks what is on the line, so a <select> sized by its longest option
+   jumps to a second row before it is ever asked to give width back, leaving
+   ✕ alone under Save. With nowrap the menu is asked first,
+   and it is the only item that can answer: basis 0 means it takes free space
+   rather than claiming its content width, and the cap keeps it from sprawling
+   on a desktop. */
+#styler .row{display:flex;align-items:center;gap:.4em;flex-wrap:nowrap}
+#styler .grow{flex:1 1 auto;min-width:0}
+/* ...and nowrap alone only converts a second row into an overflow: the row
+   still needs somewhere for the excess to GO, in a stated order. Shrink weight
+   is the shrink factor times the BASE size, so a flex-basis of 0 absorbs
+   nothing however large its factor, and the line would run off the screen -
+   taking with it the item at its end, the one that closes the sheet.
+   So: ✕ and its neighbours stay rigid, because a button labelled "S..." is
+   not a button; the menu gives up its width first, from a real basis, down to
+   a floor you can still see and tap; only then do the tabs ellipsize. Flex
+   shrinks every eligible item AT ONCE and in proportion, so "only then" has
+   to be bought: at an equal factor the tabs would give up their last
+   half-pixel to a menu with 50px still to give, and half a pixel is a whole
+   "Arti...".
+   A hundredth of a factor puts that share below the pixel grid, and once the
+   menu freezes at its floor the tabs are the only items left unfrozen and
+   take the whole remainder however small their factor is.
+   The width this has to survive is not ours to choose - Android scales WebView
+   text by the system font-size setting, so the same phone hands this row a
+   third less room for a reader who asked for large text. */
+#styler .btn{flex:0 0 auto}
+#styler .tab{flex:0 .01 auto;min-width:0;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis}
+#stylerPreset{flex:5 20 9em;min-width:2.6em;max-width:14em}
+/* Two tabs over one textarea: the split is the whole teaching device, so the
+   selected one is stated in colour AND in aria-selected, not by position. */
+#styler .tab{font:inherit;font-size:12px;line-height:1.2;padding:.34em .7em;
+  color:var(--fg-soft);background:var(--bg-card);border:1px solid var(--line);
+  border-radius:8px;cursor:pointer}
+#styler .tab:hover{color:var(--fg);border-color:var(--fg-faint)}
+#styler .tab[aria-selected="true"]{color:var(--fg);border-color:var(--accent);
+  background:var(--accent-soft)}
+/* One glyph, two questions. Faint: this box holds something - readable while
+   looking at the other tab, without which "do I have custom styles?" can only
+   be answered by clicking both. Accent: and it is not saved yet, which is why
+   it also shows on a box someone has just emptied. The colour is never the
+   only carrier: the tab's title says it in words. */
+#styler .tab[data-has="1"]::after{content:"•";margin-left:.35em;color:var(--fg-faint)}
+#styler .tab[data-dirty="1"]::after{content:"•";margin-left:.35em;color:var(--accent)}
+#styler .tab:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+#styler .btn{font-size:13px}
+#stylerCSS{flex:1 1 auto;min-height:0;width:100%;margin-top:.5em;resize:none;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:12.5px;line-height:1.5;tab-size:2;padding:.5em .6em;
+  color:var(--fg);background:var(--bg-card);
+  border:1px solid var(--line);border-radius:8px}
+#stylerCSS:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+/* One line, never two: it is a location and a footnote, and it must not
+   steal height from the editor on a phone. */
+/* Two lines at most, and it may wrap: it carries the way back out of a bad
+   rule, and an instruction truncated to an ellipsis is not an instruction. */
+#stylerNote{margin-top:.4em;font-size:11px;line-height:1.4;color:var(--fg-faint);
+  max-height:2.8em;overflow:hidden}
+#stylerNote .p{cursor:pointer}
+#stylerNote .p:hover{color:var(--fg-soft)}
+/* The files pane occupies exactly the textarea's box, so switching tabs does
+   not resize the sheet under the reader's thumb. */
+#stylerFiles{flex:1 1 auto;min-height:0;width:100%;margin-top:.5em;overflow:auto;
+  background:var(--bg-card);border:1px solid var(--line);border-radius:8px}
+#stylerFiles .empty{padding:1.2em .8em;text-align:center;color:var(--fg-faint);
+  font-size:12px;line-height:1.5}
+#stylerFiles .f{display:flex;align-items:center;gap:.6em;padding:.4em .6em;
+  border-bottom:1px solid var(--line)}
+#stylerFiles .f:last-child{border-bottom:0}
+/* A fixed box whatever the image's shape: a column of thumbnails that each
+   set their own height is a list nobody can scan. */
+#stylerFiles .th{flex:0 0 auto;width:2.4em;height:2.4em;border-radius:5px;
+  object-fit:cover;background:var(--bg);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;
+  font-size:9px;letter-spacing:.02em;color:var(--fg-faint);overflow:hidden}
+#stylerFiles .fname{flex:1 1 auto;min-width:0;cursor:pointer}
+#stylerFiles .fname b{display:block;font-weight:500;font-size:12.5px;color:var(--fg);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#stylerFiles .fname s{display:block;text-decoration:none;font-size:11px;color:var(--fg-faint)}
+#stylerFiles .fname:hover b{color:var(--accent)}
+#stylerFiles .btn{flex:0 0 auto;font-size:12px;padding:.25em .55em}
+
+/* ── dictionaries panel ────────────────────────────────────────────── */
+/* The scrim: a plain dark tint first, for a WebView without color-mix()
+   (Chromium < 111, which drops the second declaration and keeps the first). */
+#panel{position:fixed;inset:0;z-index:200;display:none;background:rgba(0,0,0,.28);background:color-mix(in srgb,var(--fg) 24%,transparent)}
+#panel.show{display:block}
+/* A modal owns the wheel. Open, the page behind it is inert — its links are
+   under a scrim, a click there closes the panel — so it must not keep its
+   scrollbar: two parallel bars, and a wheel over the scrim moving a page
+   nobody can read. One visible thing to scroll, one scrollbar. Locked
+   on the root, not body: the root is the viewport's scroller. The scroll
+   offset survives untouched — overflow:hidden keeps scrollTop, it only refuses
+   input.
+   Removing a classic scrollbar widens the viewport, and everything laid out
+   against it would slide sideways by the bar's width. So the width the bar
+   took (--wd-sbw, measured by showPanel just before the lock) is handed back
+   as padding to the two boxes sized by the viewport: body for the flow, .bar
+   for the fixed toolbar. Not scrollbar-gutter:stable — that holds the strip
+   open as dead space beside the drawer, and on every page too short to scroll.
+   The scrim, being inset:0, covers the strip the bar occupied. With
+   overlay scrollbars (macOS default, Android, iOS) the measure is 0 and
+   nothing moves. The styler is deliberately not here: it is a docked sheet
+   whose purpose is scrolling the article it restyles. */
+html:has(#panel.show){overflow:hidden}
+html:has(#panel.show) body,
+html:has(#panel.show) .bar{padding-right:var(--wd-sbw,0px)}
+.panel-card{position:absolute;top:0;right:0;bottom:0;width:min(420px,92vw);
+  background:var(--bg);border-left:1px solid var(--line);box-shadow:var(--shadow);
+  padding:0 var(--sp-3);
+  /* position:fixed;inset:0 under it, so this card is the one element that
+     spans both insets by itself — but only the TOP inset is here. The card
+     does not scroll (.panel-scroll does), and a bottom pad on a box that does
+     not scroll would hold the gap open above the nav bar instead of letting the
+     last card slide out from under it. */
+  padding-top:var(--wd-inset-top,0px);
+  display:flex;flex-direction:column;overflow:hidden}
+/* One scroll container inside a fixed head, rather than a sticky head inside a
+   scrolling card (D143). That is what frees top:0 of the scroller for the
+   master switch below: two rows that must stay put, done by ordinary layout —
+   no measured offset, no second stacking context, nothing to keep in sync.
+   min-height:0 is not optional: a flex child's default min-height:auto refuses
+   to shrink below its content, and the card would grow instead of scrolling. */
+/* contain: reaching either end of the list stops there — no rubber-band
+   handoff to the (locked) page, no pull-to-refresh on touch. */
+.panel-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  padding-bottom:calc(var(--sp-3) + var(--wd-inset-bottom,0px))}
+.panel-card h2{margin:0 0 var(--sp-2);font-size:16px;color:var(--fg);
+  display:flex;align-items:center}
+.panel-card h2 .headacts{display:flex;gap:var(--sp-1);margin-left:auto;padding-left:var(--sp-2)}
+/* The one item in the head row that may give: at 320px the title, Settings
+   and ◐ ✕ barely fit, and the controls are the part that must stay whole. */
+.panel-card h2 .ttl{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* the theme button only exists here on narrow screens, where the bar has no
+   room for it; see the responsive block */
+#panelTheme{display:none}
+/* Identity, the text size above 600px, the way to Settings, the close button
+   and the dictionary filter, and nothing else (D143 Am. 1, D209 Am. 1). With 55 dictionaries the ✕ must not be somewhere
+   up the page, so this row never scrolls. Nothing that spends disk or starts
+   work on the server belongs in it: top-right is the most-clicked real estate
+   in the panel (D31). The filter only hides cards in this page. */
+.panel-head{flex:none;background:var(--bg);padding:var(--sp-3) 0 0}
+/* Finding one dictionary among a hundred. In the row that never scrolls, so
+   the field stays where it was typed into while the list under it shrinks.
+   Same field as the search box: the global input[type=search] rule and its ⌕
+   in the left padding; the ✕ at the trailing edge is the browser's own. */
+.pfrow{display:flex;gap:var(--sp-1);margin:0 0 var(--sp-2)}
+.pfind{position:relative;display:flex;flex:1;min-width:0}
+.pfind svg{position:absolute;left:.62em;top:50%;margin-top:-7px;width:14px;height:14px;
+  color:var(--fg-faint);pointer-events:none}
+/* The head row's own button shape (.fs), at the field's full height. */
+#azBtn{flex:none;font:inherit;font-size:12px;padding:0 .7em;cursor:pointer;
+  color:var(--fg-soft);background:var(--bg-card);border:1px solid var(--line);border-radius:8px;
+  transition:color var(--t-1),border-color var(--t-1)}
+#azBtn:hover,#azBtn[aria-expanded=true]{color:var(--fg);border-color:var(--accent)}
+#azBtn:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+/* Unpinning everything loses an order the user made, and asks first - in
+   place, under the button, the way Remove… asks on its card. Amber and not
+   the removal's hazard stripes: the order can be made again, the files that
+   Remove… deletes cannot, and a warning that looks like that one for less
+   would teach readers to stop reading it. */
+.azq{font-size:12px;color:var(--fg-soft);line-height:1.6;margin:0 0 var(--sp-2);
+  border:1px solid var(--accent);border-radius:8px;padding:.5em .6em;background:var(--accent-soft)}
+.azq b{color:var(--fg)}
+.azgo{display:inline-block;font:inherit;font-size:10.5px;font-weight:600;cursor:pointer;
+  border:1px solid var(--accent);border-radius:99px;padding:.1em .6em;margin:.35em .3em .1em 0;
+  color:#1f1a12;background:var(--accent)}
+.azgo:hover{filter:brightness(1.08)}
+/* ▲ ▼ and the drag handle place a card against neighbours in the WHOLE list,
+   which a filtered list does not show, so they leave. To-top and the pin keep
+   meaning the same thing. */
+#panelList.filtered .ord [data-mv=up],#panelList.filtered .ord [data-mv=down],
+#panelList.filtered .grip{display:none}
+/* Between the pinned dictionaries and the rest, which are always A–Z (D166).
+   Shown only when both sides of it are. */
+#panelList .pdiv{display:flex;align-items:center;gap:var(--sp-2);margin:var(--sp-2) 0;
+  color:var(--fg-faint);font-size:11px;letter-spacing:.05em}
+#panelList .pdiv::before,#panelList .pdiv::after{content:"";flex:1;border-top:1px solid var(--line)}
+#panelList .pdiv[hidden]{display:none}
+#panelList .nofind{margin:var(--sp-2);color:var(--fg-faint);font-size:12px}
+/* The master switch sits in the same right-hand column as the per-card ones,
+   so the column reads as one control surface instead of a stray toggle
+   (right padding = card padding + its 1px border). It sits DIRECTLY above
+   the first card with nothing of another domain in between (D143): alignment
+   across an interruption is a far weaker cue than adjacency. Sticky at the
+   top of the scroller, so adjacency and persistence stop competing — the cards
+   pass underneath the control that scopes them, which is why the background
+   must be opaque. */
+.allrow{position:sticky;top:0;z-index:1;background:var(--bg);
+  display:flex;align-items:center;gap:.35em;
+  padding:var(--sp-1) calc(var(--sp-2) + 1px) var(--sp-1) var(--sp-2);
+  border-bottom:1px solid var(--line);margin-bottom:var(--sp-1)}
+.allrow label{flex:1;color:var(--fg-soft);font-size:12px;cursor:pointer;user-select:none}
+.en:indeterminate{background:var(--accent)}
+.en:indeterminate::after{transform:translateX(7px);width:14px;border-radius:3px}
+.pd{border:1px solid var(--line);border-radius:8px;background:var(--bg-card);
+  padding:var(--sp-1) var(--sp-2);margin-bottom:var(--sp-1);font-size:13px}
+.pd.dragging{opacity:.45}
+.pd.drop-before{box-shadow:0 -2px 0 var(--accent)}
+.pd.drop-after{box-shadow:0 2px 0 var(--accent)}
+.pd.off{opacity:.5}
+.pd .hd{display:flex;align-items:center;gap:.35em}
+.pd .grip{cursor:grab;color:var(--fg-faint);user-select:none;font-size:14px;
+  line-height:1;letter-spacing:-.15em;padding-right:.15em}
+.pd .grip:active{cursor:grabbing}
+/* The title is a control (see the panel's click handler), so it has to look
+   like one on the way to being pressed rather than only after. flex:1 serves
+   the layout and doubles as a generous target. */
+.pd b{color:var(--fg);font-size:14px;word-break:break-word;flex:1;cursor:pointer}
+.pd b:hover{color:var(--link);text-decoration:underline;text-underline-offset:2px}
+.pd b:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:3px}
+.pd .ord{display:flex;gap:.1em;margin-left:auto}
+.pd .ord button{background:none;border:0;color:var(--fg-faint);cursor:pointer;
+  font-size:12px;line-height:1;padding:.15em .2em;border-radius:4px}
+.pd .ord button:hover{color:var(--fg);background:var(--line-soft)}
+.pd .ord button:disabled{opacity:.3;cursor:default;background:none}
+.pd .ord svg{width:14px;height:14px;display:block}
+.pd .ord .pin path{fill:none;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}
+.pd .ord .pin[aria-pressed=true]{color:var(--accent)}
+.pd .ord .pin[aria-pressed=true] .head{fill:currentColor}
+/* HTML drag and drop does not start from a touch, so on a touch screen the
+   handle would be a promise nothing keeps; ▲ ▼ order the pinned there. The
+   move buttons grow to a thumb's size without growing the row: the padding
+   is the target, the negative margin gives the height back. */
+@media (pointer:coarse){
+  .pd .grip{display:none}
+  .pd .ord button{min-width:34px;padding:11px 6px;margin:-11px 0}
+}
+.en{appearance:none;width:32px;height:18px;border-radius:9px;background:var(--line);
+  position:relative;cursor:pointer;flex:none;transition:background .15s}
+.en:checked{background:var(--accent)}
+.en::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;
+  border-radius:50%;background:#fff;transition:transform .15s}
+.en:checked::after{transform:translateX(14px)}
+/* partial: knob centred on a half-tinted track — readable as "some", never
+   mistaken for the full-accent "all" */
+.en:indeterminate{background:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.en:indeterminate::after{transform:translateX(7px)}
+.en:disabled{opacity:.4;cursor:default}
+.en:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.pd .meta{color:var(--fg-faint);font-size:11.5px;margin:.15em 0 .3em}
+.pd .feat{display:inline-block;border:1px solid var(--line);border-radius:99px;
+  padding:.05em .55em;margin:.15em .25em .15em 0;font-size:10.5px;color:var(--fg-faint);
+  cursor:pointer;user-select:none;transition:color .12s,border-color .12s,background .12s}
+.pd .feat:hover{border-color:var(--accent);color:var(--accent)}
+.pd .feat.on{border-color:var(--accent);color:#fff;background:var(--accent)}
+.pd .feat.on:hover{opacity:.82}
+.pd .feat.locked{cursor:default;opacity:.5}
+.pd .feat.locked:hover{border-color:var(--line);color:var(--fg-faint)}
+.pd .feat.on.locked:hover{border-color:var(--accent);color:#fff;opacity:.5}
+.pd .feat.busy{border-style:dashed;cursor:default}
+.pd .tag{display:inline-block;border:1px solid var(--line);border-radius:5px;
+  padding:0 .4em;font-size:10.5px;color:var(--fg-soft);margin-right:.25em}
+.pd .tag.on{color:var(--accent);border-color:var(--accent)}
+.act{color:var(--link);cursor:pointer;text-decoration:underline;
+  text-underline-offset:2px;font-size:12px;margin-right:var(--sp-2)}
+/* Removal (D63, amended). It lives inside the collapsed file list (.provbody),
+   which is why it is allowed to be this loud: a card at rest shows none of it,
+   and by the time any of it is on screen the user has opened the section that
+   lists exactly what would be deleted. Danger colour on the trigger, a
+   hazard-striped panel for the confirmation, and the irreversible choice is
+   the only filled button on the card. Loud is not the same as easy: the
+   choices still name what they delete, and cancel is still the quiet one. */
+/* A rule of its own above the control: the paths end, the danger begins. */
+.pd .rmwrap{margin-top:.45em;padding-top:.4em;border-top:1px dashed var(--line)}
+.pd .rm{display:inline-block;color:var(--danger);cursor:pointer;font-size:11px;
+  font-weight:600;letter-spacing:.02em;border:1px solid var(--danger-line);
+  border-radius:99px;padding:.1em .6em;background:var(--danger-soft);
+  user-select:none;transition:background var(--t-1),color var(--t-1)}
+.pd .rm:hover{background:var(--danger);color:#fff;border-color:var(--danger)}
+/* The confirmation is a hazard panel, not a sentence: diagonal stripes in the
+   danger colour at low alpha, so it reads as cordoned-off area at a glance and
+   still passes contrast for the text on top of it. */
+/* The hazard stripes run down the left edge only, as a band of tape: behind
+   the text they cost it a third of its contrast (fg-soft 4.7 → 4.3:1) and
+   add pattern noise to every letter. */
+.pd .rmq{display:block;font-size:11.5px;color:var(--fg-soft);line-height:1.7;
+  border:1px solid var(--danger);border-radius:8px;padding:.5em .6em .5em calc(.6em + 7px);
+  margin-top:.2em;background-color:var(--danger-soft);
+  background-image:repeating-linear-gradient(-45deg,
+    color-mix(in srgb,var(--danger) 55%,transparent) 0 3px,
+    transparent 3px 7px);
+  background-size:7px 100%;background-repeat:no-repeat}
+.pd .rmq b{color:var(--fg)}
+.pd .rmq .rmwarn{display:block;color:var(--danger);font-weight:700;
+  font-size:12px;letter-spacing:.01em;margin-bottom:.15em}
+.pd .rmgo{display:inline-block;border:1px solid var(--danger);border-radius:99px;
+  padding:.1em .6em;margin:.35em .3em .1em 0;font-size:10.5px;font-weight:600;
+  color:var(--danger);background:var(--bg-card);cursor:pointer;user-select:none}
+.pd .rmgo:hover{background:var(--danger);color:#fff}
+/* The irreversible one is filled in, and breathes. Everything else on this
+   card is a thin outline, so a solid block of danger colour is unmistakably
+   not one of them. */
+.pd .rmgo[data-rm="all"]{background:var(--danger);color:#fff;
+  box-shadow:0 0 0 0 color-mix(in srgb,var(--danger) 60%,transparent);
+  animation:rmpulse var(--t-6) ease-out infinite}
+.pd .rmgo[data-rm="all"]:hover{background:var(--danger);
+  filter:brightness(1.08);animation:none}
+@keyframes rmpulse{
+  0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--danger) 55%,transparent)}
+  70%{box-shadow:0 0 0 .45em transparent}
+  100%{box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.pd .rmgo[data-rm="all"]{animation:none}}
+.pd .rmgo.busy{border-style:dashed;cursor:default;background:none;
+  color:var(--fg-faint);animation:none;box-shadow:none;filter:none}
+/* Cancel is a button too, and green — the one way out of a panel that is
+   otherwise entirely red. It is a peer of the others in shape and size, but
+   outlined where the irreversible one is filled and pulsing: equal standing,
+   not equal pull. Green also carries the meaning by itself, which matters on a
+   phone where the labels are small and the thumb is fast. */
+.rmno{display:inline-block;border:1px solid var(--safe-line);border-radius:99px;
+  padding:.1em .6em;margin:.35em .3em .1em .15em;font-family:inherit;font-size:10.5px;font-weight:600;
+  color:var(--safe);background:var(--safe-soft);cursor:pointer;user-select:none;
+  transition:background var(--t-1),color var(--t-1)}
+.rmno:hover{background:var(--safe);border-color:var(--safe);color:#fff}
+/* The answers of a confirmation, which a thumb must not miss: about 30px tall
+   instead of 20 (measured on a 411px-wide phone). After every rule it sizes,
+   which would otherwise win at the same specificity. */
+@media (pointer:coarse){.azgo,.rmno,.pd .rmgo{padding:.55em 1em}}
+/* A provenance row is a PATH plus optional annotations, held as separate
+   elements rather than composed into one sentence — the path carries what it
+   copies in data-full, so nothing downstream has to take a display string
+   apart again to find it (see D49). */
+.pd .prow{font-size:10.5px;color:var(--fg-faint);overflow-wrap:break-word}
+.pd .prow.sub{opacity:.8}
+.pd .pfx{color:var(--fg-soft)}
+.pd .path{color:var(--fg-faint);cursor:pointer}
+.pd .err{color:#c0564f}
+/* Not a .feat: those chips are switches that spend disk, and this one only
+   opens a page. Same muted register as the provenance rows under it. */
+.pd .acts a.browse{display:inline-flex;align-items:center;gap:.35em;margin-top:.3em;
+  font-size:11.5px;color:var(--fg-faint);text-decoration:none}
+.pd .acts a.browse:hover{color:var(--accent)}
+.pd .acts a.browse svg{width:13px;height:13px;flex:none}
+/* ── Settings (D209) ─────────────────────────────────────────────────
+   The way in: the cog with the word, in the head row of the list. The word is
+   what a reader looking for settings scans for; the cog alone, or a row of
+   counts beside it, was found only by those who already knew. */
+.setbtn{display:inline-flex;align-items:center;gap:.4em;font-size:12.5px;font-weight:500;
+  padding:0 .7em;min-height:30px;white-space:nowrap}
+.setbtn .cog{width:14px;height:14px;flex:none;transition:transform var(--t-1)}
+@media (hover:hover){.setbtn:hover .cog{transform:rotate(30deg)}} /* a tap leaves :hover set */
+/* groups.ini has lines the app skipped (D162): on the button, which is always
+   on screen, because a group that quietly matches nothing is otherwise
+   invisible until someone opens the editor. */
+.setbtn .gwarn{color:var(--danger);font-size:13px}
+/* The page lies over the list inside the card and takes its padding, so its
+   head sits where the list's head was. The list under it keeps its layout and
+   its scroll offset: visibility, never display (the card's loadDicts keeps the
+   offset of .panel-scroll and would read a zero). */
+.setpage{position:absolute;inset:0;z-index:2;background:var(--bg);display:flex;flex-direction:column;
+  padding:var(--wd-inset-top,0px) var(--sp-3) 0}
+.setpage[hidden]{display:none}
+.panel-card.set>.panel-head,.panel-card.set>.panel-scroll{visibility:hidden}
+@keyframes setIn{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
+.setpage:not([hidden]){animation:setIn var(--t-1) ease-out}
+@media (prefers-reduced-motion:reduce){.setpage:not([hidden]){animation:none}}
+.sback{font:inherit;font-size:13px;font-weight:500;color:var(--link);background:none;border:0;
+  padding:.3em .4em .3em 0;margin-right:var(--sp-2);cursor:pointer;white-space:nowrap}
+@media (hover:hover){.sback:hover{color:var(--link-hover)}}
+.sback:focus-visible{outline:2px solid var(--focus);outline-offset:1px;border-radius:6px}
+.setpage h2 .ttl{flex:1}
+/* A heading per group: about four rows each, the most a glance takes in. */
+.shd{margin:var(--sp-3) var(--sp-1) var(--sp-1);font-size:11px;font-weight:600;color:var(--fg-soft);
+  text-transform:uppercase;letter-spacing:.06em}
+.shd:first-child{margin-top:var(--sp-1)}
+.sgrp{border:1px solid var(--line);border-radius:10px;background:var(--bg-card);overflow:hidden}
+/* One row, one control, the control at the trailing edge, the same height
+   everywhere: fixed positions are what lets a reader go straight to a
+   setting the second time. */
+.srow{display:flex;align-items:center;gap:var(--sp-2);min-height:40px;box-sizing:border-box;width:100%;
+  padding:.3em var(--sp-2);border:0;border-top:1px solid var(--line-soft);margin:0;
+  font:inherit;font-size:13px;line-height:1.3;color:var(--fg);background:none;text-align:left;
+  text-decoration:none;cursor:pointer}
+.sgrp>.srow:first-child{border-top:0}
+.srow[hidden]{display:none}
+.srow>svg{width:15px;height:15px;flex:none;color:var(--fg-soft)}
+.srow .sl{flex:1;min-width:0}
+/* pointers only: a touch leaves :hover set, and the tapped row would stay
+   tinted (seen on the Mi Pad's WebView) */
+@media (hover:hover){a.srow:hover,button.srow:hover,label.srow:hover{background:var(--line-soft)}}
+.srow:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.srow .chev{color:var(--fg-faint);font-size:17px;line-height:1}
+.srow .smeta{color:var(--fg-faint);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:55%}
+/* A row that depends on the one above it (what the random word is drawn
+   from, the history it would clear) starts under that row's label. */
+.srow.sub{padding-left:calc(var(--sp-2) + 15px + var(--sp-2))}
+.srow select{font:inherit;font-size:12.5px;padding:.25em .4em;max-width:58%;flex:none}
+.srow select:disabled{opacity:.45}
+.srow.stack{flex-direction:column;align-items:stretch;gap:var(--sp-1);padding-block:.5em;cursor:default}
+/* What a reader needs to decide, under the row it belongs to (D102): in text,
+   because a touch screen never shows a tooltip. */
+.sfoot{margin-top:-.3em;padding:0 var(--sp-2) .5em calc(var(--sp-2) + 15px + var(--sp-2));
+  font-size:11.5px;line-height:1.4;color:var(--fg-soft)}
+.sfoot.flush{padding-left:var(--sp-2)}
+/* The sample line: the article size, so the change is seen where it is made. */
+.fsample{margin-top:0;padding-left:var(--sp-2);font-size:var(--wd-fs,15px);color:var(--fg);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Three named states drawn as ONE control: a shared edge, the accent fill on
+   the one in force. */
+.tseg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:none}
+.tseg button{font:inherit;font-size:12px;padding:.3em .7em;border:0;background:none;color:var(--fg-soft);cursor:pointer}
+.tseg button+button{border-left:1px solid var(--line)}
+.tseg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.tseg button:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+/* The page's two actions on their own (Clear history, Reset settings): drawn
+   as buttons - a bounded box, an icon, a raised edge - because a bare word in
+   a row reads as a label or a heading. Undo stays in place after either.
+   Clear history deletes words, so it carries the danger colour in its border
+   and icon; the label keeps --fg, since --danger text on a light card is under
+   4.5:1 (TestTokenContrast). Reset settings only changes preferences and is
+   undone in place, so it carries none: red is for what deletes the reader's
+   data, and a red that also meant "changes settings" would mean neither.
+   .sdel and .sact name the two for setRows. */
+.sbtn{display:inline-flex;align-items:center;gap:.45em;font:inherit;font-size:13px;line-height:1.2;
+  padding:.45em .9em;margin:0;border:1px solid var(--line);border-radius:8px;
+  background:var(--bg);color:var(--fg);cursor:pointer;box-shadow:0 1px 0 var(--line)}
+.sbtn svg{width:14px;height:14px;flex:none;color:var(--fg-soft)}
+@media (hover:hover){.sbtn:hover:not(:disabled){border-color:var(--fg-faint)}}
+.sbtn:active:not(:disabled){box-shadow:none;transform:translateY(1px)}
+.sbtn:disabled{opacity:.45;cursor:default;box-shadow:none}
+.sbtn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.sbtn.danger{border-color:var(--danger-line)}
+.sbtn.danger svg{color:var(--danger)}
+@media (pointer:coarse){.sbtn{min-height:40px}}
+/* Reset settings stands apart from the groups, not as a group of its own */
+.sgrp.sreset{margin-top:var(--sp-3);border:0;background:none;overflow:visible}
+.sreset .srow{padding-inline:0;cursor:default}
+.sreset .sfoot{padding:0 0 .5em;margin-top:.2em}
+/* Settings the panel's find field matches (findSettings): the rows of
+   Settings, with their group beside the label; a press goes to the row. */
+#setHits{margin:0 0 var(--sp-2)}
+#setHits .shd{margin-top:0}
+/* the row a found setting lands on, for a moment */
+.srow.sflash{animation:sflash 1.6s ease-out}
+@keyframes sflash{0%,40%{background:var(--accent-soft)}100%{background:transparent}}
+@media (prefers-reduced-motion:reduce){.srow.sflash{animation:none;background:var(--accent-soft)}}
+.sgone{flex:1;color:var(--fg-soft);font-size:12.5px}
+.sundo{font:inherit;font-size:13px;font-weight:600;color:var(--link);background:none;border:0;padding:.2em 0;cursor:pointer}
+.sundo:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
+/* Opens a choice in place: the ▸/▾ every disclosure in this app uses, at the
+   trailing edge where the other rows have their control. */
+/* Open, the label stays --fg (accent text on a light surface is under 3:1);
+   the ▾ in the accent ties the row to the box under it. */
+.srow.disc::after{content:"▸";color:var(--fg-faint);font-size:11px}
+.srow.disc[aria-expanded="true"]{font-weight:600}
+.srow.disc[aria-expanded="true"]::after{content:"▾";color:var(--accent)}
+#groupsLink.warn{color:var(--danger)}
+/* The picker's sections: independent switches, a box empty or ticked. */
+#groupSeg .chips{display:flex;flex-wrap:wrap;gap:var(--sp-1)}
+#groupSeg .act{display:inline-flex;align-items:center;gap:.4em;font:inherit;font-size:12px;
+  padding:.3em .6em;color:var(--fg-soft);background:var(--bg);border:1px solid var(--line);
+  border-radius:8px;text-decoration:none;cursor:pointer}
+#groupSeg .act svg{width:14px;height:14px;flex:none;color:var(--fg-faint)}
+#groupSeg .act[aria-pressed="true"]{color:var(--fg)}
+#groupSeg .act[aria-pressed="true"] svg{color:var(--accent)}
+#groupSeg .act[aria-pressed="false"] .tick{display:none}
+#groupSeg .act:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+@media (pointer:coarse){
+  .srow{min-height:48px}
+  /* a tap on a row's label only focuses its <select>, so the box itself is
+     the target */
+  .srow select{min-height:40px}
+  .tseg button{min-height:40px;padding:0 .8em}
+  .sback{padding:.75em .5em .75em 0}
+  #groupSeg .act{padding:.6em .75em}
+}
+/* ── article text size ──────────────────────────────────────────────
+   Two mount points, one state (applyFS), the way ◐ has two: the row in
+   Settings → Reading at every width, and above 600px the head row of the
+   list too, where it is found without opening anything and the article
+   beside the panel shows each step (D209 Am. 1). Below 600px the head row
+   has no room for it beside the word "Settings". Only one is ever on
+   screen: the Settings page covers the list's head row.
+   No "Font size" label beside the number: "17px" already says what it is.
+   The buttons are dimmed at the bounds, never disabled; clamping in applyFS
+   is what holds the range, .lim only says so. */
+.fs{flex:none;display:flex;align-items:center;gap:2px;
+  font-weight:400;font-size:12px;font-variant-numeric:tabular-nums}
+.fs button{font:inherit;line-height:1;margin:0;padding:0;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--fg-soft);background:var(--bg-card);border:1px solid var(--line);
+  border-radius:8px;transition:color .12s,border-color .12s,opacity .12s}
+.fs button:hover{color:var(--fg);border-color:var(--fg-faint)}
+.fs button:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.fs .fsbtn{width:30px;height:30px}
+.fs .fsbtn.lim{opacity:.3}
+/* min-width holds "32px" - the widest value - so the two buttons never move
+   as the number changes; tabular-nums holds the digits still within it. */
+.fs .fsval{height:30px;min-width:42px;padding:0 3px}
+@media (pointer:coarse){.fs .fsbtn{width:40px;height:40px}.fs .fsval{height:40px}}
+/* Settings between it and ✕ is the clearance D143 Am. 2 asked for: a press
+   meant for + that misses opens Settings, which Back undoes, never the
+   close. */
+#fsHead{margin-right:var(--sp-2)}
+@media (max-width:600px){#fsHead{display:none}}
+#setPage .grp{margin:var(--sp-3) var(--sp-1) .2em;color:var(--fg-soft);font-size:11px;
+  text-transform:uppercase;letter-spacing:.05em}
+/* One row = a path (long, variable) beside its facts (short, fixed). If ONLY
+   the path could shrink it would always lose and break mid-word, so the path
+   refuses to go under 24ch and the facts travel as ONE unit, so
+   when the row runs out of room that unit drops to a line of its own and the
+   path takes the full width. One line when it fits, two when it must — no
+   media query, and no doubled height on rows that never needed it. */
+#setPage .frow{display:flex;flex-wrap:wrap;align-items:baseline;
+  column-gap:.6em;padding:.15em 0}
+#setPage .frow .p{flex:1 1 auto;min-width:min(24ch,100%);overflow-wrap:break-word;
+  color:var(--fg-soft);font-size:11.5px;cursor:pointer}
+#setPage .frow .meta{margin-left:auto;display:flex;align-items:baseline;gap:.9em;
+  white-space:nowrap}
+#setPage .frow .n{color:var(--fg-faint);font-size:11px}
+#setPage .frow .n.bad{color:#c0564f}
+#setPage .rv{color:var(--fg-faint);font-size:11px;cursor:pointer}
+#setPage .rv:hover{color:var(--link);text-decoration:underline}
+#setPage .frow:hover .rv{color:var(--fg-soft)}
+/* An action that spends disk and CPU states its price where it is triggered,
+   in the same breath as the trigger — not in a tooltip, and not after the
+   fact (D31). It is now cordoned off the way a removal confirmation is
+   (.pd .rmq): same construction, same diagonal stripes, deliberately NOT the
+   same colour. Danger is reserved for what cannot be undone; this spends disk
+   and time and can be undone one dictionary at a time, which is what the panel
+   says in words — so it borrows the accent, the colour this design already
+   uses for "on". Loud enough to find under its row, never loud enough to
+   read as a warning. The stripes are the left-edge band of .rmq, for the
+   same reason. The text is --fg: it is the price and the choice, read
+   before pressing, and --fg-soft on --accent-soft is 4.4:1 in dark. The
+   button that acts is filled; Cancel is not. */
+.bulkbox{margin-top:.6em;padding:.6em .7em .6em calc(.7em + 7px);border:1px solid var(--accent);
+  border-radius:8px;background-color:var(--accent-soft);
+  background-image:repeating-linear-gradient(-45deg,
+    color-mix(in srgb,var(--accent) 55%,transparent) 0 3px,
+    transparent 3px 7px);
+  background-size:7px 100%;background-repeat:no-repeat;
+  font-size:12.5px;color:var(--fg);line-height:1.5}
+.bulkbox p{margin:0 0 .5em}
+.bulkbox p:last-child{margin-bottom:0}
+.bulkbox .btn{font-size:12.5px;padding:.3em .7em;margin-right:.4em}
+.bulkbox .btn.go{color:#1f1a12;background:var(--accent);border-color:var(--accent);font-weight:600}
+.bulkbox .btn.go:hover{filter:brightness(1.08)}
+@media (pointer:coarse){.bulkbox .btn{min-height:40px}}
+#setPage .fwarn{color:#c0564f;font-size:11.5px;margin:.3em 0}
+/* The orphan review (D156) is a bulkbox like the full-text one: a situation to
+   decide on, not an alarm. Only the delete button wears the danger colour,
+   and only while it would delete something - "Keep all" is not dangerous.
+   The list scrolls on its own so a long one cannot push the buttons away. */
+.orphbox ul{list-style:none;margin:.3em 0 .5em;padding:0;max-height:16em;overflow:auto}
+.orphbox li label,.orphbox .oall{display:flex;gap:.5em;align-items:flex-start;padding:.2em 0;cursor:pointer}
+.orphbox .oall{display:inline-flex;align-items:center}
+.orphbox input{margin:.2em 0 0;flex:none}
+.orphbox .was{color:var(--fg-soft);overflow-wrap:anywhere}
+.bulkbox .btn.danger{color:#fff;background:var(--danger);border-color:var(--danger)}
+/* About: quiet by construction — one accent word, everything else the muted
+   text colour, separated from the controls above by a hairline rather than a
+   heading. It is an identity card, not a call to action. */
+#folderBody,#setPage .appabout{margin-inline:var(--sp-1)}
+#setPage .appabout{margin-top:.9em;padding-top:.7em;border-top:1px solid var(--line-soft)}
+#setPage .appabout .brand{font-size:13px;margin-right:.4em}
+#setPage .appabout .ver{font-size:10.5px;color:var(--fg-faint);font-variant-numeric:tabular-nums}
+#setPage .appabout p{margin:.35em 0 0;font-size:11.5px;color:var(--fg-faint);line-height:1.45}
+#setPage .about a{color:var(--fg-soft);text-decoration:none;border-bottom:1px solid var(--line)}
+#setPage .about a:hover{color:var(--link);border-bottom-color:currentColor}
+.pd .prov,.pd .prov1{font-size:10.5px;color:var(--fg-faint);overflow-wrap:break-word;margin-top:.15em}
+/* The whole summary toggles, so the whole summary is the affordance: hover
+   the row, not a fragment of it. Nothing in here is underlined — on the web an
+   underline promises a link that goes somewhere else, and this goes nowhere. */
+.pd .prov>summary{cursor:pointer;list-style:none;color:var(--fg-faint);
+  border-radius:4px;padding:.05em .15em;margin-left:-.15em;transition:background .12s,color .12s}
+.pd .prov>summary:hover{color:var(--fg-soft);background:var(--line-soft)}
+.pd .prov>summary:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.pd .prov>summary::-webkit-details-marker{display:none}
+.pd .prov>summary::before{content:"▸";color:var(--fg-soft);display:inline-block;width:1em;font-size:9px}
+.pd .prov[open]>summary::before{content:"▾"}
+.pd .fmt{color:var(--fg-soft);text-transform:uppercase;font-size:9px;letter-spacing:.04em}
+/* companion media count ("+ 2 mdd"): part of the summary text, not a control.
+   Not class "more": the search-results "more…" link's document handler would
+   match it, cancel the disclosure toggle and throw looking for a details.dict
+   that does not exist here. */
+.pd .companions{color:var(--fg-soft)}
+.pd .provbody{margin:.2em 0 0 1em;display:flex;flex-direction:column;gap:.1em}
+/* "About" — what the dictionary says about ITSELF (/api/about). Same
+   disclosure MECHANICS as .prov above, one size up, because this one is prose
+   to be read rather than a path to be copied — but deliberately not the same
+   chrome: two identical carets stacked one row apart read as a single list
+   split by accident rather than as two things. The hairline puts this in the
+   card's footer register, below the file
+   facts, where a description belongs. The body is fetched on first open: an
+   annotation can be a page long and there is one per dictionary. */
+.pd .about{font-size:11px;color:var(--fg-faint);overflow-wrap:break-word;
+  margin-top:.45em;padding-top:.4em;border-top:1px solid var(--line-soft)}
+.pd .about>summary{cursor:pointer;list-style:none;color:var(--fg-faint);
+  border-radius:4px;padding:.05em .15em;margin-left:-.15em;transition:background .12s,color .12s}
+.pd .about>summary:hover{color:var(--fg-soft);background:var(--line-soft)}
+.pd .about>summary:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.pd .about>summary::-webkit-details-marker{display:none}
+.pd .about>summary::before{content:"▸";color:var(--fg-soft);display:inline-block;width:1em;font-size:9px}
+.pd .about[open]>summary::before{content:"▾"}
+.pd .aboutbody{margin:.2em 0 0 1em;line-height:1.45}
+.pd .rename{display:block;margin:.3em 0 0 1em;padding:0;border:0;background:none;font:inherit;
+  color:var(--fg-soft);cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);
+  text-underline-offset:2px}
+.pd .rename:hover{color:var(--link);text-decoration-color:currentColor}
+.pd .rename:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+@media (pointer:coarse){.pd .rename{padding:.55em 0}}
+.pd .aboutbody p{margin:.25em 0}
+.pd .aboutbody h4{margin:.5em 0 .1em;font-size:10px;text-transform:uppercase;
+  letter-spacing:.04em;color:var(--fg-soft);font-weight:600}
+.pd .aboutbody h4:first-child{margin-top:0}
+.pd .aboutbody a{color:var(--fg-soft);text-decoration:none;border-bottom:1px solid var(--line)}
+.pd .aboutbody a:hover{color:var(--link);border-bottom-color:currentColor}
+.pd .aboutbody ul,.pd .aboutbody ol{margin:.25em 0;padding-left:1.2em}
+.pd .aboutlangs{margin-top:.4em;color:var(--fg-soft)}
+/* The traits the dictionary was filed under — the same values the picker's
+   sections are built from, on the card that describes the dictionary. They are
+   FACTS, not switches, so they deliberately do not borrow .feat's pill: a round
+   accent chip on this card means "press to spend disk on an index". A caption
+   above the value says which kind of fact it is without a legend, and the ones
+   that are also a way in (the picker has that section) gain a border on hover;
+   the rest sit quiet. */
+.pd .traits{display:flex;flex-wrap:wrap;gap:.3em;margin:0 0 .5em 1em}
+.pd .trait{display:inline-flex;flex-direction:column;align-items:flex-start;
+  font:inherit;font-size:11px;line-height:1.3;color:var(--fg-soft);text-align:left;
+  background:var(--line-soft);border:1px solid transparent;border-radius:5px;padding:.15em .5em}
+.pd .trait .tk{font-size:9px;text-transform:uppercase;letter-spacing:.05em;color:var(--fg-faint)}
+.pd button.trait{cursor:pointer;transition:color .12s,border-color .12s,background .12s}
+.pd button.trait:hover{color:var(--accent);border-color:var(--accent);background:transparent}
+.pd button.trait:hover .tk{color:var(--accent)}
+.pd button.trait:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+
+/* ── responsive ────────────────────────────────────────────────────── */
+@media (max-width:600px){
+  /* ── one row, one pill, one escape hatch ───────────────────────────
+     Nine controls as equals would cost an entire second row — 5.6em of
+     permanent height on the device with the least of it. They are not
+     equals: #q is the app, mode and dictionary are scope
+     the user CONSULTS rather than operates, and the rest are view settings
+     that the ☰ panel already houses. So the field takes the row and the
+     scope rides inside it. */
+  body{padding-top:calc(var(--barh) + var(--sp-2))} /* --barh is measured; see the boot script */
+  .col{width:auto;padding-left:var(--sp-1);padding-right:var(--sp-1)}
+  .container{padding-bottom:calc(var(--sp-4) + var(--wd-inset-bottom,0px))}
+  /* Scoped to the top bar: the About wordmark inside the panel must survive
+     on narrow screens — that is where the app says what it is. */
+  .bar .brand{display:none}
+  .bar form{flex-wrap:nowrap;gap:var(--sp-1)}
+  /* Dropped rather than shrunk, because each is a big-screen affordance.
+     ⇔: below 600 .col is already auto, so wide mode has nothing left to
+     widen. ⊞: putting a hundred articles on screen at once is not a phone
+     act. ◐ keeps working from the panel — see #panelTheme. (🔍 is not here:
+     it is gone at every width, see the form markup.) */
+  #wideBtn,#expandBtn,#frm .themeBtn{display:none}
+  #panelTheme{display:block}
+
+  .pill{display:flex;flex:1;min-width:0;align-items:center;gap:.25em;
+    background:var(--bg-card);border:1px solid var(--line);border-radius:10px;
+    padding:.1em .25em .1em .55em}
+  .pill:has(#q:focus){border-color:var(--focus);
+    box-shadow:0 0 0 3px color-mix(in srgb,var(--focus) 25%,transparent)}
+  /* borderless inside: the pill wears the border now, and a field with its
+     own would read as a box in a box. 16px is load-bearing, not decorative —
+     iOS zooms the whole viewport on focus for anything smaller. */
+  .pill .qbox{flex:1;min-width:0;max-width:none}
+  .pill input[type=search]{width:100%;min-width:0;font-size:16px;
+    border:0;background:none;border-radius:0;padding:.4em 0 .4em 1.55em}
+  .pill input[type=search]:focus{box-shadow:none;border-color:transparent}
+  /* flush with the pill's own left padding: inside the pill the field has no
+     border of its own for the glyph to sit within */
+  .pill .qled{left:0}
+  .pill .qclr{right:0}
+
+  /* A scope control is a chip with its real <select> laid transparently over
+     it. The select keeps the native full-screen picker, the keyboard, the
+     aria-label and its .value, so every call site that reads $("dict").value
+     is untouched — only the rendering is replaced. */
+  /* align-self:stretch and a min-width so the transparent select covers the
+     pill's whole height (31px, measured) rather than just the 22px the
+     chip's own text occupies — the chip is what you see, the seg is what you
+     hit. On a touch screen the select reaches past the seg (below). */
+  .bar .seg{display:flex;position:relative;flex:none;align-self:stretch;
+    align-items:center;justify-content:center;min-width:40px}
+  .bar .seg select{position:absolute;inset:0;width:100%;height:100%;margin:0;
+    padding:0;border:0;max-width:none;opacity:0;-webkit-appearance:none;
+    appearance:none}
+  .bar .seg:has(select:focus-visible) .chip{outline:2px solid var(--focus);outline-offset:1px}
+  .bar .seg:has(select:disabled){opacity:.55}
+  /* 44px on a touch screen with no layout change (D180 Am. 3): up and down
+     into the bar's own padding, sideways half of the 4px gap to each
+     neighbour, so two segs meet and never overlap - 53×45 and 44×45. */
+  @media (pointer:coarse){
+    .bar .seg select{top:-7px;left:-2px;width:calc(100% + 4px);height:calc(100% + 14px)}
+  }
+  .chip{display:flex;align-items:center;gap:.3em;max-width:11ch;
+    white-space:nowrap;font-size:11.5px;line-height:1;color:var(--fg);
+    background:var(--accent-soft);border-radius:7px;padding:.45em .3em .45em .45em}
+  .chip::after{content:"";flex:none;width:0;height:0;margin-top:1px;
+    border:3px solid transparent;border-top-color:var(--fg-faint)}
+  .chip .lbl{overflow:hidden;text-overflow:ellipsis}
+  .chip .bk{width:14px;height:14px;flex:none}
+  /* The default carries no information, so it costs no attention: it recedes
+     to the faint colour, and the dictionary drops its label outright —
+     "All dictionaries" is what every session already is. Only a departure
+     from the default is worth naming, which is also when the user needs
+     reminding of it. (Same argument as the ~/… paths in the folders panel.) */
+  .chip.dflt{background:none;color:var(--fg-faint)}
+  .chip.dflt .lbl{display:none}
+
+  /* Desktop gutters, reclaimed. Three nested insets of .618em — column, list
+     and article — put 30px of a 360px screen into margins before a word of a
+     definition; at .382em that is 18px. */
+  dl{padding:var(--sp-1) var(--sp-1) var(--sp-2)}
+  .article{padding:var(--sp-1)}
+  details.dict>summary{padding-left:.4rem;padding-right:.4rem}
+  .scopenote{padding-left:.4rem;padding-right:.4rem}
+
+  /* The Custom styles sheet gives up the same gutter the column does, for the
+     same reason, and its toolbar gives up the desktop gap and the desktop
+     padding on top of that: at full metrics the nine controls want 352px of
+     the 328px a 360px phone offers, and the 24px that do not fit are ✕.
+     The shrink order above keeps the sheet closable at any width; this is
+     what keeps it from ever having to use it. */
+  #styler{padding-left:var(--sp-1);padding-right:var(--sp-1)}
+  #styler .row{gap:.25em}
+  #styler .tab{font-size:11.5px;padding:.32em .5em}
+  #styler .btn{font-size:12.5px;padding:.28em .45em}
+}

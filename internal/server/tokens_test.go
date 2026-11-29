@@ -13,7 +13,7 @@ import (
 	"testing"
 )
 
-// The colour tokens at the top of index.html are the only place the chrome's
+// The colour tokens at the top of index.css are the only place the chrome's
 // colours are chosen, so the contrast of every pair that carries text is held
 // here rather than re-measured by eye after each edit. Ratios are WCAG 2.x
 // relative-luminance contrast, used as a yardstick (D107: no conformance
@@ -60,7 +60,7 @@ var pendingPairs = []tokenPair{
 }
 
 func TestTokenContrast(t *testing.T) {
-	light, dark, darkAuto := colourTokens(t, string(indexHTMLSrc))
+	light, dark, darkAuto := colourTokens(t, string(indexCSSSrc))
 
 	// The dark palette is written twice - for an explicit theme and for the
 	// OS preference - and the two must be one palette.
@@ -134,7 +134,7 @@ func colourTokens(t *testing.T, page string) (light, dark, darkAuto map[string]s
 	block := func(open string) map[string]string {
 		i := strings.Index(page, open)
 		if i < 0 {
-			t.Fatalf("index.html has no %q block", open)
+			t.Fatalf("index.css has no %q block", open)
 		}
 		body := page[i+len(open):]
 		j := strings.IndexByte(body, '}')

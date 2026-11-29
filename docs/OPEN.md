@@ -311,15 +311,15 @@ as unsustainable**.
 Getting selected text out of an article is the only awkward part, and it is
 solved on **both** renderers:
 
-- **Shadow-DOM articles** — `index.html:1662` uses `attachShadow({mode:"open"})`,
-  and `index.html:2384` already reads
+- **Shadow-DOM articles** — `index.js` (`§article`, `renderArticle`) uses `attachShadow({mode:"open"})`,
+  and `index.js` (`§articleui`, the double-click lookup) already reads
   `(root&&root.getSelection?root.getSelection():document.getSelection()).toString()`.
 - **Sandboxed iframes** — the parent's `getSelection()` cannot see inside one,
   but `frame.js` already reads `document.getSelection()` in-frame on dblclick and
   posts it out as `{t:"pick"}` (the `HOST.postMessage` path, D78).
 
 So the work is *a trigger plus a call*, reusing the paths that feed
-`lookupSelection()` (`index.html:2227`) today. No new architecture.
+`lookupSelection()` (`index.js`, `§lookup`) today. No new architecture.
 
 ### Open decisions, all small
 

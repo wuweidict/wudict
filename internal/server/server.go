@@ -48,7 +48,32 @@ import (
 
 //go:embed web/index.html
 var indexHTMLSrc []byte
-var indexHTML = webAsset(indexHTMLSrc, htmlAsset)
+var indexHTML = webAsset(indexHTMLSrc, htmlAsset) // the main page's markup; it links the two below (D210)
+
+//go:embed web/index.css
+var indexCSSSrc []byte
+var indexCSS = webAsset(indexCSSSrc, cssAsset) // the main page's stylesheet, the colour tokens first
+
+//go:embed web/index.js
+var indexJSSrc []byte
+var indexJS = webAsset(indexJSSrc, jsAsset) // the main page's script, its placeholders standing
+
+// indexJSServed is index.js as /assets/index.js serves it. Every placeholder
+// in it is fixed for the build - the hashes of the scripts it loads, the
+// state.json format, the article role stylesheet - so it is substituted once,
+// here, and the page names it by the hash of these bytes. NewReplacer, so a
+// value that contained a placeholder could not be substituted in turn.
+var indexJSServed = []byte(strings.NewReplacer(
+	"{{FRAMEJS}}", assetTag(frameJS),
+	"{{PICKJS}}", assetTag(pickJS),
+	"{{SPEAKJS}}", assetTag(speakJS),
+	// the state.json format the page writes its lists in (handleSavePrefs)
+	"{{PREFSV}}", strconv.Itoa(prefsVersion),
+	// The role stylesheet for articles wudict writes itself (internal/artmark),
+	// a floor under BOTH article surfaces: index.js hands it to the shadow root
+	// and to the iframe from the same constant.
+	"{{ARTCSS}}", artmark.DefaultCSS,
+).Replace(string(indexJS)))
 
 //go:embed web/setup.html
 var setupHTMLSrc []byte
@@ -112,8 +137,8 @@ type Server struct {
 	Version string
 
 	// indexOnce caches the substitutions index.html needs that never change
-	// after startup ({{VERSION}} in the About box, the {{FRAMEJS}}, {{PICKJS}} and {{SPEAKJS}} hashes,
-	// {{ARTCSS}}, {{PREFSV}}).
+	// after startup ({{VERSION}} in the About box, the {{PICKJS}}, {{INDEXCSS}}
+	// and {{INDEXJS}} hashes).
 	// Version is assigned after the Server is built, so this cannot be done at
 	// embed time; doing it per request would re-copy the whole page on every
 	// load. {{USERCSS}} is deliberately left standing here - see pageFor.
@@ -425,17 +450,14 @@ func (s *Server) basePage() []byte {
 		if v == "" {
 			v = "dev"
 		}
-		page := strings.ReplaceAll(string(indexHTML), "{{VERSION}}", v)
-		page = strings.ReplaceAll(page, "{{FRAMEJS}}", assetTag(frameJS))
-		page = strings.ReplaceAll(page, "{{PICKJS}}", assetTag(pickJS))
-		page = strings.ReplaceAll(page, "{{SPEAKJS}}", assetTag(speakJS))
-		// the state.json format the page writes its lists in (handleSavePrefs)
-		page = strings.ReplaceAll(page, "{{PREFSV}}", strconv.Itoa(prefsVersion))
-		// The role stylesheet for articles wudict writes itself
-		// (internal/artmark). It is a floor under BOTH article surfaces, so
-		// it is substituted once here and index.html hands it to the shadow
-		// root and to the iframe from the same constant.
-		page = strings.ReplaceAll(page, "{{ARTCSS}}", artmark.DefaultCSS)
+		page := strings.NewReplacer(
+			"{{VERSION}}", v,
+			"{{PICKJS}}", assetTag(pickJS),
+			// content-addressed like the scripts the page loads later: the
+			// URL changes with the bytes, so their week-long cache is safe
+			"{{INDEXCSS}}", assetTag(indexCSS),
+			"{{INDEXJS}}", assetTag(indexJSServed),
+		).Replace(string(indexHTML))
 		s.indexBase = []byte(page)
 	})
 	return s.indexBase

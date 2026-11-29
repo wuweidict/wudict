@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-// wudict text-at-point, for both article surfaces - index.html's shadow roots
+// wudict text-at-point, for both article surfaces - index.js's shadow roots
 // and frame.js's sandboxed iframes each load this file into their own window.
 //
 // wuWordAt: the word under a double tap. It is only the fallback. A double
