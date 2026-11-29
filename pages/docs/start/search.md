@@ -265,14 +265,15 @@ In <kbd>☰</kbd> → <kbd>Settings</kbd>:
 | **Theme**: <kbd>Auto</kbd>, <kbd>Light</kbd>, <kbd>Dark</kbd>         | the same three states as <kbd>◐</kbd> |
 | <kbd>Highlight matches</kbd>                                          | mark the query's words in articles (full-text only); on by default |
 | <kbd>Read aloud</kbd>                                                 | offer to read selected article text aloud; on by default |
-| <kbd>Custom styles…</kbd>, <kbd>Browse A–Z…</kbd>                     | your own CSS; read a dictionary A to Z |
+| <kbd>Custom styles…</kbd>                                             | your own CSS |
 | **While you type**: <kbd>Show headwords</kbd>, <kbd>Live search</kbd> | list the matching headwords under the search box and search on <kbd>Enter</kbd> (default), or search as you type |
 | **Open automatically**                                                | how many result sections open by themselves, in the order of your list |
 | **Group by**                                                          | the groups the picker offers |
+| <kbd>Edit groups…</kbd>, <kbd>Lemmatization…</kbd>                    | the picker's groups; lemma data, so a word form finds its dictionary form |
 | <kbd>Show random word</kbd>, **Random word from**                     | the random word under the empty search box |
 | <kbd>Keep history</kbd>, <kbd>Clear history</kbd>                     | the history under the empty search box; Clear history offers <kbd>Undo</kbd> |
-| **Setup**                                                             | <kbd>Edit folders…</kbd>, <kbd>Lemmatization…</kbd>, <kbd>Edit groups…</kbd>, <kbd>Rescan folders</kbd>, <kbd>Full-text for every dictionary…</kbd>; under them the folders, library and config file in effect |
-| <kbd>Reset settings</kbd>                                             | every setting above back to its default, with <kbd>Undo</kbd>; folders, dictionaries, styles and words stay |
+| **Library**                                                           | <kbd>Edit folders…</kbd>, <kbd>Rescan folders</kbd>, <kbd>Full-text for every dictionary…</kbd>; under them the folders, library and config file in effect |
+| <kbd>Reset settings</kbd>                                             | every setting above back to its default, with <kbd>Undo</kbd>; folders, dictionaries and their indexes, groups, lemma data, styles and words stay |
 
 Each dictionary row:
 

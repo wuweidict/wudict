@@ -110,7 +110,7 @@ Collation Algorithm. `ß` sorts as a letter after `z`, not as `ss`.
 | `über*` | *über*, *über-*, *Über-*, *Über-Ich*, *überaktiv*, *Überaktivität*, *überall*… |
 | `äh*` | *äh*, *Ähnlichkeit*, *Ähre*…, then *ah*, *Ah*… |
 
-<kbd>Browse A–Z…</kbd> uses a different order: case is ignored, and a
+<kbd>Browse</kbd> uses a different order: case is ignored, and a
 headword that starts with an accented or non-Latin letter comes after *Z*.
 
 The number of results per dictionary is the same as in the other modes

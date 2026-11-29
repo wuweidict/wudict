@@ -1642,7 +1642,7 @@ function scopeDicts(){
    least: one letter is in every label. At most six, above the dictionaries. */
 const SET_WORDS={fsCtl:"font zoom bigger smaller larger",themeSeg:"dark light night colour color mode",
   hlSw:"mark marks full-text",speakSw:"speak speech voice tts pronounce audio",stylerLink:"css font style look",
-  browseLink:"a-z alphabet page",typeSel:"live typing suggestions list headwords",openSel:"expand results sections",
+  typeSel:"live typing suggestions list headwords",openSel:"expand results sections",
   groupSeg:"groups picker language publisher",randSw:"dice random",randSel:"random pinned enabled",
   histSw:"history recent",histClear:"delete history erase",editFolders:"folders folder add import path setup",
   lemmaLink:"lemma inflection word forms",groupsLink:"groups.ini picker",rescanBtn:"refresh reload scan folders",
@@ -2011,7 +2011,7 @@ $("ftsAllBox").addEventListener("click",async e=>{
    "nothing removed" right above the orphan offer for it (seen on Android).
    #scanBox goes under whatever asked: the answer where
    the question was (D156) - in the panel the first thing under the find row,
-   in Settings under Setup - and is scrolled into view. */
+   in Settings under Library - and is scrolled into view. */
 // SCAN_NOTE_MS: how long "nothing changed" stays - long enough to read one
 // short line, not an Undo offer (user-directed: "e.g. 3 seconds")
 let scanning=false,scanTimer=0;const SCAN_NOTE_MS=3000;

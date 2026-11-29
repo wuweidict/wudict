@@ -195,10 +195,6 @@
   <!-- A brush: your own CSS for the page and for articles. It opens a sheet
        and closes the panel, because the article it restyles is behind both. -->
   <button type="button" class="srow" id="stylerLink" title="Your own CSS for the app and for dictionary articles"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11.6 1.9l2.5 2.5-7 7-3.2.7.7-3.2z"/><path d="M9.9 3.6l2.5 2.5"/></svg><span class="sl">Custom styles…</span></button>
-  <!-- Reading the library instead of asking it something: a thumb index, a
-       page with the cut tabs down its edge. /browse with no dictionary asks
-       which. -->
-  <a class="srow" id="browseLink" href="/browse" title="Read a dictionary A–Z, page by page"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.4 3.4a1.2 1.2 0 0 1 1.2-1.2h6.2a1.2 1.2 0 0 1 1.2 1.2v9.2a1.2 1.2 0 0 1-1.2 1.2H3.6a1.2 1.2 0 0 1-1.2-1.2z"/><path d="M11 5h2.6"/><path d="M11 8h2.6"/><path d="M11 11h2.6"/></svg><span class="sl">Browse A–Z…</span><span class="chev" aria-hidden="true">›</span></a>
 </div>
 <h3 class="shd" id="shdSearch">Search</h3>
 <div class="sgrp" role="group" aria-labelledby="shdSearch">
@@ -231,6 +227,15 @@
        switches. -->
   <div class="srow stack" id="groupSeg" role="group" aria-label="Sections the dictionary picker offers" hidden>
     <span class="sl">Group by</span><span class="chips"></span></div>
+  <!-- The picker's groups are a file the user owns (D162). A tag: a group is
+       a label a dictionary wears. Right under Group by, the row whose
+       sections it edits (D212); without groups that row is hidden and this
+       one is where they are made. -->
+  <a class="srow" id="groupsLink" href="/groups" title="Choose the groups the dictionary picker offers"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.2 2.9v4.2l6.7 6.7 4.9-4.9-6.7-6.7z"/><circle cx="5.2" cy="5.7" r=".9"/></svg><span class="sl">Edit groups…</span><span class="chev" aria-hidden="true">›</span></a>
+  <!-- Word-form data is installed long after first run: "why does estuviera
+       find nothing?" is asked while searching, so the link is in Search as
+       well as on the setup page (D212). One stem, two forms. -->
+  <a class="srow" id="lemmaLink" href="/lemmas" title="Install lemma data, so that an inflected form finds its lemma"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.2 8h2.6"/><path d="M4.8 8V5a1.4 1.4 0 0 1 1.4-1.4h4.4"/><path d="M4.8 8v3a1.4 1.4 0 0 0 1.4 1.4h4.4"/></svg><span class="sl">Lemmatization…</span><span class="chev" aria-hidden="true">›</span></a>
 </div>
 <h3 class="shd" id="shdEmpty">Empty search box</h3>
 <div class="sgrp" role="group" aria-labelledby="shdEmpty">
@@ -251,21 +256,18 @@
   <div class="srow sub" id="histRow"><button type="button" class="sdel sbtn danger" id="histClear" title="Delete all the words in your history"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.6 4.2h10.8M6.2 4.2V2.7h3.6v1.5M4.1 4.2l.7 9.1h6.4l.7-9.1"/></svg>Clear history</button>
     <span class="sgone" id="histGone" hidden></span><button type="button" class="sundo" id="histUndo" hidden>Undo</button></div>
 </div>
-<!-- "Setup", not "Library": the library is one of the paths listed under
-     these rows, and one word must not name two things. -->
-<h3 class="shd" id="shdLib">Setup</h3>
+<!-- Library (D212): only rows about your dictionaries and where they live -
+     the folders, taking in what changed in them, and the indexes. The
+     library path listed under the page (DB_DIR) is the narrower sense of the
+     same word, part of this group's subject, not a second meaning. Rows that
+     configure search (groups, lemma data) are in Search. -->
+<h3 class="shd" id="shdLib">Library</h3>
 <div class="sgrp" role="group" aria-labelledby="shdLib">
   <a class="srow" id="editFolders" href="/setup"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M1.6 4a1 1 0 0 1 1-1h3.3l1.5 1.7h6a1 1 0 0 1 1 1v6.3a1 1 0 0 1-1 1H2.6a1 1 0 0 1-1-1z"/></svg><span class="sl">Edit folders…</span><span class="smeta" id="folderSummary"></span><span class="chev" aria-hidden="true">›</span></a>
-  <!-- Word-form data is installed long after first run: "why does estuviera
-       find nothing?" is asked while searching, so the link is here as well as
-       on the setup page. One stem, two forms. -->
-  <a class="srow" id="lemmaLink" href="/lemmas" title="Install lemma data, so that an inflected form finds its lemma"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.2 8h2.6"/><path d="M4.8 8V5a1.4 1.4 0 0 1 1.4-1.4h4.4"/><path d="M4.8 8v3a1.4 1.4 0 0 0 1.4 1.4h4.4"/></svg><span class="sl">Lemmatization…</span><span class="chev" aria-hidden="true">›</span></a>
-  <!-- The picker's groups are a file the user owns (D162). A tag: a group is
-       a label a dictionary wears. -->
-  <a class="srow" id="groupsLink" href="/groups" title="Choose the groups the dictionary picker offers"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.2 2.9v4.2l6.7 6.7 4.9-4.9-6.7-6.7z"/><circle cx="5.2" cy="5.7" r=".9"/></svg><span class="sl">Edit groups…</span><span class="chev" aria-hidden="true">›</span></a>
-  <!-- The two rows that spend CPU and disk come last, so what they open
-       (#scanBox after a rescan, #ftsAllBox) appears right under them: the
-       answer where the question was asked (D156, D31). Full-text reveals a
+  <!-- Rescan beside Edit folders: both act on the folders. The group is three
+       rows, so what the two actions open (#scanBox after the group,
+       #ftsAllBox under it) is at most one row from the tap: the answer where
+       the question was asked (D156, D31). Full-text reveals a
        choice and keeps the ▸/▾ every disclosure in this app uses; the verb is
        on the button inside, which is what indexes. "every dictionary", never
        "globally": the scope must not be misread. -->
@@ -282,9 +284,9 @@
 <div class="sgrp sreset">
   <div class="srow" id="resetRow"><button type="button" class="sact sbtn" id="resetBtn"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.7 8a5.3 5.3 0 1 0 1.7-3.9"/><path d="M2.4 2v3h3"/></svg>Reset settings</button>
     <span class="sgone" id="resetGone" hidden>Settings reset</span><button type="button" class="sundo" id="resetUndo" hidden>Undo</button></div>
-  <div class="sfoot flush">Every setting above goes back to its default. Your folders, dictionaries, styles and words stay as they are</div>
+  <div class="sfoot flush">Every setting above goes back to its default. Your folders, dictionaries and their indexes, groups, lemma data, styles and words stay as they are</div>
 </div>
-<!-- The paths the Setup rows act on (D48: the path is the content), after
+<!-- The paths the Library rows act on (D48: the path is the content), after
      the actions: this page is opened to do something more often than to read
      a path. -->
 <div id="folderBody"></div>

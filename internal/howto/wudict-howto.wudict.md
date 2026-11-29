@@ -33,7 +33,7 @@ Type `wudict help` in the search box for quick access, and [browse](/browse?dict
 - A [random word](<entry://wudict random word>) under the empty search box: tap it to read it, ![](die.svg) for another
 - Text size: <kbd>☰</kbd> → <kbd>Settings</kbd> → <kbd>−</kbd> <kbd>+</kbd>; 💻 also at the top of <kbd>☰</kbd>
 - [Lemmatization](<entry://wudict lemmatization>) for 24 languages: <kbd>☰</kbd> → <kbd>Settings</kbd> → <kbd>Lemmatization…</kbd>; English is built in
-- Every headword of a dictionary: <kbd>☰</kbd> → <kbd>Settings</kbd> → <kbd>Browse A–Z…</kbd>
+- Every headword of a dictionary: ![](browse.svg) <kbd>Browse</kbd> on the dictionary in <kbd>☰</kbd>
 - Your own CSS and fonts: <kbd>☰</kbd> → <kbd>Settings</kbd> → <kbd>Custom styles…</kbd>
 - 📱 Full screen, edge to edge and into the camera cutout: long-tap the wuDict icon → **Settings** → **Screen**
 - 📱 Select text in any app, then choose <kbd>**wuDict**</kbd> in the text selection menu
@@ -180,27 +180,26 @@ When a single word finds nothing in any dictionary, its lemma included, the resu
 - ![](highlight.svg) <kbd>Highlight matches</kbd>: mark the words a [full-text](<entry://wudict full-text>) search found.
 - ![](speak.svg) <kbd>Read aloud</kbd>: click a sentence or a headword twice (📱 tap twice) to hear it in a system voice. See [wudict read aloud](<entry://wudict read aloud>).
 - ![](styles.svg) <kbd>Custom styles…</kbd>: [your own look](<entry://wudict styles>).
-- ![](browse.svg) <kbd>Browse A–Z…</kbd>: [read a dictionary page by page](<entry://wudict browse>).
 
 **Search**
 
 - **While you type**: see [wudict headword list](<entry://wudict headword list>).
 - **Open automatically**: see [wudict welcome](<entry://wudict welcome>).
 - **Group by**: which groups the dictionary picker offers (language, language pair, content, publisher). [Edit groups](/groups) changes them or adds your own, one line per group: `MyGroup = text, other text`. A dictionary joins the group when one of the texts is anywhere in its title or file name. Between backticks, a text is a regular expression: `` MyGroup = `^the\b` ``.
+- <kbd>Edit groups…</kbd>: the groups of the dictionary picker, as under **Group by**.
+- ![](lemmas.svg) <kbd>Lemmatization…</kbd>: [lemma data](<entry://wudict lemmatization>).
 
 **Empty search box**
 
 - ![](die.svg) <kbd>Show random word</kbd>, <kbd>Random word from</kbd>: see [wudict random word](<entry://wudict random word>).
 - <kbd>Keep history</kbd>, <kbd>Clear history</kbd>: see [wudict history](<entry://wudict history>).
 
-**Setup**
+**Library**
 
 - ![](folder.svg) <kbd>Edit folders…</kbd>: [add dictionaries](<entry://wudict add dictionaries>).
-- ![](lemmas.svg) <kbd>Lemmatization…</kbd>: [lemma data](<entry://wudict lemmatization>).
-- <kbd>Edit groups…</kbd>: the groups of the dictionary picker, as under **Group by**.
 - ![](rescan.svg) <kbd>Rescan folders</kbd>: find dictionaries added or removed since. If a dictionary's files are gone, it offers to delete its library folder. The same ![](rescan.svg) is at the end of the find field above the dictionary list, and opening the list does it by itself when the folders have changed.
 - <kbd>Full-text for every dictionary…</kbd>: build every full-text [index](<entry://wudict index>) at once.
-- <kbd>Reset settings</kbd>: every setting above back to its default; <kbd>Undo</kbd> in its place for a few seconds. Folders, dictionaries, styles and your words stay as they are.
+- <kbd>Reset settings</kbd>: every setting above back to its default; <kbd>Undo</kbd> in its place for a few seconds. Folders, dictionaries and their indexes, groups, lemma data, styles and your words stay as they are.
 - Under it: the dictionary folders, the library and the config file in use.
 
 ***
@@ -288,7 +287,7 @@ Article text is stored with zstd. To store it with DEFLATE instead, for a progra
 ## wudict browse
 ## wudict all headwords
 
-**Read a dictionary word by word, A to Z**: ![](browse.svg) <kbd>Browse</kbd> on a dictionary in <kbd>☰</kbd>, or ![](browse.svg) <kbd>Browse A–Z…</kbd> in <kbd>☰</kbd> → <kbd>Settings</kbd>. [Try it on this guide](/browse?dict=wudict-howto).
+**Read a dictionary word by word, A to Z**: ![](browse.svg) <kbd>Browse</kbd> on a dictionary in <kbd>☰</kbd>, or the dictionary's name beside the random word. [Try it on this guide](/browse?dict=wudict-howto).
 
 Tap a letter to jump; type a word, or its start, in <kbd>Jump to…</kbd> to go there; tap a headword to read it. After a jump, the headword you typed is filled in colour. A headword that starts with what you typed has a frame, with the typed part in bold. When no headword matches, a line shows where your word would be. Accents and capitals do not matter. 💻 The <kbd>←</kbd> <kbd>→</kbd> keys turn pages, <kbd>Home</kbd> <kbd>End</kbd> jump to the first and last page.
 

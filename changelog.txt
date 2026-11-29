@@ -21,6 +21,7 @@ v3.7.12
 (dictionaries) Opening ☰ adds dictionaries copied into your folders since the last look, and says which were added or are gone; a dictionary whose files are gone is offered for deletion right there
 (dictionaries) ↻ beside the find field at the top of ☰ rescans the folders, and a name that finds no dictionary offers Rescan folders under the field
 (dictionaries) After an update, the main screen says once how many dictionaries need rebuilding and their size, with Rebuild and Later; search keeps working meanwhile
+(settings) Settings holds only settings: Edit groups… and Lemmatization… are under Search, and Setup is now Library, with Edit folders…, Rescan folders and Full-text for every dictionary…. Browse A–Z… is gone from Settings: use Browse on a dictionary in ☰. Reset settings says it keeps your indexes, groups and lemma data
 
 🐛 Bug Fixes
 (security) A DSL or wudict markdown dictionary could be made to serve any file in its folder or below it; like an MDict dictionary, it now serves only the kinds of file a dictionary bundles (stylesheets, scripts, images, sound, video, fonts)

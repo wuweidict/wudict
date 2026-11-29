@@ -96,7 +96,7 @@ the meaning given.
 | **dictionary files** | the files a dictionary consists of on disk: `.mdx` + `.mdd`, `.ifo` + `.idx` + `.dict.dz`, … | original(s), source, source files |
 | **index** (verb), **indexed**, **indexing** | building the dictionary's copy in the library | prepare, ingest (except the `ingest` command), cache, import, build |
 | **not indexed** | searched through the dictionary's own format | preview, cached, raw |
-| **library** | the folder of all indexed dictionaries (`DB_DIR`, `~/.wudict/db`) | DB folder, DB dir, database, cache folder, internal databases |
+| **library** | the folder of all indexed dictionaries (`DB_DIR`, `~/.wudict/db`); also the Settings group for the folders, rescan and full-text, of which that folder is part (D212) | DB folder, DB dir, database, cache folder, internal databases |
 | **library folder** | one dictionary's folder in the library (`text.db`, `media.db`, `info.txt`, `res/`) | index folder, prepared folder, cache folder |
 | **headword index** | the index every indexed dictionary has: exact and prefix search | regular index, base index |
 | **full-text index** | the index behind full-text search (FTS5) | FTS index (except in API and CLI reference), text index |
@@ -112,7 +112,7 @@ the meaning given.
 | **resource** | a file a dictionary ships: stylesheet, script, image, audio, font | asset, media file (for all of them) |
 | **resource override** | a file in a library folder's `res/` that wudict serves instead of the dictionary's own | patch, repair, fix, replacement |
 | **dictionary panel** | the panel the <kbd>☰</kbd> button opens | ☰ panel, the panel (on first mention) |
-| **Settings** | the page of the dictionary panel that <kbd>⚙ Settings</kbd> opens; its groups are Reading, Search, Empty search box and Setup | cog menu, folder summary, drawer, preferences, options |
+| **Settings** | the page of the dictionary panel that <kbd>⚙ Settings</kbd> opens; its groups are Reading, Search (which also holds Edit groups… and Lemmatization…), Empty search box and Library | cog menu, folder summary, drawer, preferences, options |
 | **setup page** | `/setup` | settings page, configuration page |
 | **dictionary picker** | the dictionary drop-down next to the search box | dropdown, selector |
 | **group** | a set of dictionaries the picker offers, defined in `groups.ini` | facet, category, tag |
