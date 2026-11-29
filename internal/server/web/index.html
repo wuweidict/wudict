@@ -96,6 +96,9 @@
      state is truly 0px rather than 0px plus padding. -->
 <div id="notice" class="notice" role="alert" hidden><div class="ntxt" id="noticeMsg"></div>
 <button type="button" class="btn" id="noticeClose" title="Dismiss" aria-label="Dismiss">✕</button></div>
+<!-- The Rebuild offer, once per version of the app (D211): a choice, not an
+     alarm, so a bulkbox and not a .notice. Later leaves it in the panel. -->
+<div id="rebuildNote" class="bulkbox mainnote" hidden></div>
 <div id="status" role="status" aria-live="polite"><div class="msg"><div class="txt" id="statusMsg"></div></div></div>
 <div id="out"></div>
 </main>
@@ -128,7 +131,13 @@
      the field is empty and something is pinned (D166). -->
 <div class="pfrow"><label class="pfind"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M7.1 2.4a4.7 4.7 0 1 0 0 9.4 4.7 4.7 0 0 0 0-9.4zm3.6 8.3l3 3"/></svg>
 <input type="search" id="panelFind" autocomplete="off" placeholder="→ dictionary or setting" enterkeyhint="done" aria-label="Find a dictionary or a setting" aria-controls="setHits panelList"></label>
-<button type="button" id="azBtn" aria-expanded="false" aria-controls="azAsk" title="Unpin all dictionaries and list them A–Z" hidden>A–Z</button></div>
+<button type="button" id="azBtn" aria-expanded="false" aria-controls="azAsk" title="Unpin all dictionaries and list them A–Z" hidden>A–Z</button>
+<!-- Rescan folders, last in the row (D211 Am. 1): A–Z comes and goes between
+     the field and it, so it never moves, and it stays while the field holds
+     text - a name that finds nothing is when a rescan is wanted. Its answer
+     (#scanBox) is the first thing under this row. The Settings row's glyph:
+     a harmless act whose answer is in words, so one tap teaches it. -->
+<button type="button" id="findRescan" title="Rescan folders" aria-label="Rescan folders" aria-controls="scanBox"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13.3 8a5.3 5.3 0 1 1-1.7-3.9"/><path d="M13.6 2v3h-3"/></svg></button></div>
 <div class="azq" id="azAsk" hidden></div></div>
 <div class="panel-scroll">
 <!-- The settings the find field matches, above the dictionaries it matches
@@ -136,6 +145,9 @@
      is looking for a setting, and the field is the one already in hand. -->
 <div id="setHits" hidden></div>
 <div id="reindexLine" class="bulkbox" hidden aria-live="polite"></div>
+<!-- What a rescan changed, and the orphans it found (rescanFolders): under the
+     row that asked, so it moves between here and Settings → Setup. -->
+<div id="scanBox" class="bulkbox orphbox" hidden aria-live="polite"></div>
 <div class="allrow"><label for="enAll" id="enAllLabel">Enable all</label>
 <input type="checkbox" class="en" id="enAll" aria-label="Enable all dictionaries"></div>
 <div id="panelList"></div>
@@ -252,7 +264,7 @@
        a label a dictionary wears. -->
   <a class="srow" id="groupsLink" href="/groups" title="Choose the groups the dictionary picker offers"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.2 2.9v4.2l6.7 6.7 4.9-4.9-6.7-6.7z"/><circle cx="5.2" cy="5.7" r=".9"/></svg><span class="sl">Edit groups…</span><span class="chev" aria-hidden="true">›</span></a>
   <!-- The two rows that spend CPU and disk come last, so what they open
-       (#orphanBox after a rescan, #ftsAllBox) appears right under them: the
+       (#scanBox after a rescan, #ftsAllBox) appears right under them: the
        answer where the question was asked (D156, D31). Full-text reveals a
        choice and keeps the ▸/▾ every disclosure in this app uses; the verb is
        on the button inside, which is what indexes. "every dictionary", never
@@ -261,7 +273,6 @@
   <button type="button" class="srow disc" id="ftsAllBtn" aria-expanded="false" aria-controls="ftsAllBox"
     title="Add the full-text index to every dictionary: search inside article text. Uses more disk space."><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 3.5h12M2 7.5h6M2 11.5h4"/><circle cx="11.3" cy="10.3" r="2.4"/><path d="M13.1 12.1l1.6 1.6"/></svg><span class="sl">Full-text for every dictionary…</span></button>
 </div>
-<div id="orphanBox" class="bulkbox orphbox" hidden></div>
 <div id="ftsAllBox" class="bulkbox" hidden></div>
 <!-- One Reset for every setting on this page (D209 Am. 2): what the rows
      above set, back to its default, with Undo in place. Not the folders, the

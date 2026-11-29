@@ -97,8 +97,9 @@ An index is **outdated** when:
   [`COMPRESSION`](../reference/configuration.md#compression). After the upgrade
   to zstd, this is true of every dictionary indexed before.
 
-The dictionary panel then shows *N dictionaries have outdated indexes* and
-<kbd>Rebuild</kbd>. [`wudict reindex`](../reference/cli.md#reindex) does the
+The dictionary panel then shows *N dictionaries need rebuilding* and
+<kbd>Rebuild</kbd>; after an update the main screen offers it once too, with
+<kbd>Later</kbd>. [`wudict reindex`](../reference/cli.md#reindex) does the
 same from a terminal. A rebuild keeps the indexes and the media pack of each
 dictionary. <kbd>Stop</kbd> ends it after the current dictionary.
 
@@ -132,7 +133,8 @@ files are gone, the switches are locked: the library folder is the only copy.
 
 An **orphan** is a library folder whose dictionary files are gone.
 
-- <kbd>Rescan folders</kbd> lists the orphans with their sizes. It deletes the
+- A rescan lists the orphans with their sizes: <kbd>Rescan folders</kbd>, or
+  opening <kbd>☰</kbd> after dictionary files were deleted. It deletes the
   ticked ones. It keeps the unticked ones and does not list them again.
 - A dictionary file moved within the dictionary folders is not an orphan: its
   library folder follows it.

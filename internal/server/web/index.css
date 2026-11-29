@@ -313,6 +313,8 @@ select{font-size:13px;color:var(--fg-soft);background:var(--bg-card);
   padding:var(--sp-2) var(--sp-3);border:1px solid var(--danger-line);border-radius:10px;
   background:var(--danger-soft);color:var(--fg);font-size:13px}
 .notice[hidden]{display:none}
+/* the Rebuild offer on the main screen (#rebuildNote) sits where .notice does */
+.bulkbox.mainnote{margin-top:var(--sp-2);font-size:13px}
 .notice .ntxt{flex:1;min-width:0;overflow-wrap:anywhere}
 .notice p{margin:0}
 .notice p+p{margin-top:.3em}
@@ -712,6 +714,19 @@ html:has(#panel.show) .bar{padding-right:var(--wd-sbw,0px)}
   transition:color var(--t-1),border-color var(--t-1)}
 #azBtn:hover,#azBtn[aria-expanded=true]{color:var(--fg);border-color:var(--accent)}
 #azBtn:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+/* Rescan, A–Z's shape at the field's height (D211 Am. 1): a taller button
+   would grow the row and push the whole list down. Wider on touch instead.
+   It turns while the rescan runs, the only progress the panel shows. */
+#findRescan{flex:none;display:flex;align-items:center;justify-content:center;width:40px;
+  padding:0;cursor:pointer;color:var(--fg-soft);background:var(--bg-card);border:1px solid var(--line);
+  border-radius:8px;transition:color var(--t-1),border-color var(--t-1)}
+@media (pointer:coarse){#findRescan{width:44px}}
+#findRescan svg{width:16px;height:16px}
+@media (hover:hover){#findRescan:hover{color:var(--fg);border-color:var(--accent)}}
+#findRescan:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+#findRescan[aria-busy=true]{cursor:progress;color:var(--fg)}
+#findRescan[aria-busy=true] svg{animation:spin 1s linear infinite}
+@media (prefers-reduced-motion:reduce){#findRescan[aria-busy=true] svg{animation-duration:3s}}
 /* Unpinning everything loses an order the user made, and asks first - in
    place, under the button, the way Remove… asks on its card. Amber and not
    the removal's hazard stripes: the order can be made again, the files that
@@ -736,6 +751,12 @@ html:has(#panel.show) .bar{padding-right:var(--wd-sbw,0px)}
 #panelList .pdiv::before,#panelList .pdiv::after{content:"";flex:1;border-top:1px solid var(--line)}
 #panelList .pdiv[hidden]{display:none}
 #panelList .nofind{margin:var(--sp-2);color:var(--fg-faint);font-size:12px}
+/* A name that finds nothing offers the rescan in words, under the field the
+   reader typed in (D211 Am. 1): text-sized, but a 40/48 px target. */
+#panelList .nofind button{font:inherit;color:var(--fg);font-weight:600;background:none;border:0;
+  padding:0 .3em;min-height:40px;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+@media (pointer:coarse){#panelList .nofind button{min-height:48px}}
+#panelList .nofind button:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
 /* The master switch sits in the same right-hand column as the per-card ones,
    so the column reads as one control surface instead of a stray toggle
    (right padding = card padding + its 1px border). It sits DIRECTLY above

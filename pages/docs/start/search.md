@@ -293,7 +293,8 @@ Each dictionary row:
 -   **About this dictionary**: its groups and its own description.
 
 <kbd>Rescan folders</kbd> re-reads the dictionary folders; use it after adding
-or deleting dictionary files.
+or deleting dictionary files. It is also the ↻ beside the find field above the
+dictionary list, and the list does it by itself when it opens on folders that have changed.
 
 ## Link to a search
 

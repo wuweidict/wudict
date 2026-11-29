@@ -53,7 +53,8 @@ Requires Android 8.0 or later on a 64-bit ARM (`arm64`) device.
 1. Copy every file of the dictionary to *Internal storage → Dictionaries*: with
    a file manager, over USB, or with `adb push`. [Formats](../dictionaries/formats.md)
    lists the files of each format. Subfolders are read.
-2. Click <kbd>☰</kbd> → <kbd>Settings</kbd> → <kbd>Rescan folders</kbd>.
+2. Click <kbd>☰</kbd>: wudict adds new dictionaries when the list opens. If one
+   is still missing, click ↻ (Rescan folders) beside the find field.
 
 ``` sh title="from a computer, with adb"
 adb push Oxford.mdx Oxford.mdd /sdcard/Dictionaries/

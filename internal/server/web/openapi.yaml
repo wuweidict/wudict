@@ -422,6 +422,34 @@ paths:
         '500':
           $ref: '#/components/responses/ServerError'
 
+  /api/folders/changed:
+    get:
+      tags: [internal]
+      operationId: foldersChanged
+      x-internal: true
+      summary: Count the dictionary files added and removed since the last rescan
+      description: >
+        Walks the dictionary folders and compares the dictionary files found
+        with what the last rescan found. Nothing is opened, prepared or
+        removed; call /api/rescan to take the change in. Both counts are 0
+        before the first rescan.
+      x-codeSamples:
+        - lang: Shell
+          label: curl
+          source: |
+            curl -s 'http://127.0.0.1:6888/api/folders/changed'
+      responses:
+        '200':
+          description: The counts.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [added, gone]
+                properties:
+                  added: { type: integer, minimum: 0, description: 'Dictionary files found now and not by the last rescan.' }
+                  gone: { type: integer, minimum: 0, description: 'Dictionary files the last rescan found and this walk does not.' }
+
   /api/howto:
     post:
       tags: [internal]

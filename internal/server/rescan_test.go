@@ -156,3 +156,43 @@ func TestRescanClosesVanishedDictionary(t *testing.T) {
 		t.Fatalf("the backend of a vanished dictionary was left open: %T", d)
 	}
 }
+
+// FolderChanges counts what a Rescan would take in, and changes nothing: the
+// counts stay until a Rescan makes the walk the new baseline.
+func TestFolderChanges(t *testing.T) {
+	dir := t.TempDir()
+	write := func(n string) {
+		if err := os.WriteFile(filepath.Join(dir, n), []byte("x"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("a.fake")
+	write("b.fake")
+	isolatedDBDir(t)
+	reg, err := NewRegistry([]string{dir}, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	check := func(wantAdded, wantGone int) {
+		t.Helper()
+		if a, g := reg.FolderChanges(); a != wantAdded || g != wantGone {
+			t.Fatalf("FolderChanges = +%d -%d, want +%d -%d", a, g, wantAdded, wantGone)
+		}
+	}
+	check(0, 0)
+	write("c.fake")
+	write("d.fake")
+	if err := os.Remove(filepath.Join(dir, "a.fake")); err != nil {
+		t.Fatal(err)
+	}
+	write("notes.txt") // not a dictionary: no change
+	check(2, 1)
+	check(2, 1) // a check is not a rescan
+	if n := reg.Count(); n != 2 {
+		t.Fatalf("FolderChanges changed the registry: %d dictionaries", n)
+	}
+	if err := reg.Rescan(); err != nil {
+		t.Fatal(err)
+	}
+	check(0, 0)
+}

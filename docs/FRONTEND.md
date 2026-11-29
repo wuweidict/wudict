@@ -187,7 +187,8 @@ its row, which is the moment to check the name means the same thing there.
 | `.fs` | `§panel` `§setpage` | the text-size control |
 | `.fsbtn` | `§panel` `§setpage` | its − and + |
 | `.fsval` | `§panel` `§setpage` | its size, which resets it |
-| `.bulkbox` | `§panel` `§setpage` | a box that asks about many dictionaries at once |
+| `.bulkbox` | index.html `§panel` `§setpage` | a box that asks about many dictionaries at once |
+| `.go` | `§panel` `§setpage` | the filled button in such a box, the one that does what it asks |
 | `.srow` | `§panelfind` `§setpage` | a Settings row: the page, and the panel's find answers |
 | `.sgrp` | `§panelfind` `§setpage` | a group of Settings rows |
 | `.shd` | `§panelfind` `§setpage` | a Settings group's heading |

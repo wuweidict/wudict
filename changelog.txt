@@ -18,6 +18,9 @@ v3.7.12
 (install) Homebrew on macOS and Linux: brew install wuweidict/tap/wudict; brew services start wudict starts wudict at login, with the menu-bar icon on macOS
 (command line) wudict --help has a Syntax section and more examples: flags come before the dictionary and the word, a path with spaces is quoted, a pattern goes in single quotes
 (command line) wudict info and wudict rm name the files "dictionary" and "library", info lists the search modes by name, and messages say "indexed" where they said "prepared"
+(dictionaries) Opening ☰ adds dictionaries copied into your folders since the last look, and says which were added or are gone; a dictionary whose files are gone is offered for deletion right there
+(dictionaries) ↻ beside the find field at the top of ☰ rescans the folders, and a name that finds no dictionary offers Rescan folders under the field
+(dictionaries) After an update, the main screen says once how many dictionaries need rebuilding and their size, with Rebuild and Later; search keeps working meanwhile
 
 🐛 Bug Fixes
 (security) A DSL or wudict markdown dictionary could be made to serve any file in its folder or below it; like an MDict dictionary, it now serves only the kinds of file a dictionary bundles (stylesheets, scripts, images, sound, video, fonts)

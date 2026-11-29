@@ -198,7 +198,7 @@ When a single word finds nothing in any dictionary, its lemma included, the resu
 - ![](folder.svg) <kbd>Edit folders…</kbd>: [add dictionaries](<entry://wudict add dictionaries>).
 - ![](lemmas.svg) <kbd>Lemmatization…</kbd>: [lemma data](<entry://wudict lemmatization>).
 - <kbd>Edit groups…</kbd>: the groups of the dictionary picker, as under **Group by**.
-- ![](rescan.svg) <kbd>Rescan folders</kbd>: find dictionaries added or removed since. If a dictionary's files are gone, it offers to delete its library folder.
+- ![](rescan.svg) <kbd>Rescan folders</kbd>: find dictionaries added or removed since. If a dictionary's files are gone, it offers to delete its library folder. The same ![](rescan.svg) is at the end of the find field above the dictionary list, and opening the list does it by itself when the folders have changed.
 - <kbd>Full-text for every dictionary…</kbd>: build every full-text [index](<entry://wudict index>) at once.
 - <kbd>Reset settings</kbd>: every setting above back to its default; <kbd>Undo</kbd> in its place for a few seconds. Folders, dictionaries, styles and your words stay as they are.
 - Under it: the dictionary folders, the library and the config file in use.
@@ -238,7 +238,7 @@ In <kbd>☰</kbd> → <kbd>Settings</kbd>, the first row: <kbd>−</kbd> <kbd>15
 - 📱 The wuDict build from GitHub also reads *Internal storage → Dictionaries*, once you allow *All files access*.
 - 💻 **Folders**: on [Setup](/setup), paste the path of any folder; subfolders are read too. The default is `~/Dictionaries`.
 
-After copying files into a folder, press ![](rescan.svg) <kbd>Rescan folders</kbd> in <kbd>☰</kbd> → <kbd>Settings</kbd>. Copy every part of a dictionary: see [wudict formats](<entry://wudict formats>).
+After copying files into a folder, open <kbd>☰</kbd>: new dictionaries are added when the list opens. If one is still missing, press ![](rescan.svg) beside the find field above the list. Copy every part of a dictionary: see [wudict formats](<entry://wudict formats>).
 
 ***
 

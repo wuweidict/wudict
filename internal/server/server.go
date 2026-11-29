@@ -1194,6 +1194,15 @@ func (s *Server) handleRescan(w http.ResponseWriter, r *http.Request) {
 	s.handleDicts(w, r)
 }
 
+// handleFoldersChanged answers whether a Rescan would find other dictionary
+// files than the last one did, without doing it (Registry.FolderChanges): the
+// page asks when the panel opens, and rescans only on a change.
+func (s *Server) handleFoldersChanged(w http.ResponseWriter, r *http.Request) {
+	added, gone := s.reg.FolderChanges()
+	w.Header().Set("Cache-Control", "no-store")
+	writeJSON(w, map[string]int{"added": added, "gone": gone})
+}
+
 // streamSlot names one dictionary in the result layout (begin message).
 type streamSlot struct {
 	Dict string `json:"dict"`

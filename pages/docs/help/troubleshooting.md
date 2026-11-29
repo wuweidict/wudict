@@ -11,7 +11,7 @@ description: Symptoms, causes and fixes - missing dictionaries, port in use, no 
 | --- | --- |
 | The files are not in a dictionary folder | Compare the folders printed at startup, or shown in <kbd>☰</kbd> → <kbd>Settings</kbd>, with where the files are |
 | A file is missing | A StarDict `.dict.dz` needs its `.ifo` and `.idx`; see [Formats](../dictionaries/formats.md) |
-| The files were added while wudict was running | <kbd>☰</kbd> → <kbd>Settings</kbd> → <kbd>Rescan folders</kbd> |
+| The files were added while wudict was running | Open <kbd>☰</kbd>, or click ↻ (Rescan folders) beside its find field |
 | Wrong separator in `DICT_DIR` (environment) | `:` on macOS and Linux, `;` on Windows |
 
 ``` sh title="the dictionaries wudict finds in a folder"

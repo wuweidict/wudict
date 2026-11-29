@@ -14,7 +14,8 @@ on the setup page.
    ([`DICT_DIR`](../reference/configuration.md#dict_dir)), e.g. `Oxford.mdx`
    and `Oxford.mdd`. Subfolders are read. [Formats](formats.md) lists the
    files of each format.
-2. Click <kbd>☰</kbd> → <kbd>Settings</kbd> → <kbd>Rescan folders</kbd>.
+2. Click <kbd>☰</kbd>: wudict adds new dictionaries when the list opens. If one
+   is still missing, click ↻ (Rescan folders) beside the find field.
 
 ## Import a file or a link
 

@@ -360,7 +360,7 @@ For problems, see [Troubleshooting](troubleshooting.md).
     1.  Rename the file, language pair first, headword language first:
         `de-en-collins.mdx`. For a dictionary in one language, use one code:
         `de-duden.mdx`. Or put the file in a folder named by the code: `de/`.
-    2.  <kbd>☰</kbd> → <kbd>Settings</kbd> → <kbd>Rescan folders</kbd>.
+    2.  Open <kbd>☰</kbd>: the list takes in the renamed file when it opens.
 
 ??? question "Which build, -cgo or -purego?"
 

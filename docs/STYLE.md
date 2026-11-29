@@ -123,7 +123,7 @@ the meaning given.
 | **random word** | a headword wudict draws at random from the indexed dictionaries of the search, shown under the empty search box (D202) | word of the day, surprise, lucky, discover, explore, shuffle, serendipity |
 | **import** | installing dictionary files from a file or a link | download (for the whole act), add |
 | **outdated** | indexed by an older version of wudict, or from dictionary files that have changed since | stale, old |
-| **reindex** | rebuild an outdated index | refresh, rebuild (as the name of the act) |
+| **reindex** | rebuild an outdated index; in the app's offer the verb is **Rebuild** (button) and *need rebuilding* (D211), since the offer names what is done, not the command | refresh |
 | **access key** | the token a request from the network must carry | password, token (except `wudict token`), secret |
 | **orphan** | a library folder whose dictionary files are gone | leftover, deleted externally |
 

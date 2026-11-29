@@ -1194,7 +1194,8 @@ function syncPanelHeader(){
    rotation mid-rebuild picks it up again from the poll. */
 let reindexSt=null,reindexTimer=0,reindexStopping=false;
 function renderReindex(){
-  const box=$("reindexLine"),st=reindexSt;
+  const box=$("reindexLine"),st=reindexSt,n=dicts.filter(d=>d.outdated).length;
+  renderRebuildNote(n); // first: a running job takes the main screen's offer down
   if(st&&st.running){
     const at=Math.min(st.done+1,st.total),
       pct=st.currentTotal?` ${Math.min(100,Math.floor(st.currentDone/st.currentTotal*100))}%`:"";
@@ -1204,13 +1205,48 @@ function renderReindex(){
         '<p><button type="button" class="btn" id="reindexStop">Stop</button></p>');
     box.hidden=false;return;
   }
-  const n=dicts.filter(d=>d.outdated).length,failed=st&&st.failed||[];
+  const failed=st&&st.failed||[];
   if(!n&&!failed.length){box.hidden=true;box.innerHTML="";return}
-  box.innerHTML=(n?`<p>${n} ${n===1?"dictionary has":"dictionaries have"} outdated indexes `+
-      '<button type="button" class="btn" id="reindexGo">Rebuild</button></p>':"")+
+  box.innerHTML=(n?`<p>${rebuildWhat(n)} `+
+      '<button type="button" class="btn go" id="reindexGo">Rebuild</button></p>'+
+      '<p class="cost">Search keeps working meanwhile</p>':"")+
     (failed.length?'<p>Could not rebuild: '+failed.map(esc).join("; ")+"</p>":"");
   box.hidden=false;
 }
+/* What the offer says (D211): how many, and the size of what is rebuilt, the
+   one figure that predicts how long it takes. The cause - wudict was updated,
+   or a dictionary's files changed - is the reader's to know only when the app
+   saw the version change; "outdated" alone reads as the reader's fault. */
+function rebuildWhat(n){
+  const size=dicts.filter(d=>d.outdated).reduce((s,d)=>s+(d.dbSize||0),0);
+  return `${n} ${n===1?"dictionary needs":"dictionaries need"} rebuilding`+(size?` · ${mb(size)}`:"");
+}
+/* The same offer on the main screen, once per version of the app: an update
+   is when indexes go out of date, and a reader who never opens the panel
+   would never hear of it. Rebuild or Later both end it for this version;
+   the line in the panel stays until the work is done. */
+const APP_VER=(document.querySelector(".appabout .ver")||{}).textContent||"",
+  VER_KEY="wudict_ver",REBUILD_SEEN_KEY="wudict_rebuild_seen";
+const verBefore=(()=>{
+  try{const p=localStorage.getItem(VER_KEY);localStorage.setItem(VER_KEY,APP_VER);return p}catch(_){return null}
+})();
+function rebuildSeen(){try{return localStorage.getItem(REBUILD_SEEN_KEY)===APP_VER}catch(_){return false}}
+function setRebuildSeen(){try{localStorage.setItem(REBUILD_SEEN_KEY,APP_VER)}catch(_){}}
+function renderRebuildNote(n){
+  const box=$("rebuildNote"),st=reindexSt;
+  if(!n||!dictsSettled||(st&&st.running)||rebuildSeen()){box.hidden=true;box.innerHTML="";return}
+  const updated=verBefore&&verBefore!==APP_VER?`wudict was updated to ${esc(APP_VER)}. `:"";
+  box.innerHTML=`<p>${updated}${rebuildWhat(n)}. Search keeps working meanwhile.</p>`+
+    '<p><button type="button" class="btn go" id="rebuildGo">Rebuild</button>'+
+    '<button type="button" class="btn" id="rebuildLater">Later</button></p>';
+  box.hidden=false;
+}
+$("rebuildNote").addEventListener("click",e=>{
+  if(e.target.id==="rebuildLater"){setRebuildSeen();renderRebuildNote(0);return}
+  if(e.target.id!=="rebuildGo")return;
+  setRebuildSeen();renderRebuildNote(0);
+  startReindex(null);
+});
 function pollReindex(){
   clearTimeout(reindexTimer);
   reindexTimer=setTimeout(async()=>{
@@ -1234,15 +1270,24 @@ $("reindexLine").addEventListener("click",async e=>{
     return;
   }
   if(e.target.id!=="reindexGo")return;
-  e.target.disabled=true;
+  setRebuildSeen(); // the main screen's copy of the offer has been answered
+  startReindex(e.target);
+});
+async function startReindex(btn){
+  if(btn)btn.disabled=true;
   try{
     const r=await fetch("/api/reindex",{method:"POST"});
     if(!r.ok)throw new Error("HTTP "+r.status);
     reindexSt=await r.json();reindexStopping=false;
-  }catch(err){e.target.disabled=false;setStatus("Could not start the rebuild — "+esc(err.message));return}
-  if(reindexSt.running){renderReindex();pollReindex()}
+  }catch(err){if(btn)btn.disabled=false;setStatus("Could not start the rebuild — "+esc(err.message));return}
+  if(reindexSt.running){
+    renderReindex();pollReindex();
+    // from the main screen the progress is in the panel; say so where the reader is
+    if(!btn)setStatus(`<span class="spin"></span>Rebuilding ${reindexSt.total} `+
+      (reindexSt.total===1?"dictionary":"dictionaries")+" · progress in ☰","reindex");
+  }
   else loadDicts(); // nothing was outdated any more: the list was behind
-});
+}
 fetch("/api/reindex").then(r=>r.ok?r.json():null).then(st=>{
   if(st&&st.running){reindexSt=st;renderReindex();pollReindex()}
 }).catch(()=>{});
@@ -1658,8 +1703,13 @@ function findDicts(){
   el.classList.toggle("filtered",words.length>0);
   let none=el.querySelector(".nofind");
   if(words.length&&!shown){
-    if(!none)el.appendChild(none=Object.assign(document.createElement("p"),{className:"nofind"}));
-    none.textContent="No dictionary matches";
+    // the moment a rescan is most likely wanted: a name typed, nothing found
+    // (D211 Am. 1). Built once, so the button keeps focus as typing goes on.
+    if(!none){
+      el.appendChild(none=Object.assign(document.createElement("p"),{className:"nofind"}));
+      none.innerHTML='No dictionary matches · <button type="button">Rescan folders</button>';
+      none.querySelector("button").onclick=()=>rescanFolders($("reindexLine"));
+    }
   }else if(none)none.remove();
   syncPanelHeader();
 }
@@ -1694,7 +1744,7 @@ function showPanel(){layersChanged();panelSnap=panelState();
     Math.max(0,innerWidth-document.documentElement.clientWidth)+"px");
   // Settings is a detour, never where an opening lands
   setClose(false);
-  $("panel").classList.add("show");loadFolders();
+  $("panel").classList.add("show");loadFolders();checkFolders();
   // A touch keyboard would cover half the list it is meant to narrow, so on
   // a touch screen the field waits for a tap.
   if(!TAPS)$("panelFind").focus()}
@@ -1704,6 +1754,7 @@ function hidePanel(){
   setClose(false); // a layer of its own: it must not outlive the panel
   $("panel").classList.remove("show");
   askAZ(false);
+  closeScan(); // a rescan's answer belongs to the visit that asked; as "Not now", it records nothing
   const was=panelSnap;panelSnap=null;
   /* Only an "All dictionaries" answer is built from the enabled set. A view
      scoped to one dictionary — by the selector, or one-shot by an entry:// link
@@ -1749,7 +1800,7 @@ function setClose(focus){
 }
 $("setBtn").onclick=setOpen;
 $("setBack").onclick=()=>setClose();
-$("rescanBtn").onclick=()=>{loadDicts(true).then(loadFolders).then(checkOrphans)};
+$("rescanBtn").onclick=()=>rescanFolders($("rescanBtn").closest(".sgrp"));
 
 /* Folders & configuration ------------------------------------------------ */
 let cfgInfo=null;
@@ -1949,29 +2000,105 @@ $("ftsAllBox").addEventListener("click",async e=>{
   setStatus(`✓ Full-text index added to ${todo.length} ${todo.length===1?"dictionary":"dictionaries"}`);
   await loadDicts();if(lastQuery)doSearch();
 });
+/* Rescan folders (D211), started four ways: the Settings row, ↻ at the end of
+   the find row, "Rescan folders" after a name that finds nothing (D211 Am. 1),
+   and the panel opening on folders that hold other dictionary files than the
+   last rescan found (/api/folders/changed, a walk that opens nothing). The
+   page has the list from before and after, so it says what changed, by name.
+   It compares the dictionary FILES the folders hold (folderFiles), not the
+   rows: with USE_CACHED a deleted file's prepared copy stays listed from the
+   library under another id and the same name, and a list-based answer said
+   "nothing removed" right above the orphan offer for it (seen on Android).
+   #scanBox goes under whatever asked: the answer where
+   the question was (D156) - in the panel the first thing under the find row,
+   in Settings under Setup - and is scrolled into view. */
+// SCAN_NOTE_MS: how long "nothing changed" stays - long enough to read one
+// short line, not an Undo offer (user-directed: "e.g. 3 seconds")
+let scanning=false,scanTimer=0;const SCAN_NOTE_MS=3000;
+function nameList(list){
+  const shown=list.slice(0,3).map(n=>`<b>${esc(n)}</b>`).join(", ");
+  return list.length>3?`${shown} and ${list.length-3} more`:shown;
+}
+// path → label of the rows that are a file in the dictionary folders: not a
+// library database listed on its own (store.IsTextDB), not one the app ships
+function folderFiles(){
+  return new Map(dicts.filter(d=>d.path&&!d.builtin&&!/(^|[\\/])text\.db$|\.text\.db$/i.test(d.path))
+    .map(d=>[d.path,dictLabel(d)]));
+}
+async function rescanFolders(anchor,auto){
+  if(scanning)return;
+  scanning=true;
+  const btn=$("findRescan");btn.setAttribute("aria-busy","true");
+  const before=folderFiles();
+  let ok;
+  try{ok=await loadDicts(true)}finally{scanning=false;btn.removeAttribute("aria-busy")}
+  if(!ok)return; // loadDicts has said why
+  await loadFolders(); // and with them cfgInfo.canDelete, which the orphans need
+  const after=folderFiles();
+  let added=[...after].filter(([p])=>!before.has(p)).map(([,n])=>n),
+    gone=[...before].filter(([p])=>!after.has(p)).map(([,n])=>n);
+  // a name on both sides is a file moved within the folders: nothing to say
+  const a=new Set(added),g=new Set(gone);
+  added=added.filter(n=>!g.has(n));gone=gone.filter(n=>!a.has(n));
+  const say=[];
+  if(added.length)say.push("✓ Added "+nameList(added));
+  if(gone.length)say.push("No longer in your folders: "+nameList(gone));
+  // the automatic rescan speaks only of a change; a pressed one always answers
+  if(!say.length&&!auto)say.push("✓ No dictionaries added or removed");
+  if(auto&&!$("panel").classList.contains("show")){
+    if(say.length)setStatus(say.join(" · "));
+    return;
+  }
+  anchor.after($("scanBox"));
+  await checkOrphans(say,!added.length&&!gone.length);
+  const box=$("scanBox");
+  if(!box.hidden)box.scrollIntoView({block:"nearest"});
+}
+/* The panel opening is the one moment the folders are checked (D211): the
+   reader is looking at the list a copied file should be in. Added files are
+   taken in on the spot, as the next start of the app would; files gone only
+   leave the list, and their prepared data is offered for deletion below. */
+async function checkFolders(){
+  if(scanning||phase!=="ready")return;
+  let j;
+  try{const r=await fetch("/api/folders/changed");if(!r.ok)return;j=await r.json()}catch(_){return}
+  if((+j.added||0)+(+j.gone||0)>0)rescanFolders($("reindexLine"),true);
+}
+$("findRescan").onclick=()=>rescanFolders($("reindexLine"));
 /* Orphans (D156): prepared dictionaries whose files are gone - deleted by hand,
    renamed, or on a drive that is not connected; the app does not guess which.
-   Asked only after Rescan folders, the moment the user says their folders
+   Asked only after a rescan, the moment the folders are known to have
    changed, and only of a caller who may delete (D102: an offer that cannot be
    taken is noise). Every row starts ticked: most users treat prepared data as
    a cache of files they keep elsewhere. The one button names the whole deed
    ("Delete 2 · keep 1"), so the ticked list is the confirmation and there is
    no second "are you sure". Unticked rows are recorded as kept on the server
    and never asked about again; "Not now" records nothing. */
-function closeOrphans(){const b=$("orphanBox");b.hidden=true;b.innerHTML=""}
-async function checkOrphans(){
-  if(!(cfgInfo&&cfgInfo.canDelete)){closeOrphans();return}
+function closeScan(){clearTimeout(scanTimer);const b=$("scanBox");b.hidden=true;b.innerHTML=""}
+/* nothing: true when the rescan changed nothing. That answer asks for nothing
+   either, so it has no OK and goes by itself after SCAN_NOTE_MS (D211 Am. 1); a
+   change stays until OK, and orphans until they are answered. */
+async function checkOrphans(say,nothing){
+  clearTimeout(scanTimer);
+  const head=say.length?`<p>${say.join("<br>")}</p>`:"";
+  const box=$("scanBox"),
+    done=()=>{
+      if(!head){closeScan();return}
+      box.innerHTML=head+(nothing?"":'<p><button type="button" class="btn" id="scanOk">OK</button></p>');
+      box.hidden=false;
+      if(nothing)scanTimer=setTimeout(closeScan,SCAN_NOTE_MS);
+    };
+  if(!(cfgInfo&&cfgInfo.canDelete)){done();return}
   let j;
   try{
     const r=await fetch("/api/orphans");
-    if(!r.ok)return;
+    if(!r.ok){done();return}
     j=await r.json();
-  }catch(e){return} // nothing to offer is the correct fallback
+  }catch(e){done();return} // nothing to offer is the correct fallback
   const list=j.orphans||[],n=list.length;
-  if(!n){closeOrphans();return}
-  const box=$("orphanBox");
-  box.innerHTML=
-    `<p><b>${n}</b> orphan indexes from externally deleted dictionaries  (${mb(j.size||0)}).</p>`+
+  if(!n){done();return}
+  box.innerHTML=head+
+    `<p><b>${n}</b> orphan ${n===1?"index":"indexes"} from externally deleted ${n===1?"dictionary":"dictionaries"} (${mb(j.size||0)}).</p>`+
     (n>1?'<label class="oall"><input type="checkbox" id="orphAll" checked> all</label>':"")+
     "<ul>"+list.map(o=>
       `<li><label><input type="checkbox" class="orph" checked value="${escAttr(o.folder)}" data-size="${+o.size||0}">`+
@@ -1984,7 +2111,7 @@ async function checkOrphans(){
   orphLabel();
 }
 function orphLabel(){
-  const boxes=[...document.querySelectorAll("#orphanBox .orph")];
+  const boxes=[...document.querySelectorAll("#scanBox .orph")];
   const del=boxes.filter(b=>b.checked),keep=boxes.length-del.length;
   const bytes=del.reduce((s,b)=>s+(+b.dataset.size||0),0);
   const go=$("orphGo");if(!go)return;
@@ -1994,15 +2121,15 @@ function orphLabel(){
   const all=$("orphAll");
   if(all){all.checked=keep===0;all.indeterminate=del.length>0&&keep>0}
 }
-$("orphanBox").addEventListener("change",e=>{
+$("scanBox").addEventListener("change",e=>{
   if(e.target.id==="orphAll")
-    for(const b of document.querySelectorAll("#orphanBox .orph"))b.checked=e.target.checked;
+    for(const b of document.querySelectorAll("#scanBox .orph"))b.checked=e.target.checked;
   orphLabel();
 });
-$("orphanBox").addEventListener("click",async e=>{
-  if(e.target.id==="orphNo"){closeOrphans();return}
+$("scanBox").addEventListener("click",async e=>{
+  if(e.target.id==="orphNo"||e.target.id==="scanOk"){closeScan();return}
   if(e.target.id!=="orphGo"||e.target.disabled)return;
-  const go=e.target,boxes=[...document.querySelectorAll("#orphanBox .orph")];
+  const go=e.target,boxes=[...document.querySelectorAll("#scanBox .orph")];
   const del=boxes.filter(b=>b.checked).map(b=>b.value);
   const keep=boxes.filter(b=>!b.checked).map(b=>b.value);
   go.disabled=true;go.textContent=del.length?"deleting…":"keeping…";
@@ -2017,7 +2144,7 @@ $("orphanBox").addEventListener("click",async e=>{
     setStatus("⚠ "+esc(err.message||String(err)));
     return;
   }
-  closeOrphans();
+  closeScan();
   const parts=[],deleted=rep.deleted||[],kept=rep.kept||[],failed=rep.failed||[];
   if(deleted.length)parts.push(`💀 deleted ${deleted.length} — ${mb(rep.freed||0)} freed`);
   if(kept.length)parts.push(`kept ${kept.length}`);
@@ -6454,8 +6581,8 @@ function welcome(){
    library is empty" must not be said from a copy.
 
    A page load never rescans the folders (/api/rescan): files added on disk
-   arrive by "Rescan folders" or the next start of the app, which is when the
-   server discovers them. */
+   arrive when the panel opens on changed folders (checkFolders), by "Rescan
+   folders", or at the next start of the app. */
 function urlQuery(){$("q").value=new URLSearchParams(location.search).get("q")||""}
 function bootFromCache(c){
   dicts=c.rows;dictTotal=c.rows.length;dictsSettled=true;
