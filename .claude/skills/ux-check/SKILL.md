@@ -10,7 +10,8 @@ The same instance setup (and the same folders) for the before and the after run,
 The before run is a tree with no part of the change in it: `git worktree add --detach <scratchpad>/ref <commit>`. A baseline that already holds a defect diffs to zero against it. A CSS change is shot in every state, not only the one it is for: a class rule reaches every element that wears the class (D210 Am. 1).
 
 ## Snapshots and diff
-1. Before touching code: build the current tree to a scratch binary, start it from a fresh home, and in a copy of `snap.js` under `.playwright-mcp/` replace the code line `const origin = ORIGIN, out = OUT;` (the header comment names the same words) → run it with `browser_run_code`, `out = ".playwright-mcp/ux/base/"`. 40 shots: 10 states (empty, results, panel, settings, styler, recall, setup, lemmas, groups, browse) × 1440 px fine pointer / 390 px touch × light / dark.
+1. Before touching code: build the current tree to a scratch binary, start it from a fresh home, and in a copy of `snap.js` under `.playwright-mcp/` replace the code line `const origin = ORIGIN, out = OUT, only = ONLY;` (the header comment names the same words) → run it with `browser_run_code`, `out = ".playwright-mcp/ux/base/"`. States: empty, results, panel, settings, styler, recall, setup, lemmas, groups, browse; each × 1440 px fine pointer / 390 px touch × light / dark (4 shots per state).
+   Scope `only`: `index.css`, colour tokens or a class used in more than one region → `null` (all 40 shots: a class rule reaches every element that wears it). A markup/JS change confined to some pages → only the states that show it (e.g. `['groups']` for `groups.html`; `['panel','settings']` for a `#setPage` control). Same `only` for base and after.
 2. After the change: same with the new binary, again from a fresh home (history, favourites and settings from one run otherwise show in the next) → `.playwright-mcp/ux/after/`.
 3. `.claude/skills/ux-check/diff.sh .playwright-mcp/ux/base .playwright-mcp/ux/after` — changed pixels per shot, red overlays in `after/diff/`. Every non-zero count must be one the change meant; read the overlay, not just the number. `lemmas` can differ by catalogue timing.
 
@@ -27,3 +28,4 @@ The before run is a tree with no part of the change in it: `git worktree add --d
 - An article can navigate on its own (a ZIM page's script or refresh) and each step is a lookup; a probe that waits on such a page records them.
 - Theme: emulate `colorScheme`; it only works while the app's own theme is "auto".
 - A colour set from script (`el.style.color="var(--accent)"`) beats stylesheet rules; grep `style.color=` before concluding a token change covers a control.
+- `#status` keeps its last text after it hides (`STATUS_MIN`, index.js): judge a message by `.show`, computed opacity and box height over time, plus a screenshot once transitions settle, never by `textContent`.

@@ -4,7 +4,7 @@ description: Inspect real dictionaries with the wudict CLI — find them, read m
 argument-hint: "[what to look for]"
 ---
 
-Reason from the real file, never from a screenshot or memory. Build first (`make build` → `./wudict`); every command below is read-only unless marked.
+Reason from the real file, never from a screenshot or memory. `./wudict` must match the tree: `[ -x wudict ] && [ -z "$(find main.go internal -name '*.go' -newer wudict | head -1)" ] || make build` (rebuilds only when stale). Every command below is read-only unless marked.
 
 ## Find the dictionaries
 `.claude/skills/dict-cli/corpus.sh > <scratchpad>/list.txt` — every dictionary in the configured `DICT_DIR` (toml, else env), one path per line, deduplicated.

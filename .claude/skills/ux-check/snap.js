@@ -1,12 +1,13 @@
 // Playwright browser_run_code template: deterministic screenshots of the app's fixed UI states, for a
 // before/after pixel diff (diff.sh). Fill the placeholders into a copy under .playwright-mcp/ (the MCP reads
 // files only there or in the repo): ORIGIN = the server ("http://127.0.0.1:6953"), OUT = output folder
-// relative to the repo root, ending in "/". Writes <scheme>-<width>-<state>.png; returns the list.
+// relative to the repo root, ending in "/"; ONLY = null (every state) or an array of state ids, e.g. ['groups'].
+// Writes <scheme>-<width>-<state>.png; returns the list.
 // Determinism: own context per shot, every non-GET request answered 204 unsent (nothing is written to the
 // server, and no "could not save" banner appears at random); start the server from a fresh home each run;
 // /api/random answered with a fixed word, animations, transitions and the caret switched off.
 async (page) => {
-  const origin = ORIGIN, out = OUT;
+  const origin = ORIGIN, out = OUT, only = ONLY;
   const FREEZE = '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}';
   const STATES = [
     {id: 'empty', path: '/'},
@@ -20,6 +21,11 @@ async (page) => {
     {id: 'groups', path: '/groups'},
     {id: 'browse', path: '/browse'},
   ];
+  if (only) {
+    const bad = only.filter(id => !STATES.some(s => s.id === id));
+    if (bad.length) return `unknown state id: ${bad.join(', ')}`;
+    STATES.splice(0, STATES.length, ...STATES.filter(s => only.includes(s.id)));
+  }
   const SIZES = [{w: 1440, h: 900, touch: false}, {w: 390, h: 844, touch: true}];
   const browser = page.context().browser();
   const done = [];

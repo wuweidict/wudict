@@ -297,7 +297,8 @@ func TestWildcardAgainstBruteForce(t *testing.T) {
 // to split them (planSeek, denseRows): stems shared by hundreds of
 // headwords, Latin with accents and Cyrillic, marks stored after letters,
 // case twins, `@_` sub-entries, aliases of the same shape, and one long
-// stem that runs the seek into its budget.
+// stem that runs the seek into its budget. The rank tests catch only the
+// shapes it holds: a change that depends on a new one adds it here.
 func denseStore(t *testing.T) *Store {
 	t.Helper()
 	rng := rand.New(rand.NewSource(11))

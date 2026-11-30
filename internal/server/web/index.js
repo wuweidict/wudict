@@ -2847,7 +2847,9 @@ addEventListener("message",e=>{
 /* §status service — the status line, the busy spinner, fetchStream */
 /* status with fade + minimum display time: new messages replace the
    current one immediately, but clearing waits until the message has been
-   readable for STATUS_MIN ms */
+   readable for STATUS_MIN ms. Hiding removes .show and leaves the last
+   text in #statusMsg: its textContent is no proof of a visible message;
+   .show, the computed opacity and the row height are. */
 const STATUS_MIN=1200;
 let statusTs=0,statusTimer=null,statusPending,statusOwner=null;
 /* `owner` lets a long-running writer retract its own message without

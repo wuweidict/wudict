@@ -8,7 +8,7 @@ Go web dictionary app supporting MDX/MDD, StarDict, Aard2 Slob, Lingvo DSL, Baby
 Every doc below is long; read the section your change touches, never a whole file. `grep -n '^##' <file>` is the map.
 - `docs/SPEC.md` — architecture, schema, query engine (78 KB). Read the § you touch before writing code there.
 - `docs/FORMATS.md` — per-format facts + exact reference-code pointers. Read the section for the format you touch, nothing more.
-- `docs/WUDICT-MARKDOWN.md` — normative spec of wudict markdown (reader + writer). Read only when touching that format or its export. `entry://` is the canonical lookup link; `bword://` is a legacy alias: parse, never emit.
+- `docs/WUDICT-MARKDOWN.md` — normative spec of wudict markdown (reader + writer). Read only when touching that format or its export. `entry://` is the canonical lookup link; `bword://` is a legacy alias: parse, never emit. A dictionary's own links are respelled by `htmlref.CanonRef`/`CanonLinks`; every new output path goes through them.
 - `docs/STYLE.md` — terms and register for every text a user reads (manual, README, UI, `--help`, howto). Read before writing any of it.
 - The page is `internal/server/web/index.html` (markup), `index.css` and `index.js` (~6.5 K lines, D210). `grep -n '^/\* §' internal/server/web/index.js` lists its regions with line numbers: read the region you touch, never the file whole. `docs/FRONTEND.md`: its tiers, seams and rules; read it before adding a region or moving code between regions. Go symbols and callers: LSP (gopls) before grep.
 - `docs/OPEN.md` — researched but **unscheduled** items (O-numbers). Check before proposing morphology, stemming or Unicode-folding work; do not start anything in it without being asked.
