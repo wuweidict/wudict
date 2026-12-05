@@ -18,10 +18,11 @@
 # behaviour to the product; it only produces the directory layout and the
 # Info.plist that make macOS treat the binary as an app.
 #
-# Env (all optional, set by the Makefile):
+# Env (set by the Makefile; MACOS_MIN is required, the rest optional):
+#   MACOS_MIN  LSMinimumSystemVersion, the Makefile's one floor (D213):
+#              MACOS_MIN="$(make -s print-MACOS_MIN)" outside make
 #   APP_BIN    binary to embed        default ./wudict
 #   APP_ID     CFBundleIdentifier     default com.wuweidict.wudict
-#   MACOS_MIN  LSMinimumSystemVersion default 12.0
 #   BUILD_DIR  output directory       default dist
 #   CODESIGN_ID  signing identity     default "-" (ad-hoc)
 set -eu
@@ -29,7 +30,7 @@ set -eu
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 bin=${APP_BIN:-$root/wudict}
 id=${APP_ID:-com.wuweidict.wudict}
-minos=${MACOS_MIN:-12.0}
+minos=${MACOS_MIN:?set MACOS_MIN - make -s print-MACOS_MIN}
 out=${BUILD_DIR:-dist}
 case $out in /*) ;; *) out=$root/$out ;; esac
 sign=${CODESIGN_ID:--}
@@ -46,7 +47,7 @@ done
 
 # Finder enforces each slice's own minos (LC_BUILD_VERSION), whatever
 # LSMinimumSystemVersion says: a binary linked on a macOS 14 host without a
-# deployment target opens from a terminal on macOS 12 and is refused by
+# deployment target opens from a terminal on macOS 13 and is refused by
 # Finder there. A slice newer than $minos makes the plist a false promise.
 over=$(vtool -show-build "$bin" | awk -v min="$minos" '
 	function num(s, p) { split(s, p, "."); return p[1] * 10000 + p[2] * 100 + p[3] }

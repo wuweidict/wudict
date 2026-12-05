@@ -1,0 +1,121 @@
+# Copyright (C) 2026 glowinthedark
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+# F-Droid reproducibility check (D213). Builds libwudict.so for one commit the
+# two ways that must agree, and fails unless they are byte-identical:
+#   (a) build-android.yml's way: setup-go installs go.mod's toolchain line;
+#   (c) F-Droid's recipe: Debian trixie, Debian's Go only as the bootstrap,
+#       the same Go release built from the golang/go tag by make.bash (the
+#       fdroiddata go srclib), in F-Droid's build path, the recipe's lines.
+# (b) Debian trixie-backports' golang-go is reported for information only: it
+# matches only while backports carries exactly the pinned release.
+# Run it on every release candidate and after every toolchain or NDK change,
+# before the fdroiddata pre-flight. It publishes nothing.
+
+name: Android reproducibility check
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Tag, branch or commit to check (blank: the ref this runs from)"
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  repro:
+    name: setup-go vs F-Droid recipe
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+
+      # Never set GOTOOLCHAIN at job or workflow level: setup-go then ignores
+      # the toolchain line and installs the go line's version.
+      - name: Setup Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: ""
+
+      - name: Install the NDK
+        run: |
+          NDK=$(make -s print-ANDROID_NDK_VERSION)
+          sdkmanager "ndk;$NDK"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK" >> "$GITHUB_ENV"
+
+      - name: (a) setup-go, as build-android.yml
+        run: |
+          make android-go VERSION=vrepro ANDROID_NDK="$ANDROID_NDK_HOME" GO_PIN=1
+          mkdir -p out
+          cp android/app/src/main/jniLibs/arm64-v8a/libwudict.so out/a.so
+          go version > out/a.version
+
+      # The recipe's prebuild and build lines, run the way fdroidserver runs
+      # them (bash -e -u -o pipefail, from subdir android/app), on a copy in
+      # F-Droid's build path with its scandelete applied.
+      - name: (c) F-Droid recipe, Go from source; (b) Debian golang-go
+        run: |
+          docker run --rm -v "$PWD:/src" -v "$ANDROID_NDK_HOME:/ndk:ro" debian:trixie bash -euo pipefail -c '
+            echo "deb http://deb.debian.org/debian trixie-backports main" > /etc/apt/sources.list.d/backports.list
+            apt-get update -qq
+            # ca-certificates and git: the bare image lacks them; the F-Droid
+            # build VM has both. Neither reaches a byte built.
+            apt-get install -y -qq ca-certificates git >/dev/null
+            apt-get install -y -qq -t trixie-backports make golang-go >/dev/null
+            app=/home/vagrant/build/com.legbehindneck.wudict
+            go=/home/vagrant/build/srclib/go
+            mkdir -p "$app"
+            cp -a /src/. "$app"
+            rm -rf "$app/out" "$app/android/app/src/main/jniLibs" "$app/internal/format/zim/glass/testdata"
+            git clone -q --filter=blob:none --no-checkout https://github.com/golang/go.git "$go"
+            cd "$app/android/app"
+            # prebuild
+            git -C $go checkout -q -f "$(sed -n "s/^toolchain //p" ../../go.mod)"
+            # build
+            export GOTOOLCHAIN=local
+            export GOROOT_BOOTSTRAP=$(cd / && go env GOROOT)
+            test -x "$GOROOT_BOOTSTRAP/bin/go"
+            pushd $go/src >/dev/null
+            ./make.bash >/dev/null
+            popd >/dev/null
+            debian_path=$PATH
+            export PATH=$go/bin:$PATH
+            cd ../..
+            make android-go VERSION=vrepro ANDROID_NDK=/ndk GO_PIN=1
+            cp android/app/src/main/jniLibs/arm64-v8a/libwudict.so /src/out/c.so
+            go version > /src/out/c.version
+            # (b) Debian backports golang-go, informational
+            PATH=$debian_path make android-go VERSION=vrepro ANDROID_NDK=/ndk
+            cp android/app/src/main/jniLibs/arm64-v8a/libwudict.so /src/out/b.so
+            PATH=$debian_path go version > /src/out/b.version
+          '
+
+      - name: Compare
+        run: |
+          cd out
+          for x in a b c; do echo "$x: $(sha256sum < $x.so | cut -c1-64)  $(cat $x.version)"; done
+          if cmp -s a.so b.so; then
+            echo "::notice::Debian golang-go ($(cat b.version)) gives the same bytes"
+          else
+            echo "::notice::Debian golang-go ($(cat b.version)) differs: expected unless backports carries exactly the pinned Go"
+          fi
+          cmp -s a.so c.so || { echo "::error::setup-go ($(cat a.version)) and the F-Droid recipe ($(cat c.version)) build different libwudict.so"; exit 1; }
+          echo "::notice::reproducible: setup-go and the F-Droid recipe build the same libwudict.so"
+
+      - name: Keep the libraries for diffoscope
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-repro-libs
+          path: out/

@@ -4,7 +4,8 @@
 
 # Android APK (D52, D53): cross-compile the cgo android/arm64 server (mattn
 # FTS5 + built-in speex) into the APK's jniLibs, then let Gradle package it.
-# The NDK version is pinned here; the Makefile auto-detects it locally.
+# The NDK is the Makefile's ANDROID_NDK_VERSION, the Go is go.mod's toolchain
+# line (D213); locally the Makefile auto-detects the newest NDK installed.
 #
 # Secrets required for a signed release build.
 #   ANDROID_KEYSTORE_BASE64    base64 of the upload keystore
@@ -51,33 +52,6 @@ jobs:
         with:
           fetch-depth: 0 # git describe names builds between releases
 
-      - name: Setup Go
-        uses: actions/setup-go@v7
-        with:
-          go-version-file: go.mod
-
-      - name: Setup JDK 21
-        uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: "21"
-          cache: gradle
-
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v4
-        with:
-          # The action's default is `tools platform-tools`, and `tools` - the
-          # old SDK Tools package - was retired from Google's repository, so
-          # the default now fails outright with "Failed to find package
-          # 'tools'". Nothing here ever needed it: the step below installs
-          # exactly what the build uses, by name and version.
-          packages: ""
-
-      - name: Install platform, build-tools and NDK
-        run: |
-          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;30.0.16248370"
-          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/30.0.16248370" >> "$GITHUB_ENV"
-
       - name: Compute version
         id: ver
         run: |
@@ -93,6 +67,15 @@ jobs:
           if git rev-parse -q --verify "refs/tags/$VERSION^{commit}" >/dev/null; then
             git checkout -q --detach "refs/tags/$VERSION"
             echo "::notice::building tag $VERSION at $(git rev-parse --short HEAD)"
+          fi
+
+          # The Go comes from go.mod's toolchain line at this checkout (D213).
+          # A tag from before it was built with Debian's Go, which this job no
+          # longer uses: rebuilding it here would replace a published APK with
+          # one F-Droid's build does not match.
+          if ! grep -q '^toolchain go' go.mod; then
+            echo "::error::$VERSION has no toolchain line in go.mod: run this workflow from the tag itself (Use workflow from: $VERSION)"
+            exit 1
           fi
 
           # versionCode follows from the tag (tools/release.sh, D183), the
@@ -119,26 +102,49 @@ jobs:
           echo "TAG=$VERSION" >> "$GITHUB_ENV"
           echo "building $VERSION (versionCode = $CODE)"
 
+      # After the tag checkout, so go.mod is read at the commit being built.
+      # Never set GOTOOLCHAIN at job or workflow level: setup-go then ignores
+      # the toolchain line and installs the go line's version. No cache: the
+      # build starts cold, as F-Droid's does.
+      - name: Setup Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Setup JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          # The action's default is `tools platform-tools`, and `tools` - the
+          # old SDK Tools package - was retired from Google's repository, so
+          # the default now fails outright with "Failed to find package
+          # 'tools'". Nothing here ever needed it: the step below installs
+          # exactly what the build uses, by name and version.
+          packages: ""
+
+      - name: Install platform, build-tools and NDK
+        run: |
+          NDK=$(make -s print-ANDROID_NDK_VERSION)
+          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;$NDK"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK" >> "$GITHUB_ENV"
+
       - name: Build the Go server as libwudict.so (cgo - FTS5 + speex)
         # VERSION=$TAG: the checkout is the branch head, where the tag being
         # released may not exist yet (the step below creates it), so the
         # Makefile's own `git describe` would name the previous tag.
         #
-        # Built in Debian trixie with the same apt line as the F-Droid recipe
-        # (metadata/com.legbehindneck.wudict.yml, `sudo:`), so the Go that
-        # builds the signed APK is the Go F-Droid's reproducible build uses.
-        # setup-go's toolchain would differ from Debian's by version or patch.
-        run: |
-          docker run --rm -e TAG -v "$PWD:/src" -v "$ANDROID_NDK_HOME:/ndk:ro" -w /src debian:trixie sh -euc '
-            echo "deb http://deb.debian.org/debian trixie-backports main" > /etc/apt/sources.list.d/backports.list
-            apt-get update -qq
-            # ca-certificates: the bare image has none, so module downloads
-            # fail TLS. The F-Droid build VM has them; they change no byte built.
-            apt-get install -y -qq ca-certificates >/dev/null
-            apt-get install -y -qq -t trixie-backports make golang-go >/dev/null
-            go version
-            GOTOOLCHAIN=local make android-go VERSION="$TAG" ANDROID_NDK=/ndk
-            chown -R '"$(id -u):$(id -g)"' android/app/src/main/jniLibs'
+        # F-Droid's reproducible build compiles the same Go release from
+        # source (fdroiddata's go srclib at go.mod's toolchain line, D213), and
+        # Go toolchains are bit-reproducible from source, so both builders use
+        # the same compiler; GO_PIN=1 refuses any other Go.
+        run: make android-go VERSION="$TAG" ANDROID_NDK="$ANDROID_NDK_HOME" GO_PIN=1
 
       - name: Configure signing
         id: signing

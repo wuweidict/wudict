@@ -57,6 +57,15 @@ jobs:
         with:
           go-version-file: go.mod
 
+      # go.mod's toolchain line is the Go of every artefact (D213). setup-go
+      # installs the go line's version instead when GOTOOLCHAIN=local is set
+      # before it runs, so never set GOTOOLCHAIN at job or workflow level.
+      - name: Assert the pinned Go
+        shell: bash
+        run: |
+          t=$(sed -n 's/^toolchain \(go[0-9.]*\).*/\1/p' go.mod); v=$(go env GOVERSION)
+          [ -n "$t" ] && [ "$v" = "$t" ] || { echo "::error::Go is $v, go.mod pins '$t'"; exit 1; }
+
       - name: Build
         env:
           GOOS: ${{ matrix.goos }}

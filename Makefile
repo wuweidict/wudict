@@ -27,9 +27,15 @@ BUILD_DIR  := dist
 # without FTS5 - it yields the pure-Go driver, which always has FTS5. The
 # purego flavour's tag is now redundant but kept: it lands in the same place.
 # A tag-less `go build`/`go install` therefore always works.
-GO_TAGS      := sqlite_fts5
-GOFLAGS      := -tags $(GO_TAGS) -trimpath
-PUREGO_FLAGS := -tags purego -trimpath
+# Not named GOFLAGS: make re-exports a variable it imported from the
+# environment, so a caller's GOFLAGS would reach `go` as "-tags sqlite_fts5"
+# and fail to parse ("non-flag sqlite_fts5").
+GO_TAGS        := sqlite_fts5
+GO_BUILD_FLAGS := -tags $(GO_TAGS) -trimpath
+PUREGO_FLAGS   := -tags purego -trimpath
+# The one Go release of every shipped artefact and of CI (D213): go.mod's
+# toolchain line. setup-go installs it, F-Droid builds it from the go srclib.
+GO_TOOLCHAIN   := $(shell sed -n 's/^toolchain //p' go.mod)
 # VERSION must be defined BEFORE LDFLAGS: `:=` expands immediately, so the
 # other order stamped the version with an empty string (the binary then printed
 # a blank version, overriding cli.Version's "dev" default).
@@ -65,7 +71,7 @@ help: ## Show this help
 
 .PHONY: build
 build: ## Build the host binary - cgo flavour (built-in sqlite FTS5 + built-in speex .spx decoder)
-	CGO_ENABLED=1 go build $(GOFLAGS) -ldflags "$(LDFLAGS)" -o $(BINARY) $(CMD)
+	CGO_ENABLED=1 go build $(GO_BUILD_FLAGS) -ldflags "$(LDFLAGS)" -o $(BINARY) $(CMD)
 
 .PHONY: build-purego
 build-purego: ## Build the host binary - purego flavour (*slower* pure-Go sqlite, external speexdec)
@@ -73,7 +79,7 @@ build-purego: ## Build the host binary - purego flavour (*slower* pure-Go sqlite
 
 .PHONY: install
 install: ## go install the wudict binary into GOBIN
-	go install $(GOFLAGS) -ldflags "$(LDFLAGS)" $(CMD)
+	go install $(GO_BUILD_FLAGS) -ldflags "$(LDFLAGS)" $(CMD)
 
 # No browser step: `serve` (the default command) opens one itself once it is
 # listening, and a CLI command such as `lookup` needs none.
@@ -125,7 +131,9 @@ icons: ## Regenerate the committed tray PNGs + macOS .icns from internal/server/
 APP_BIN     ?= $(abspath $(BINARY))
 APP_ID      ?= com.legbehindneck.wudict
 APP_DEST    ?= $(HOME)/Applications
-MACOS_MIN   ?= 12.0
+# The one macOS floor (D213): build-cgo.yml and tools/make-app.sh read it with
+# `make -s print-MACOS_MIN`. Go 1.27 requires macOS 13 (go-toolchain-check).
+MACOS_MIN   ?= 13.0
 CODESIGN_ID ?= -
 
 # The cgo flavour links through clang, which stamps the HOST's macOS as the
@@ -188,12 +196,17 @@ win-installer: ## Compile the Windows per-user installer into dist/ (needs Inno 
 # NDK resolution: $ANDROID_NDK_HOME, else $ANDROID_NDK, else the newest
 # version under the SDK's ndk/ dir ($ANDROID_HOME, then the macOS default).
 # ANDROID_API matches the app's minSdk.
+# The NDK of the published APK: build-android.yml and android-repro.yml install
+# it by this name; F-Droid's recipe names it in `ndk:`. Change all three together.
+ANDROID_NDK_VERSION := 30.0.16248370
 ANDROID_SDK  ?= $(or $(ANDROID_HOME),$(HOME)/Library/Android/sdk)
 ANDROID_NDK  ?= $(or $(ANDROID_NDK_HOME),$(lastword $(sort $(wildcard $(ANDROID_SDK)/ndk/*))))
 NDK_HOST     := $(if $(filter Darwin,$(shell uname)),darwin-x86_64,linux-x86_64)
 NDK_BIN      := $(ANDROID_NDK)/toolchains/llvm/prebuilt/$(NDK_HOST)/bin
 ANDROID_API  ?= 26
 ANDROID_LIB  := android/app/src/main/jniLibs/arm64-v8a/libwudict.so
+# Empty values are Go's defaults; GOENV=off still reads GOROOT's own go.env.
+ANDROID_GO_ENV := GOENV=off GOFLAGS= GOEXPERIMENT= CGO_CFLAGS= CGO_CPPFLAGS= CGO_CXXFLAGS= CGO_LDFLAGS=
 
 # APK names come from android/app/build.gradle (androidComponents.onVariants),
 # which is also what build-android.yml publishes - the workflow no longer
@@ -243,7 +256,7 @@ endif
 .PHONY: android-go
 android-go: ## Cross-compile the server into the APK's jniLibs (android/arm64, cgo: fast FTS5 + built-in speex; needs the NDK)
 	@test -n "$(ANDROID_NDK)" || { echo "error: no Android NDK found."; \
-	  echo "  install one: $(ANDROID_SDK)/cmdline-tools/latest/bin/sdkmanager 'ndk;30.0.16248370'"; \
+	  echo "  install one: $(ANDROID_SDK)/cmdline-tools/latest/bin/sdkmanager 'ndk;$(ANDROID_NDK_VERSION)'"; \
 	  echo "  or set ANDROID_NDK_HOME / ANDROID_NDK"; exit 2; }
 	@mkdir -p $(dir $(ANDROID_LIB))
 	@# -buildvcs=false: the version is stamped by -X; git state (revision,
@@ -251,9 +264,18 @@ android-go: ## Cross-compile the server into the APK's jniLibs (android/arm64, c
 	@# -buildid=: the Go build ID (and the GNU build-id derived from it) hashes
 	@# build inputs beyond the code - v3.7.10 differed between CI and F-Droid
 	@# in exactly those 39 bytes, the rest byte-identical. Nothing reads it.
+	@# ANDROID_GO_ENV: the caller's go env file and GOFLAGS/GOEXPERIMENT/CGO_*
+	@# cannot reach the reproducible artefact; both builders run with defaults.
+	@# GO_PIN=1 (CI, F-Droid): refuse any Go but go.mod's toolchain line (D213).
+	@$(ANDROID_GO_ENV) go version
+	@if [ "$(GO_PIN)" = 1 ]; then \
+	  [ -n "$(GO_TOOLCHAIN)" ] || { echo "error: GO_PIN=1 but go.mod has no toolchain line"; exit 1; }; \
+	  v=$$($(ANDROID_GO_ENV) go env GOVERSION); \
+	  [ "$$v" = "$(GO_TOOLCHAIN)" ] || { echo "error: the Go on PATH is $$v, go.mod pins $(GO_TOOLCHAIN) (GO_PIN=1)"; exit 1; }; \
+	fi
 	CC="$(NDK_BIN)/aarch64-linux-android$(ANDROID_API)-clang" \
 	CXX="$(NDK_BIN)/aarch64-linux-android$(ANDROID_API)-clang++" \
-	CGO_ENABLED=1 GOOS=android GOARCH=arm64 go build $(GOFLAGS) -buildvcs=false \
+	$(ANDROID_GO_ENV) CGO_ENABLED=1 GOOS=android GOARCH=arm64 go build $(GO_BUILD_FLAGS) -buildvcs=false \
 	  -ldflags "$(LDFLAGS) -buildid= -extldflags '-Wl,-z,max-page-size=16384'" -o $(ANDROID_LIB) $(CMD)
 
 .PHONY: android-go-purego
@@ -397,11 +419,11 @@ test-purego: ## Run store + server tests against the pure-Go sqlite driver (rele
 
 .PHONY: test
 test: ## Unit tests (integration tests skip unless WUDICT_TEST_MDX exists)
-	$(TEST_ENV) go test $(GOFLAGS) ./...
+	$(TEST_ENV) go test $(GO_BUILD_FLAGS) ./...
 
 .PHONY: test-v
 test-v: ## Tests, verbose
-	$(TEST_ENV) go test $(GOFLAGS) -v ./...
+	$(TEST_ENV) go test $(GO_BUILD_FLAGS) -v ./...
 
 # openZIM's zim-testing-suite, the files libzim tests against. Not vendored: the
 # repository carries no licence. Fetched once, at a pinned commit, into
@@ -414,21 +436,21 @@ test-zim-suite: ## Run the ZIM reader against openZIM's zim-testing-suite (fetch
 	@test -d "$(ZIM_SUITE)/data" || { mkdir -p "$(ZIM_SUITE)" && cd "$(ZIM_SUITE)" && git init -q && \
 	  git fetch -q --depth 1 https://github.com/openzim/zim-testing-suite $(ZIM_SUITE_REV) && \
 	  git checkout -q FETCH_HEAD; }
-	$(TEST_ENV) WUDICT_TEST_ZIM_SUITE="$(ZIM_SUITE)" go test $(GOFLAGS) -count=1 \
+	$(TEST_ENV) WUDICT_TEST_ZIM_SUITE="$(ZIM_SUITE)" go test $(GO_BUILD_FLAGS) -count=1 \
 	  -run 'TestZIMTestingSuite|TestSuite' ./internal/format/zim/
 
 .PHONY: cover
 cover: ## Tests with coverage report
-	$(TEST_ENV) go test $(GOFLAGS) -coverprofile=coverage.out ./...
+	$(TEST_ENV) go test $(GO_BUILD_FLAGS) -coverprofile=coverage.out ./...
 	go tool cover -func=coverage.out | tail -1
 
 .PHONY: bench
 bench: ## Run benchmarks
-	$(TEST_ENV) go test $(GOFLAGS) -bench=. -benchmem -run=^$$ ./...
+	$(TEST_ENV) go test $(GO_BUILD_FLAGS) -bench=. -benchmem -run=^$$ ./...
 
 .PHONY: vet
 vet: ## go vet
-	go vet $(GOFLAGS) ./...
+	go vet $(GO_BUILD_FLAGS) ./...
 
 .PHONY: fmt
 fmt: ## gofmt all sources in place
@@ -450,8 +472,31 @@ lint: vet ## golangci-lint if installed, else vet only
 tidy: ## go mod tidy
 	go mod tidy
 
+# D213: go.mod's toolchain line is the Go of every shipped artefact. The macOS
+# rule is Go's own floor (go.dev/doc/go1.27#darwin); a later Go minor that
+# raises it adds its line here.
+.PHONY: go-toolchain-check
+go-toolchain-check: ## go.mod's toolchain line is present, not below the go line, and MACOS_MIN fits that Go
+	@t=$$(sed -n 's/^toolchain go//p' go.mod); g=$$(sed -n 's/^go //p' go.mod); \
+	echo "$$t" | grep -Eq '^1\.[0-9]+\.[0-9]+$$' || { echo "go-toolchain-check: go.mod needs a 'toolchain go1.N.P' line (found '$$t')"; exit 1; }; \
+	n() { echo "$$1" | awk -F. '{ printf "%d%03d%03d", $$1, $$2, $$3 }'; }; \
+	[ "$$(n "$$t")" -ge "$$(n "$$g")" ] || { echo "go-toolchain-check: toolchain go$$t is below the go line $$g"; exit 1; }; \
+	minor=$$(echo "$$t" | cut -d. -f2); mac=$$(echo "$(MACOS_MIN)" | cut -d. -f1); \
+	[ "$$minor" -lt 27 ] || [ "$$mac" -ge 13 ] || { echo "go-toolchain-check: Go 1.$$minor needs macOS 13 or later, MACOS_MIN is $(MACOS_MIN)"; exit 1; }; \
+	echo "go toolchain go$$t (go line $$g), macOS floor $(MACOS_MIN)"
+
+# go.dev/dl lists the newest patch of the two supported minors, newest first.
+.PHONY: go-toolchain-latest
+go-toolchain-latest: ## Release gate (network): is go.mod's toolchain the newest patch of a supported Go? Bump before the last RC
+	@t="$(GO_TOOLCHAIN)"; m=$$(echo "$$t" | sed -E 's/^(go[0-9]+\.[0-9]+)\..*/\1/'); \
+	j=$$(curl -fsSL 'https://go.dev/dl/?mode=json') || { echo "go-toolchain-latest: cannot read go.dev/dl"; exit 2; }; \
+	l=$$(echo "$$j" | grep -oE "\"version\": *\"$$m\.[0-9]+\"" | grep -oE 'go[0-9.]+' | head -1); \
+	[ -n "$$l" ] || { echo "go-toolchain-latest: $$m is out of security support: move the toolchain line to a supported minor"; exit 1; }; \
+	if [ "$$l" = "$$t" ]; then echo "go-toolchain-latest: $$t is the newest $$m patch"; \
+	else echo "go-toolchain-latest: $$l is out, go.mod pins $$t - bump the toolchain line before the last RC"; fi
+
 .PHONY: check
-check: tidy vet test ## Pre-commit gate: tidy + vet + test
+check: go-toolchain-check tidy vet test ## Pre-commit gate: toolchain line + tidy + vet + test
 
 # ---- lemma data ---------------------------------------------------------
 # Only English is built into the binary (D87); every other language is a file
@@ -505,7 +550,7 @@ API_HTML := $(BUILD_DIR)/api-explorer.html
 
 .PHONY: api-test
 api-test: ## Assert the OpenAPI document matches the routes (also runs in `make test`)
-	go test $(GOFLAGS) -run 'TestOpenAPI|TestCORSBoundary|TestRoutesAreUnique' ./internal/server/
+	go test $(GO_BUILD_FLAGS) -run 'TestOpenAPI|TestCORSBoundary|TestRoutesAreUnique' ./internal/server/
 
 .PHONY: api-lint
 api-lint: ## Validate $(OPENAPI) with Redocly (needs Node; network on first run)

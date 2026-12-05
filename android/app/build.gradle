@@ -110,6 +110,11 @@ android {
             // filesystem at install time (the manifest's extractNativeLibs
             // attribute is rejected by AGP 9 in favor of this).
             useLegacyPackaging = true
+            // Packaged as built: Go already strips it (-s -w), and AGP strips
+            // only where its default NDK happens to be installed, which made
+            // the APK depend on the builder - fatal to F-Droid's reproducible
+            // build (D213). add(): the property has no setter.
+            keepDebugSymbols.add('**/libwudict.so')
         }
     }
 

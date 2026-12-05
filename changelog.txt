@@ -16,6 +16,7 @@ v3.7.12
 (search) A headword you pick from the list, your history or your favourites shows only its own articles, not every headword that starts with it; the list already shows those, and Enter (on a phone, the keyboard's search key) shows their articles too (#46)
 (random word) ✕ at the end of the random word's line turns it off for good, with Undo in its place (also Ctrl+Z / ⌘+Z) and where to turn it on again
 (install) Homebrew on macOS and Linux: brew install wuweidict/tap/wudict; brew services start wudict starts wudict at login, with the menu-bar icon on macOS
+(install) The macOS app and the macOS downloads need macOS 13 Ventura or later
 (command line) wudict --help has a Syntax section and more examples: flags come before the dictionary and the word, a path with spaces is quoted, a pattern goes in single quotes
 (command line) wudict info and wudict rm name the files "dictionary" and "library", info lists the search modes by name, and messages say "indexed" where they said "prepared"
 (dictionaries) Opening ☰ adds dictionaries copied into your folders since the last look, and says which were added or are gone; a dictionary whose files are gone is offered for deletion right there

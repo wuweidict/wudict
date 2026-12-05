@@ -9,8 +9,8 @@
      Dock icon; its only UI is the menu-bar item (D74). Without this key macOS
      puts a bouncing Dock icon on a process that will never show a window.
 
-     LSMinimumSystemVersion — Go 1.26's own floor is macOS 12 (go.dev/wiki/
-     MinimumRequirements). Claiming it here turns "launches and crashes" into
+     LSMinimumSystemVersion — Go 1.27's own floor is macOS 13 (go.dev/doc/
+     go1.27#darwin; the Makefile's MACOS_MIN). Claiming it here turns "launches and crashes" into
      "Finder says it needs a newer macOS", which is the difference between a
      bug report and an answer.
 

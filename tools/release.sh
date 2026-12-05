@@ -109,4 +109,8 @@ fi
 git add "$gradle" "$changes/$code.txt"
 git commit -q -m "chore(release): $tag"
 git tag "$tag"
-echo "$tag: versionCode $code; committed and tagged. Push with: git push && git push origin $tag"
+# The release is public only once it reaches github.com/wuweidict/wudict, whose
+# remote name differs per clone; origin when no remote points there.
+remote=$(git remote -v | awk '$2 ~ /github\.com[:\/]wuweidict\/wudict(\.git)?$/ { print $1; exit }')
+remote=${remote:-origin}
+echo "$tag: versionCode $code; committed and tagged. Push with: git push $remote HEAD && git push $remote $tag"

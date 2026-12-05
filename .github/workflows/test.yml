@@ -41,6 +41,16 @@ jobs:
           go-version-file: go.mod
           cache: true
 
+      # go.mod's toolchain line is the Go of every artefact (D213): the suite
+      # tests that Go. setup-go installs the go line's version instead when
+      # GOTOOLCHAIN=local is set before it runs, so never set it at job or
+      # workflow level.
+      - name: Assert the pinned Go
+        shell: bash
+        run: |
+          t=$(sed -n 's/^toolchain \(go[0-9.]*\).*/\1/p' go.mod); v=$(go env GOVERSION)
+          [ -n "$t" ] && [ "$v" = "$t" ] || { echo "::error::Go is $v, go.mod pins '$t'"; exit 1; }
+
       # tidy + vet + the whole test suite, cgo flavour. This is also what
       # asserts the OpenAPI document against the server's route table, which is
       # why docs.yml does not have to.
@@ -90,6 +100,11 @@ jobs:
         with:
           go-version-file: go.mod
           cache: true
+
+      - name: Assert the pinned Go
+        run: |
+          t=$(sed -n 's/^toolchain \(go[0-9.]*\).*/\1/p' go.mod); v=$(go env GOVERSION)
+          [ -n "$t" ] && [ "$v" = "$t" ] || { echo "::error::Go is $v, go.mod pins '$t'"; exit 1; }
 
       # cgo flavour; the C toolchain is preinstalled on both images (Xcode
       # clang, MinGW-w64 gcc).

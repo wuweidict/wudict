@@ -2,6 +2,8 @@ module github.com/wuweidict/wudict
 
 go 1.26.5
 
+toolchain go1.27.4
+
 require (
 	github.com/c0mm4nd/go-ripemd v0.0.0-20200326052756-bd1759ad7d10
 	github.com/cespare/xxhash/v2 v2.3.0
