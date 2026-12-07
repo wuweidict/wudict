@@ -1,0 +1,5 @@
+• Improved ⚙️ Settings page egonomics
+• Headwords show as you type; bad spelling suggestions (recieve → receive)
+• ⭐️ favorites are now per dictionary
+• you can now use <dictname>.css or <dictname>.ttf to override styling or fonts for a dictionary, a file named custom.css or font.ttf will apply to <b>all</b> dictionary files in the folder
+
