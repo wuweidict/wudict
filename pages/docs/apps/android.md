@@ -12,12 +12,9 @@ description: wuDict for Android - the two builds, adding dictionaries, looking u
 
 <div class="badges">
 
-<a href="https://github.com/wuweidict/wudict/releases/latest"><img src="https://raw.githubusercontent.com/Kunzisoft/Github-badge/master/get-it-on-github.png" alt="Get it on GitHub" height="80"></a> <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22:%22com.legbehindneck.wudict%22,%22url%22:%22https://github.com/wuweidict/wudict%22,%22author%22:%22wuweidict%22,%22name%22:%22wudict%22%7D"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="80"></a> <a href="https://play.google.com/store/apps/details?id=com.legbehindneck.wudict"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play" height="80"></a>
+<a href="https://github.com/wuweidict/wudict/releases/latest"><img src="https://raw.githubusercontent.com/Kunzisoft/Github-badge/master/get-it-on-github.png" alt="Get it on GitHub" height="80"></a> <a href="https://f-droid.org/packages/com.legbehindneck.wudict/"><img src="https://f-droid.org/badge/get-it-on.png" alt="Get it on F-Droid" height="80"></a> <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22:%22com.legbehindneck.wudict%22,%22url%22:%22https://github.com/wuweidict/wudict%22,%22author%22:%22wuweidict%22,%22name%22:%22wudict%22%7D"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="80"></a> <a href="https://play.google.com/store/apps/details?id=com.legbehindneck.wudict"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play" height="80"></a>
 
 <!--  <img src="https://gitlab.com/IzzyOnDroid/repo/-/raw/master/assets/IzzyOnDroid.png" alt="Get it on IzzyOnDroid" height="80">](https://apt.izzysoft.de/fdroid/index/apk/com.legbehindneck.wudict) [](https://play.google.com/store/apps/details?id=com.legbehindneck.wudict)
--->
-<!--
-[![F-Droid](https://img.shields.io/f-droid/v/com.legbehindneck.wudict?logo=FDROID)](https://f-droid.org/en/packages/com.legbehindneck.wudict/)
 -->
 </div>
 
@@ -30,7 +27,7 @@ Requires Android 8.0 or later on a 64-bit ARM (`arm64`) device.
 
 ## Builds
 
-| | FOSS build (GitHub, Obtainium) | Google Play build |
+| | FOSS build (GitHub, F-Droid, Obtainium) | Google Play build |
 | --- | --- | --- |
 | Dictionary folder | *Internal storage → Dictionaries* | none: dictionaries are imported into the app |
 | Storage permission | *All files access* | none |
@@ -38,13 +35,18 @@ Requires Android 8.0 or later on a 64-bit ARM (`arm64`) device.
 
 ## Install the FOSS build
 
-1.  Download **`wudict-android-arm64-foss-<version>.apk`** from
-    [the releases page](https://github.com/wuweidict/wudict/releases).
-2.  Open it from the file manager or the download notification. Android asks
-    once to allow *Install unknown apps* for that app.
-3.  On first start, choose <kbd>Grant access</kbd>, then turn on
+1.  Install wuDict from
+    [F-Droid](https://f-droid.org/packages/com.legbehindneck.wudict/). Or
+    download **`wudict-android-arm64-foss-<version>.apk`** from
+    [the releases page](https://github.com/wuweidict/wudict/releases) and open
+    it from the file manager or the download notification; Android asks once
+    to allow *Install unknown apps* for that app.
+2.  On first start, choose <kbd>Grant access</kbd>, then turn on
     <kbd>All files access</kbd>. With <kbd>Later</kbd> the app starts without
     dictionaries and asks again on the next start.
+
+The APKs from GitHub, F-Droid and Obtainium are the same app with the same
+signature: an installed app updates from any of them.
 
 ## Add dictionaries
 

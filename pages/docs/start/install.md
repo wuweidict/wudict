@@ -110,8 +110,9 @@ On macOS, the menu bar then shows the wuDict icon. See
 
 === "Android"
 
-    Download **`wudict-android-arm64-foss-<version>.apk`** and open it from the
-    file manager. Android asks once to allow *Install unknown apps*. The
+    Install wuDict from [F-Droid](https://f-droid.org/packages/com.legbehindneck.wudict/),
+    or download **`wudict-android-arm64-foss-<version>.apk`** and open it from
+    the file manager; Android asks once to allow *Install unknown apps*. The
     Google Play build is on Google Play. See [Android app](../apps/android.md).
 
 ## Check

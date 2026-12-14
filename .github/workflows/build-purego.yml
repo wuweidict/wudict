@@ -31,10 +31,9 @@ jobs:
           - { goos: darwin, goarch: amd64 }
           # ── Linux ──────────────────────────────────────────────
           - { goos: linux, goarch: amd64 }
-          - { goos: linux, goarch: arm64 }
+          - { goos: linux, goarch: arm64 } # also Pi3, Pi3B+, Zero2, Pi4, Pi5
           - { goos: linux, goarch: arm, goarm: "7" } # Pi2; Pi3+ on a 32-bit OS
           - { goos: linux, goarch: arm, goarm: "6" } # Pi1, Zero, Zero W
-          - { goos: linux, goarch: arm64 } # Pi3, Pi3B+, Zero2, Pi4, Pi5
           # ── Windows ────────────────────────────────────────────
           - { goos: windows, goarch: amd64, ext: ".exe" }
           - { goos: windows, goarch: arm64, ext: ".exe" }

@@ -1,3 +1,8 @@
+v3.7.13
+
+🚀 Features
+(install) Android: wuDict is on F-Droid, https://f-droid.org/packages/com.legbehindneck.wudict/. The APKs from GitHub, F-Droid and Obtainium have the same signature, so an installed app updates from any of them
+
 v3.7.12
 
 🚀 Features

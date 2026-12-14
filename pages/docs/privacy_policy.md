@@ -54,7 +54,7 @@ Both builds declare:
   first time a dictionary is indexed. It shows the progress notification for
   that work. If you decline, everything still works without the notification.
 
-The FOSS build (GitHub, Obtainium) also declares:
+The FOSS build (GitHub, F-Droid, Obtainium) also declares:
 
 - **`MANAGE_EXTERNAL_STORAGE`** (*All files access*): to read dictionaries from
   *Internal storage → Dictionaries*. `READ_EXTERNAL_STORAGE` (Android 12 and
@@ -105,7 +105,7 @@ that only as aggregate statistics in the Play Console: install counts, device
 and country breakdowns, stack traces. It is not collected by the app, we cannot
 connect it to you, and it does not include anything you looked up.
 
-None of this applies to the FOSS build from GitHub.
+None of this applies to the FOSS build (GitHub, F-Droid, Obtainium).
 
 ## Children
 

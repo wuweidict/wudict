@@ -102,8 +102,8 @@ For problems, see [Troubleshooting](troubleshooting.md).
 
     Install the new version over the old one; Homebrew: `brew upgrade wudict`.
     The settings and the library stay. See [Update](../start/install.md#update).
-    For the Android FOSS build, [Obtainium](https://obtainium.imranr.dev/)
-    installs updates automatically.
+    For the Android FOSS build, [F-Droid](https://f-droid.org/packages/com.legbehindneck.wudict/)
+    or [Obtainium](https://obtainium.imranr.dev/) installs updates.
 
 ??? question "How do I free the disk space an index uses?"
 
@@ -139,14 +139,14 @@ For problems, see [Troubleshooting](troubleshooting.md).
 
     | | FOSS build | Google Play build |
     | --- | --- | --- |
-    | Source | GitHub, Obtainium | Google Play |
+    | Source | GitHub, F-Droid, Obtainium | Google Play |
     | Dictionary files | *Internal storage → Dictionaries*, a folder you manage with any file manager or a computer | imported into `Android/data/com.legbehindneck.wudict/files/Dictionaries`, which file managers cannot reach on Android 11 and later |
     | Storage permission | *All files access* | none |
     | Disk space | one copy of each dictionary | two copies during the import; the import starts only if the free space is at least the size of the files. If you keep the dictionary files in the chosen folder, the dictionaries use twice the space |
     | microSD card | any folder | `Android/data/com.legbehindneck.wudict/files/Dictionaries` on the card is read in place, without an import |
     | On uninstall | the dictionary files stay | the imported dictionary files are deleted |
-    | Updates | Obtainium, or a download from GitHub | Google Play |
-    | Signing certificate | the wudict developers | Google |
+    | Updates | F-Droid, Obtainium, or a download from GitHub | Google Play |
+    | Signing certificate | the wudict developers, for all three sources | Google |
     | Reachable from other devices (testing) | optional, off by default ([Access](../access.md#android)) | no |
     | Install and crash data to Google | no | yes ([Privacy Policy](../privacy_policy.md#data-collected-by-google-play)) |
 

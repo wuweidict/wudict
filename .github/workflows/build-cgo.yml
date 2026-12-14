@@ -3,9 +3,10 @@ name: Build+Release (cgo)
 # Performance-optimized builds using the cgo mattn/go-sqlite3 driver
 # (-tags sqlite_fts5, CGO_ENABLED=1). Unlike build-purego.yml (pure-Go
 # modernc cross-compiled from one ubuntu box), each target is built on its
-# OWN native runner because cgo cannot cross the host arch/OS. Produces
-# workflow artifacts only - it does not create a GitHub Release, so it never
-# collides with the purego release assets.
+# OWN native runner because cgo cannot cross the host arch/OS. It publishes
+# the binaries, the universal macOS .app and the Windows installer into the
+# tag's GitHub Release, beside the purego and Android assets; the -cgo suffix
+# keeps the names apart.
 #
 # C toolchains are preinstalled on all these GitHub-hosted images
 # (actions/runner-images): Ubuntu → gcc, macOS → Xcode/clang, Windows → gcc.

@@ -2,6 +2,7 @@
 name: commit-msg
 description: Write the commit message (and optionally the changelog.txt lines) for the uncommitted wudict work. Use whenever the user asks for a commit message in any wording ("compact", "brief", "ASD-STE100", "group semantically"). Never commits.
 argument-hint: "[compact|full] [changelog]"
+effort: low
 ---
 
 Never run `git commit`, `git add` or `git stash` unless the user explicitly asks you to commit.
